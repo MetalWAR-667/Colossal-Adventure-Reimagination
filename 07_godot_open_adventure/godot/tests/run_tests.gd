@@ -214,6 +214,13 @@ func _test_movement(world: WorldData) -> void:
 	output = _play(interpreter, ["LEFT"])
 	_contains(output, "puntos cardinales", "relative movement failure is localized")
 
+	# CRAWL with no matching rule must ask "which way?" (main.c WHICH_WAY),
+	# not fall through to CANT_APPLY.
+	var crawler := Interpreter.new(world)
+	var crawl_output := _play(crawler, ["CRAWL"])
+	_contains(crawl_output, "¿Por dónde?", "CRAWL without a rule asks which way")
+	_equal(crawler.state.current_location, "LOC_START", "CRAWL failure does not move the player")
+
 
 func _test_grate_and_keys(world: WorldData) -> void:
 	var interpreter := Interpreter.new(world)
@@ -225,6 +232,7 @@ func _test_grate_and_keys(world: WorldData) -> void:
 
 	var output := _play(interpreter, ["ENTER"])
 	_contains(output, "reja", "the locked grate refuses entry")
+	_equal(interpreter.state.current_location, "LOC_GRATE", "the locked grate does not move the player")
 
 	# Unlocking without keys fails.
 	output = _play(interpreter, ["UNLOCK GRATE"])

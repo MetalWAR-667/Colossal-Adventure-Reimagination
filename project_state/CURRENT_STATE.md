@@ -247,6 +247,16 @@ baseline. See the retrospective
   Manual observation of `LOC_START / WEST -> LOC_HILL` confirmed as `VERIFIED HISTORICAL`
   and covered by `run_tests.gd:204-205`. R5B maintains `CLOSED / PASS`. See the
   [R5B-POST record](changes/car_core_002_r5b_post_test_coverage_navigation_audit/CHANGE.md).
+- CAR-CORE-003: `CLOSED / PASS` on 2026-12-11 — engine sanitation. The `CRAWL`
+  motion with no applicable rule now returns the historical `WHICH_WAY` message
+  («¿Por dónde?») instead of falling through to `CANT_APPLY`, matching `main.c`.
+  The locked-`ENTER` test now also asserts the player location does not change.
+  The chapter README no longer overstates scoring as the full `score.c`; it
+  documents the chapter-01 subset (survival, delivered treasure, rounding).
+  Baseline `verify.ps1` reported 554 engine checks; after the three new checks
+  it reports 557, all 7 phases green. No data, exporter or vector-pipeline
+  changes. See the
+  [record](changes/car_core_003_sanitation_crawl_enter_scoring/CHANGE.md).
 
 ## ACTIVE
 
@@ -318,8 +328,10 @@ CAR-CORE-002 / R5B-POST is closed with CLOSED / VERIFIED — R5B METRICS RECONCI
 CAR-CORE-002 / R5C — Magic Transit & Word Connections (LOC_FOOF1) is closed with CLOSED / PASS.
 CAR-CORE-002 / R6 — Visual Debug Graph in Godot (MapView) is closed with CLOSED / PASS.
 CAR-CORE-002 / R7 — Full CH_02 Hall of Mists Reconstruction is closed with CLOSED / PASS.
-**CAR-CORE-003 / R1 — CH_03 Central Complex / Hall of the Mountain King Transition: PROPOSED / NOT AUTHORIZED**
-is the next dependency cut; it requires explicit human authorization.
+**CH_03 Central Complex / Hall of the Mountain King Transition: PROPOSED / NOT AUTHORIZED**
+is the next dependency cut; it requires explicit human authorization and a
+fresh cut id — the former `CAR-CORE-003` id was consumed by the engine-sanitation
+cut on 2026-12-11.
 CAR-ART-005 is closed with documented follow-up: `GRATE_OPEN` polish remains
 pending final artistic review; its accepted state selection and integration are
 closed. CAR-CORE-001 CUT A is closed for the global data contract only.

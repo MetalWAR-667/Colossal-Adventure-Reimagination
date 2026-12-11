@@ -63,9 +63,12 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
 - **El texto en español es reinterpretación propia**, separado del archivo
   generado. No es la traducción de *La Aventura Original* ni de ninguna edición
   comercial: es una reescritura con la voz de `03_reinterpretation/CREATIVE_BIBLE.md`.
-- **La puntuación es la del original** (`score.c`): supervivencia, tesoro
-  encontrado, tesoro entregado a la casita y redondeo; las clases salen de los
-  umbrales del YAML.
+- **La puntuación implementada es un subconjunto del `score.c` original**,
+  acotado al Capítulo 1: supervivencia, tesoro entregado a la casita y
+  redondeo; las clases salen de los umbrales del YAML. Quedan fuera de este
+  corte los componentes de progreso de cueva y fin de partida (`dflag`, cierre
+  de la cueva, bonos de fin de partida, punto de Witt's End y penalizaciones
+  por pistas), que pertenecen a capítulos no presentes.
 
 ## Licencias
 

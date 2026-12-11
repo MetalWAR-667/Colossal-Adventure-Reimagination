@@ -203,6 +203,8 @@ func _movement_failure(command: Command) -> Array[String]:
 		return [world.message("NO_INOUT_HERE")]
 	if command.motion in ["XYZZY", "PLUGH"]:
 		return [world.message("NOTHING_HAPPENS")]
+	if command.motion == "CRAWL":
+		return [world.message("WHICH_WAY")]
 	return [world.message("CANT_APPLY")]
 
 
