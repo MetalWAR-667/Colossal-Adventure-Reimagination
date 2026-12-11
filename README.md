@@ -46,9 +46,12 @@ El grafo principal permanece visible durante el desarrollo. Siguen pendientes su
 | `05_evaluation/` | Rúbrica de evaluación humana y técnica |
 | `06_reconstruccion_drawio/` | YAML, herramientas, diagramas, informes y previsualizaciones |
 | `07_godot_open_adventure/` | Juego Godot, exportador, pruebas, informes y procedencia |
+| `08_Design_notes/` | Registro de fricciones de diseño observadas en el juego y la decisión asociada |
 | `codigo_fuente_open_adventure/` | Fuente histórica de Open Adventure; inventario BSD-2-Clause, CC-BY-4.0 y MIT-0 en `NOTICE.md` |
 | `contracts/` | Contratos documentales de roles y verificación utilizados por MetalLabs |
 | `docs/` | Evidencia histórica de extracción y reconciliación de contratos |
+| `project_state/` | Estado actual del proyecto, registro de cortes cerrados e informes por cambio |
+| `tools/` | Finalizador de cortes locales y sus verificaciones (`finalize_cut.ps1`) |
 
 ## Requisitos
 
