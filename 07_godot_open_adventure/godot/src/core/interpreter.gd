@@ -168,11 +168,12 @@ func _structural_inventory_label(object_id: String) -> String:
 
 
 ## Extended "is here" check that also works for structural puzzle objects.
+## Mirrors the upstream HERE(OBJ) macro: AT(OBJ) || TOTING(OBJ).
 ## Once an object has runtime state, that state is authoritative; otherwise the
 ## structural catalog's initial locations are consulted.
 func _is_here(object_id: String) -> bool:
 	if state.object_place.has(object_id):
-		return state.is_here(object_id)
+		return state.is_here(object_id) or state.is_carried(object_id)
 	var data: Dictionary = world.get_structural_object(object_id)
 	if data.is_empty():
 		return false
@@ -1335,12 +1336,44 @@ func _do_drop(command: Command) -> Array[String]:
 		state.object_place["BEAR"] = state.current_location
 		return [world.message("OK_MAN")]
 
+	# actions.c:discard() special cases for bird and cage.
+	if obj_id == "BIRD" and state.is_carried("BIRD"):
+		return _drop_bird()
+	if obj_id == "CAGE" and state.is_carried("CAGE") and state.state_of("BIRD") == "BIRD_CAGED":
+		state.object_place["BIRD"] = state.current_location
+
 	# Generic structural-object drop.
 	if state.is_carried(obj_id):
 		state.object_place[obj_id] = state.current_location
 		return [world.message("DROPPED").replace("{object}", _structural_inventory_label(obj_id))]
 
 	return [world.message("NOT_CARRYING")]
+
+
+func _drop_bird() -> Array[String]:
+	# actions.c:discard() special cases for dropping/releasing the bird.
+	if _is_here("DRAGON") and state.state_of("DRAGON") == "DRAGON_BARS":
+		state.object_place["BIRD"] = "LOC_NOWHERE"
+		return [world.message("BIRD_BURNT")]
+	if _is_here("SNAKE"):
+		if state.cave_closing:
+			# Upstream terminates the game with DWARVES_AWAKEN; CH_01-CH_04
+			# are never in the closed phase, so this branch is defensive.
+			return [world.message("DWARVES_AWAKEN")]
+		state.object_place["SNAKE"] = "LOC_NOWHERE"
+		state.set_state("SNAKE", "SNAKE_CHASED")
+		_set_bird_freed_state()
+		state.object_place["BIRD"] = state.current_location
+		return [world.message("BIRD_ATTACKS")]
+	_set_bird_freed_state()
+	state.object_place["BIRD"] = state.current_location
+	return [world.message("OK_MAN")]
+
+
+func _set_bird_freed_state() -> void:
+	var loc := world.location(state.current_location)
+	var new_state := "BIRD_FOREST_UNCAGED" if loc != null and loc.has_condition("FOREST") else "BIRD_UNCAGED"
+	state.set_state("BIRD", new_state)
 
 
 func _do_inventory() -> Array[String]:
@@ -1357,9 +1390,16 @@ func _do_inventory() -> Array[String]:
 
 
 func _do_lock(command: Command, unlocking: bool) -> Array[String]:
-	if not command.has_noun():
-		return [world.message("NOTHING_LOCKED")]
-	var obj := _resolve_object(command.noun_stem)
+	var obj: WorldObject = null
+	if command.has_noun():
+		obj = _resolve_object(command.noun_stem)
+	else:
+		# actions.c:lock() intransitive resolution: clam, oyster, door, grate, chain.
+		for candidate_id in ["CLAM", "OYSTER", "DOOR", "GRATE", "CHAIN"]:
+			if _is_here(candidate_id):
+				obj = world.world_object(candidate_id)
+				if obj != null:
+					break
 	if obj == null:
 		return [world.message("NOTHING_LOCKED")]
 

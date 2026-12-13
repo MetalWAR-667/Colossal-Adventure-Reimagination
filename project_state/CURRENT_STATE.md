@@ -298,6 +298,14 @@ baseline. See the retrospective
   (not bit-exact vs misc.c rnd()), and full .log replay blocked by the
   pre-existing bird-vs-snake divergence. See the
   [record](changes/car_core_006_ch04_dwarves_pirate_axe/CHANGE.md).
+- CAR-CORE-007: `CLOSED / PASS` on 2026-12-14 — fidelity: PRNG bit-exactness,
+  bird/snake, first full oracle replay. Verified oa_rng.gd is already bit-exact
+  vs misc.c get_next_lcg_value (pre-update state); added test_oa_rng_bitexact.gd
+  (44 checks, no code change). Reconciled bird/snake (_is_here HERE semantics,
+  _drop_bird, caged-bird/cage coupling, intransitive open/lock). Added the
+  first full .log replay (test_upstream_snake_food.gd, 17 checks, seed
+  1951269982, CH_01-CH_04). verify.ps1 7/7 green; run_tests.gd 865 checks. See
+  the [record](changes/car_core_007_rng_fidelity_bird_snake_replay/CHANGE.md).
 
 ## ACTIVE
 
