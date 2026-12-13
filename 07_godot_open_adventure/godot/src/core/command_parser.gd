@@ -33,7 +33,7 @@ func parse(line: String) -> Command:
 	var command := Command.new()
 	command.raw = line.strip_edges()
 
-	var tokens := _tokenize(command.raw)
+	var tokens := tokenize(command.raw)
 	if tokens.is_empty():
 		return command
 
@@ -63,7 +63,9 @@ func has_action_fallback(command: Command) -> bool:
 	return command.is_motion() and command.action != ""
 
 
-func _tokenize(line: String) -> PackedStringArray:
+## Split a raw line into upper-case tokens, stripping punctuation.  Public so
+## the preprocessor can re-examine the typed words before dispatch.
+func tokenize(line: String) -> PackedStringArray:
 	var tokens := PackedStringArray()
 	var cleaned := line.to_upper()
 	for separator in [".", ",", "!", "?", ";", ":", "\"", "'"]:
@@ -71,3 +73,12 @@ func _tokenize(line: String) -> PackedStringArray:
 	for token in cleaned.split(" ", false):
 		tokens.append(token)
 	return tokens
+
+
+## Report what vocabulary entries a stem matches.  Returns a dictionary with
+## `motion` and `action` set to the resolved names, or empty strings.
+func classify(stem: String) -> Dictionary:
+	return {
+		"motion": String(_motion_lookup.get(stem, "")),
+		"action": String(_action_lookup.get(stem, "")),
+	}

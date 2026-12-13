@@ -267,6 +267,17 @@ baseline. See the retrospective
   scoring). Documents the upstream regression oracles (`tests/*.chk`/`.log`,
   `make check`, `coverage_dungeon.py`). No code or generated JSON changed. See
   the [record](changes/car_doc_004_chapters_02_11_walkthrough_guide/CHANGE.md).
+- CAR-CORE-004: `CLOSED / PASS` on 2026-12-13 — preprocess_command, action
+  dispatch and first upstream oracle. Ported `main.c:preprocess_command`
+  (enter water/stream, OV→VO, bare grate→motion, water/oil plant/door→pour,
+  cage bird→carry) into `interpreter.gd::_preprocess_command`; replaced the
+  hard-coded `_handle_action` switch with a `Dictionary` of `Callable` handlers
+  plus a controlled fallback for YAML-recognised actions without a handler;
+  added `test_upstream_death_jump.gd` (death-jump.log/.chk oracle, 32 checks)
+  and focused tests (14 + 6). CH_03 reservation renumbered to CAR-CORE-005;
+  README frontier table no longer lists LOC_FOOF1. verify.ps1 all 7 phases
+  green, run_tests.gd still 557 checks. See the
+  [record](changes/car_core_004_preprocessor_dispatch_oracle/CHANGE.md).
 
 ## ACTIVE
 
@@ -338,10 +349,8 @@ CAR-CORE-002 / R5B-POST is closed with CLOSED / VERIFIED — R5B METRICS RECONCI
 CAR-CORE-002 / R5C — Magic Transit & Word Connections (LOC_FOOF1) is closed with CLOSED / PASS.
 CAR-CORE-002 / R6 — Visual Debug Graph in Godot (MapView) is closed with CLOSED / PASS.
 CAR-CORE-002 / R7 — Full CH_02 Hall of Mists Reconstruction is closed with CLOSED / PASS.
-**CH_03 Central Complex / Hall of the Mountain King Transition: PROPOSED / NOT AUTHORIZED**
-is the next dependency cut; it requires explicit human authorization and a
-fresh cut id — the former `CAR-CORE-003` id was consumed by the engine-sanitation
-cut on 2026-12-11.
+**CAR-CORE-005 / R1 — CH_03 Central Complex / Hall of the Mountain King Transition: PROPOSED / NOT AUTHORIZED**
+is the next dependency cut; it requires explicit human authorization.
 CAR-ART-005 is closed with documented follow-up: `GRATE_OPEN` polish remains
 pending final artistic review; its accepted state selection and integration are
 closed. CAR-CORE-001 CUT A is closed for the global data contract only.

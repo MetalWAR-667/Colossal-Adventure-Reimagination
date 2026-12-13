@@ -190,6 +190,26 @@ func world_object(object_id: String) -> WorldObject:
 	return null
 
 
+## Find an object id whose vocabulary words match `stem`.  Runtime objects are
+## searched first; if no match, the structural catalog (the full YAML-derived
+## object set) is consulted.  Returns "" when nothing matches.
+func find_object_id_by_word(stem: String) -> String:
+	var key := stem.to_upper()
+	for object_id in objects.keys():
+		var obj: WorldObject = objects[object_id]
+		for word in obj.words:
+			if String(word).to_upper() == key:
+				return object_id
+	if structural_catalog == null:
+		return ""
+	for object_id in structural_catalog.get_object_ids():
+		var data: Dictionary = structural_catalog.get_object(object_id)
+		for word in data.get("words", []):
+			if String(word).to_upper() == key:
+				return String(object_id)
+	return ""
+
+
 func is_in_chapter(location_id: String) -> bool:
 	return locations.has(location_id)
 
@@ -251,6 +271,19 @@ func get_structural_dwarflocs() -> PackedStringArray:
 	if structural_catalog == null:
 		return PackedStringArray()
 	return structural_catalog.get_dwarflocs()
+
+
+## Return the structural initial locations for an object id, or an empty array
+## when the object is unknown.  Used by the preprocessor to test presence of
+## objects whose words exist only in the structural catalog.
+func get_structural_object_locations(object_id: String) -> PackedStringArray:
+	if structural_catalog == null or not structural_catalog.has_object(object_id):
+		return PackedStringArray()
+	var data: Dictionary = structural_catalog.get_object(object_id)
+	var result := PackedStringArray()
+	for loc in data.get("all_initial_locations", []):
+		result.append(String(loc))
+	return result
 
 
 func get_structural_dependencies() -> Dictionary:

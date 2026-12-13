@@ -22,6 +22,14 @@ var rng := RandomNumberGenerator.new()
 ## Rooms visited during this session, in order, for the map view.
 var visit_log: PackedStringArray = PackedStringArray()
 
+## Action-name -> Callable handlers, replacing the hard-coded _handle_action
+## switch.  Populated in _init from the YAML action vocabulary.
+var _action_handlers: Dictionary = {}
+
+## Set of action names that the YAML vocabulary recognises, used to return a
+## controlled fallback when a handler has not been implemented yet.
+var _recognized_actions: Dictionary = {}
+
 
 func _init(world_data: WorldData) -> void:
 	world = world_data
@@ -29,6 +37,7 @@ func _init(world_data: WorldData) -> void:
 	state = GameState.new()
 	state.reset(world)
 	rng.seed = 20251020
+	_build_action_handlers()
 
 
 # ---------------------------------------------------------------------------
@@ -59,6 +68,14 @@ func submit(line: String) -> Array[String]:
 	output.append_array(_lamp_check())
 
 	var command := parser.parse(line)
+
+	# Historical preprocess_command (main.c ~1098-1185): handle special
+	# phrasing before the regular motion/action dispatch.
+	var preprocessed := _preprocess_command(command)
+	if preprocessed.size() > 0:
+		output.append_array(preprocessed)
+		return output
+
 	# Interface commands that are not part of the source vocabulary.
 	if command.verb_stem == "LICEN" or command.verb_stem == "ABOUT":
 		output.append_array(_do_licenses())
@@ -477,54 +494,259 @@ func _cave_hint() -> Array[String]:
 
 
 # ---------------------------------------------------------------------------
+# command preprocessing (main.c:preprocess_command, ~1098-1185)
+# ---------------------------------------------------------------------------
+
+const _PREPROCESS_DEPRESSION_LOCATIONS: PackedStringArray = [
+	"LOC_START",
+	"LOC_VALLEY",
+	"LOC_SLIT",
+]
+const _PREPROCESS_ENTRANCE_LOCATIONS: PackedStringArray = [
+	"LOC_COBBLE",
+	"LOC_DEBRIS",
+	"LOC_AWKWARD",
+	"LOC_BIRDCHAMBER",
+	"LOC_PITTOP",
+]
+
+
+## Returns output lines when the command is consumed by preprocessing (e.g.
+## "enter water") and should not be dispatched further.  Returns an empty
+## array when the command should proceed through normal handling, possibly
+## after being mutated in place.
+func _preprocess_command(command: Command) -> Array[String]:
+	var tokens: PackedStringArray = parser.tokenize(command.raw)
+	if tokens.is_empty() or tokens.size() > 2:
+		return []
+
+	var stems: PackedStringArray = PackedStringArray()
+	for token in tokens:
+		stems.append(parser.stem(token))
+
+	var words: Array[Dictionary] = []
+	for i in range(tokens.size()):
+		words.append(_classify_word(stems[i]))
+
+	# "enter water" / "enter stream" -> wet feet or "where?", then re-read.
+	# STREAM is a motion verb, WATER is an object word; match either idiom.
+	if words.size() == 2 and _word_has_motion(words[0], "ENTER") and (_word_has_object(words[1], "WATER") or _word_has_motion(words[1], "STREAM")):
+		var loc := world.location(state.current_location)
+		if loc != null and loc.has_condition("FLUID"):
+			return [world.message("FEET_WET")]
+		return [world.message("WHERE_QUERY")]
+
+	# <object> <verb> -> <verb> <object>
+	if words.size() == 2 and words[0].object_id != "" and words[1].action != "":
+		var swapped_raw := "%s %s" % [String(tokens[1]).to_lower(), String(tokens[0]).to_lower()]
+		var swapped := parser.parse(swapped_raw)
+		_copy_command_fields(command, swapped)
+		# Recompute classification from the reordered command.
+		tokens = parser.tokenize(command.raw)
+		stems.clear()
+		for token in tokens:
+			stems.append(parser.stem(token))
+		words.clear()
+		for i in range(tokens.size()):
+			words.append(_classify_word(stems[i]))
+
+	# Bare "grate" object -> motion DEPRESSION/ENTRANCE depending on location.
+	if words.size() == 1 and words[0].object_id == "GRATE":
+		command.kind = Command.Kind.MOTION
+		command.action = ""
+		command.verb_stem = stems[0]
+		if _PREPROCESS_DEPRESSION_LOCATIONS.has(state.current_location):
+			command.motion = "DEPRESSION"
+		elif _PREPROCESS_ENTRANCE_LOCATIONS.has(state.current_location):
+			command.motion = "ENTRANCE"
+		else:
+			command.motion = "GRATE"
+		return []
+
+	# "water plant", "oil plant", "water door", "oil door" -> "pour water/oil"
+	# only when the plant/door is present.
+	if words.size() == 2 and _word_has_object(words[0], ["WATER", "OIL"]) and _word_has_object(words[1], ["PLANT", "DOOR"]):
+		if _is_object_here(words[1].object_id):
+			command.kind = Command.Kind.ACTION
+			command.action = "POUR"
+			command.verb_stem = "POUR"
+			command.noun_stem = words[0].object_id
+			command.noun_text = String(tokens[0]).to_lower()
+		return []
+
+	# "cage bird" -> "carry bird" only when both cage and bird are present.
+	if words.size() == 2 and _word_is_cage(words[0]) and _word_has_object(words[1], "BIRD"):
+		if _is_object_here("CAGE") and _is_object_here("BIRD"):
+			command.kind = Command.Kind.ACTION
+			command.action = "CARRY"
+			command.verb_stem = "CARRY"
+			command.noun_stem = "BIRD"
+			command.noun_text = "bird"
+		return []
+
+	return []
+
+
+func _classify_word(stem: String) -> Dictionary:
+	var result := parser.classify(stem)
+	result["object_id"] = world.find_object_id_by_word(stem)
+	return result
+
+
+func _copy_command_fields(target: Command, source: Command) -> void:
+	target.raw = source.raw
+	target.verb_stem = source.verb_stem
+	target.noun_stem = source.noun_stem
+	target.noun_text = source.noun_text
+	target.kind = source.kind
+	target.motion = source.motion
+	target.action = source.action
+
+
+func _word_has_motion(word: Dictionary, motion_name: String) -> bool:
+	return String(word.get("motion", "")) == motion_name
+
+
+func _word_has_action(word: Dictionary, action_name: String) -> bool:
+	return String(word.get("action", "")) == action_name
+
+
+func _word_has_object(word: Dictionary, object_ids: Variant) -> bool:
+	var candidate := String(word.get("object_id", ""))
+	if object_ids is String:
+		return candidate == String(object_ids)
+	if object_ids is Array or object_ids is PackedStringArray:
+		for oid in object_ids:
+			if candidate == String(oid):
+				return true
+	return false
+
+
+func _word_is_cage(word: Dictionary) -> bool:
+	return word.get("object_id", "") == "CAGE" or _word_has_action(word, "CARRY")
+
+
+func _is_object_here(object_id: String) -> bool:
+	if state.is_here(object_id):
+		return true
+	if state.is_carried(object_id):
+		return true
+	for loc_id in world.get_structural_object_locations(object_id):
+		if loc_id == state.current_location:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------------------
 # actions
 # ---------------------------------------------------------------------------
 
+## Build the dispatch table once at construction time.  Each handler receives
+## the parsed [Command] and returns the lines the player reads.  New chapter
+## handlers can be registered here; an action that exists in the YAML
+## vocabulary but has no handler falls through to the controlled fallback.
+func _build_action_handlers() -> void:
+	_action_handlers = {
+		"CARRY": _do_carry,
+		"DROP": _do_drop,
+		"INVENTORY": _do_inventory_action,
+		"UNLOCK": _do_unlock_action,
+		"LOCK": _do_lock_action,
+		"LIGHT": _do_light,
+		"EXTINGUISH": _do_extinguish,
+		"READ": _do_read,
+		"DRINK": _do_drink_action,
+		"FILL": _do_fill_action,
+		"POUR": _do_pour_action,
+		"EAT": _do_eat_attack_wake,
+		"ATTACK": _do_eat_attack_wake,
+		"WAKE": _do_eat_attack_wake,
+		"LISTEN": _do_listen_action,
+		"TREE": _do_tree,
+		"SCORE": _do_score_action,
+		"HELP": _do_help_action,
+		"INFO": _do_help_action,
+		"QUIT": _do_quit_action,
+		"SAY": _do_say,
+		"NOTHING": _do_nothing,
+	}
+	_recognized_actions.clear()
+	for action_name in world.action_verbs.values():
+		_recognized_actions[String(action_name)] = true
+
+
 func _handle_action(command: Command) -> Array[String]:
-	match command.action:
-		"CARRY":
-			return _do_carry(command)
-		"DROP":
-			return _do_drop(command)
-		"INVENTORY":
-			return _do_inventory()
-		"UNLOCK":
-			return _do_lock(command, true)
-		"LOCK":
-			return _do_lock(command, false)
-		"LIGHT":
-			return _do_lamp(command, true)
-		"EXTINGUISH":
-			return _do_lamp(command, false)
-		"READ":
-			return _do_read(command)
-		"DRINK":
-			return _do_drink()
-		"FILL":
-			return _do_fill()
-		"POUR":
-			return _do_pour()
-		"EAT", "ATTACK", "WAKE":
-			return [world.message("EAT_THAT")]
-		"LISTEN":
-			return _do_listen()
-		"TREE":
-			return [world.message("TREE")]
-		"SCORE":
-			return _do_score()
-		"HELP", "INFO":
-			return _do_help()
-		"QUIT":
-			return _do_quit()
-		"SAY":
-			return _do_say(command)
-		"NOTHING":
-			return [world.message("NOTHING_HAPPENS")]
-		_:
-			var fallback := world.action_message(command.action)
-			if fallback.is_empty():
-				fallback = world.message("CANT_APPLY")
-			return [fallback]
+	var handler: Variant = _action_handlers.get(command.action)
+	if handler is Callable:
+		return (handler as Callable).call(command)
+
+	if _recognized_actions.has(command.action):
+		var fallback := world.action_message(command.action)
+		if fallback.is_empty():
+			fallback = world.message("CANT_APPLY")
+		return [fallback]
+
+	return [world.message("CANT_APPLY")]
+
+
+func _do_unlock_action(command: Command) -> Array[String]:
+	return _do_lock(command, true)
+
+
+func _do_lock_action(command: Command) -> Array[String]:
+	return _do_lock(command, false)
+
+
+func _do_light(command: Command) -> Array[String]:
+	return _do_lamp(command, true)
+
+
+func _do_extinguish(command: Command) -> Array[String]:
+	return _do_lamp(command, false)
+
+
+func _do_eat_attack_wake(_command: Command) -> Array[String]:
+	return [world.message("EAT_THAT")]
+
+
+func _do_tree(_command: Command) -> Array[String]:
+	return [world.message("TREE")]
+
+
+func _do_nothing(_command: Command) -> Array[String]:
+	return [world.message("NOTHING_HAPPENS")]
+
+
+func _do_inventory_action(_command: Command) -> Array[String]:
+	return _do_inventory()
+
+
+func _do_drink_action(_command: Command) -> Array[String]:
+	return _do_drink()
+
+
+func _do_fill_action(_command: Command) -> Array[String]:
+	return _do_fill()
+
+
+func _do_pour_action(_command: Command) -> Array[String]:
+	return _do_pour()
+
+
+func _do_listen_action(_command: Command) -> Array[String]:
+	return _do_listen()
+
+
+func _do_score_action(_command: Command) -> Array[String]:
+	return _do_score()
+
+
+func _do_help_action(_command: Command) -> Array[String]:
+	return _do_help()
+
+
+func _do_quit_action(_command: Command) -> Array[String]:
+	return _do_quit()
 
 
 func _do_carry(command: Command) -> Array[String]:
