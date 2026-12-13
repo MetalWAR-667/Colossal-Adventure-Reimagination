@@ -91,10 +91,12 @@ func _test_forced() -> void:
 	check(e.state.previous_location == "LOC_CRACK" and e.state.previous_previous_location == "LOC_PITTOP", "CRACK oldloc/oldlc2")
 	e = fixture(["LOC_MISTHALL", "LOC_DOME"], "LOC_MISTHALL")
 	add_object(e, "NUGGET", GameState.CARRIED)
+	add_object(e, "LAMP", GameState.CARRIED, "LAMP_BRIGHT")
 	e.submit("UP")
 	check(e.state.current_location == "LOC_MISTHALL" and e.visit_log.has("LOC_DOME") and e.state.turn == 1, "DOME condition and automatic return")
 	e = fixture(["LOC_WESTPIT", "LOC_BUILDING1", "LOC_NOCLIMB"], "LOC_WESTPIT")
 	add_object(e, "PLANT", "LOC_WESTPIT", "PLANT_THIRSTY")
+	add_object(e, "LAMP", GameState.CARRIED, "LAMP_BRIGHT")
 	e.submit("CLIMB")
 	check(e.state.current_location == "LOC_WESTPIT" and e.state.turn == 1, "multiple forced transitions without extra command")
 	check(e.visit_log == PackedStringArray(["LOC_BUILDING1", "LOC_NOCLIMB", "LOC_WESTPIT"]), "multi-HERE source order")
@@ -164,12 +166,16 @@ func _test_specials() -> void:
 	check(e.state.object_place["EMERALD"] == "LOC_PLOVER", "special 2 drops emerald at origin")
 	check(e.state.current_location == "LOC_Y2" and e.state.turn == 1, "special 2 resumes distinct source row and HERE")
 	check(e.visit_log == PackedStringArray(["LOC_FOOF6", "LOC_Y2"]), "special 2 transient order")
-	e = fixture(["LOC_NECHASM"], "LOC_NECHASM")
+	# After the troll has been paid (or scared away), the bridge is open and
+	# special 3 performs the actual crossing and records the paid-once state.
+	e = fixture(["LOC_NECHASM", "LOC_SWCHASM"], "LOC_NECHASM")
 	add_object(e, "TROLL", "LOC_NOWHERE", "TROLL_UNPAID")
+	# Carry a lit lamp so the arrival on the far side of the dark chasm does
+	# not trigger an unrelated darkness death.
+	add_object(e, "LAMP", GameState.CARRIED, "LAMP_BRIGHT")
 	e.submit("OVER")
-	check(e.state.travel_outcome == GameState.TravelOutcome.DEPENDENCY_PENDING, "special 3 recognized as explicit dependency")
-	check(e.state.travel_dependency.contains("special_3") and e.state.current_location == "LOC_NECHASM", "special 3 never invents crossing")
-	check(e.state.state_of("TROLL") == "TROLL_UNPAID", "special 3 pending has no partial object mutation")
+	check(e.state.current_location == "LOC_SWCHASM", "special 3 crosses to the opposite side of the chasm")
+	check(e.state.state_of("TROLL") == "TROLL_PAIDONCE", "special 3 marks the troll as paid-once")
 
 func _test_conditions() -> void:
 	var e := fixture(["LOC_PITTOP", "LOC_MISTHALL", "LOC_NECKBROKE"], "LOC_PITTOP")

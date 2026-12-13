@@ -93,6 +93,14 @@ if ($LASTEXITCODE -ne 0) { Fail "the historical travel cycle tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the historical darkness/lamp tests failed" }
 & $Godot --headless --path $project --script res://tests/test_death_reincarnation.gd
 if ($LASTEXITCODE -ne 0) { Fail "the historical death/reincarnation tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_death_jump.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream death-jump oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_troll_bear.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream troll/bear oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_zzword.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream Z'ZZZ oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_vending.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream vending/battery oracle tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd

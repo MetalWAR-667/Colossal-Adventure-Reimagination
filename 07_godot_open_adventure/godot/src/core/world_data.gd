@@ -12,6 +12,7 @@ const L10N_PATH := "res://data/l10n_es.json"
 const ART_PATH := "res://data/art_ch01.json"
 const STRUCTURAL_DATASET_PATH := "res://data/structural_world.json"
 const AUTHORIZED_ADDITIONAL_LOCATIONS: PackedStringArray = [
+	# CH_02 (Cave Entry) — enabled in CAR-CORE-002 / R5A-R7.
 	"LOC_BELOWGRATE",
 	"LOC_COBBLE",
 	"LOC_DEBRIS",
@@ -23,7 +24,26 @@ const AUTHORIZED_ADDITIONAL_LOCATIONS: PackedStringArray = [
 	"LOC_MISTHALL",
 	"LOC_NUGGET",
 	"LOC_EASTBANK",
-	"LOC_WESTBANK"
+	"LOC_WESTBANK",
+	# CH_03 (Central Complex) — enabled in CAR-CORE-005.
+	"LOC_BUILDING1",
+	"LOC_CAVEIN",
+	"LOC_CLIMBSTALK",
+	"LOC_CROSSOVER",
+	"LOC_EASTEND",
+	"LOC_EASTPIT",
+	"LOC_FLOORHOLE",
+	"LOC_GIANTROOM",
+	"LOC_IMMENSE",
+	"LOC_KINGHALL",
+	"LOC_NARROW",
+	"LOC_NOCLIMB",
+	"LOC_PLANTTOP",
+	"LOC_SOUTHSIDE",
+	"LOC_WATERFALL",
+	"LOC_WESTEND",
+	"LOC_WESTPIT",
+	"LOC_WESTSIDE",
 ]
 
 var meta: Dictionary = {}
@@ -310,6 +330,17 @@ func enable_structural_location(location_id: String) -> bool:
 	if not AUTHORIZED_ADDITIONAL_LOCATIONS.has(location_id):
 		push_warning("WorldData: location '%s' is not authorized for enablement in this cut" % location_id)
 		return false
+	return _enable_structural_location_internal(location_id)
+
+
+## Test-only bypass of the authorization gate.  Used by upstream-oracle tests that need to
+## place the player in a puzzle room (troll bridge, reservoir, vending machine) without
+## enlarging the production playable boundary.
+func enable_structural_location_for_test(location_id: String) -> bool:
+	return _enable_structural_location_internal(location_id)
+
+
+func _enable_structural_location_internal(location_id: String) -> bool:
 	if enabled_location_ids.has(location_id):
 		return true
 	if structural_catalog == null or not structural_catalog.has_location(location_id):

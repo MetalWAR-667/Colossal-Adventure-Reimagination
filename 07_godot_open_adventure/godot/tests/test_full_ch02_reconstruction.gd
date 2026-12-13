@@ -1,31 +1,18 @@
-# CAR-CORE-002 / R7: Full CH_02 Hall of Mists Reconstruction test suite.
+# CAR-CORE-002 / R7 + CAR-CORE-005: Full CH_02 Hall of Mists and CH_03 Central
+# Complex Reconstruction test suite.
 #
 # Validates:
-#   1. Complete enablement of all 12 locations of CH_ENTRY:
-#      - LOC_BELOWGRATE, LOC_COBBLE, LOC_DEBRIS, LOC_AWKWARD, LOC_BIRDCHAMBER,
-#        LOC_PITTOP, LOC_CRACK, LOC_FOOF1, LOC_MISTHALL, LOC_NUGGET, LOC_EASTBANK, LOC_WESTBANK.
-#      - Exactly 46 functional locations enabled in WorldData (34 CH_SURFACE + 12 CH_ENTRY).
-#      - Exactly 139 locations remaining inert and safely unenabled.
-#   2. Bi-directional historical navigation in the Hall of Mists:
-#      - LOC_PITTOP --DOWN--> LOC_MISTHALL
-#      - LOC_MISTHALL --UP--> LOC_PITTOP
-#      - LOC_MISTHALL --SOUTH/LEFT--> LOC_NUGGET
-#      - LOC_NUGGET --NORTH/OUT/HALL--> LOC_MISTHALL
-#      - LOC_MISTHALL --WEST/HALL/FORWARD--> LOC_EASTBANK
-#      - LOC_EASTBANK --EAST/HALL--> LOC_MISTHALL
-#      - LOC_EASTBANK --OVER--> LOC_WESTBANK
-#      - LOC_WESTBANK --OVER--> LOC_EASTBANK
-#   3. Fissure bridge puzzle condition evaluation:
-#      - FISSURE unbridged state: JUMP says "CROSS_BRIDGE" (too wide to jump)
-#      - FORWARD / CROSS: guarded by FISSURE state
-#   4. Historical note and nugget room mechanics:
-#      - NUGGET weight restriction rule: LOC_MISTHALL --UP/STEPS (carry NUGGET) --> LOC_DOME
-#   5. Strict boundary isolation:
-#      - Cross-chapter exits to CH_CENTRAL (LOC_KINGHALL), CH_SPECIAL (LOC_DOME, LOC_NOMAKE),
-#        CH_Y2_WINDOWS (LOC_JUMBLE) and CH_MAZE_ALIKE (LOC_PARALLEL1, LOC_MISTWEST)
-#        remain protected as FRONTIER portals without leaking unenabled rooms.
-#   6. Objects of CH_01 preserved (8 functional items in WorldData.objects, no leaky actors).
-#   7. MapView debug projection includes all 12 CH_ENTRY rooms with authentic Draw.io geometry.
+#   1. Complete enablement of all 12 locations of CH_ENTRY and 18 of CH_CENTRAL.
+#      - LOC_BELOWGRATE ... LOC_WESTBANK (CH_02).
+#      - LOC_BUILDING1 ... LOC_WESTSIDE (CH_03).
+#      - Exactly 64 functional locations enabled in WorldData (34 + 12 + 18).
+#      - Exactly 121 locations remaining inert and safely unenabled.
+#   2. Bi-directional historical navigation in the Hall of Mists.
+#   3. Fissure bridge puzzle condition evaluation.
+#   4. NUGGET weight restriction rule still present.
+#   5. Strict boundary isolation: rooms outside CH_02/CH_03 remain FRONTIER.
+#   6. Objects of CH_01 preserved (8 functional items in WorldData.objects).
+#   7. MapView debug projection includes CH_02/CH_03 rooms.
 extends SceneTree
 
 const EXPECTED_CH01_SHA256 := "afa33c8898049c5af53d06cc3550edbd8f7d58792c819e6224286e82533438c9"
@@ -44,6 +31,27 @@ const CH_ENTRY_ALL_12: PackedStringArray = [
 	"LOC_NUGGET",
 	"LOC_EASTBANK",
 	"LOC_WESTBANK"
+]
+
+const CH_CENTRAL_ALL_18: PackedStringArray = [
+	"LOC_BUILDING1",
+	"LOC_CAVEIN",
+	"LOC_CLIMBSTALK",
+	"LOC_CROSSOVER",
+	"LOC_EASTEND",
+	"LOC_EASTPIT",
+	"LOC_FLOORHOLE",
+	"LOC_GIANTROOM",
+	"LOC_IMMENSE",
+	"LOC_KINGHALL",
+	"LOC_NARROW",
+	"LOC_NOCLIMB",
+	"LOC_PLANTTOP",
+	"LOC_SOUTHSIDE",
+	"LOC_WATERFALL",
+	"LOC_WESTEND",
+	"LOC_WESTPIT",
+	"LOC_WESTSIDE"
 ]
 
 var checks := 0
@@ -94,26 +102,34 @@ func _test_enablement_and_inventory() -> void:
 			break
 	check(all_enabled, "3. Todas las 12 salas de CH_ENTRY habilitadas funcionalmente")
 
-	# 4. Exactamente 46 ubicaciones habilitadas en runtime (34 superficie + 12 cueva)
-	check(world.locations.size() == 46 and world.get_enabled_location_ids().size() == 46,
-		"4. Exactamente 46 ubicaciones funcionales (34 CH_SURFACE + 12 CH_ENTRY)")
+	# 4. Exactamente 64 ubicaciones habilitadas en runtime (34 superficie + 12 cueva + 18 central)
+	check(world.locations.size() == 64 and world.get_enabled_location_ids().size() == 64,
+		"4. Exactamente 64 ubicaciones funcionales (34 CH_SURFACE + 12 CH_ENTRY + 18 CH_CENTRAL)")
 
-	# 5. Exactamente 139 ubicaciones estructurales permanecen inertes
+	# 4b. Las 18 salas de CH_CENTRAL están habilitadas funcionalmente
+	var central_enabled := true
+	for id in CH_CENTRAL_ALL_18:
+		if not world.is_location_enabled(id) or world.location(id) == null:
+			central_enabled = false
+			break
+	check(central_enabled, "4b. Todas las 18 salas de CH_CENTRAL habilitadas funcionalmente")
+
+	# 5. Exactamente 121 ubicaciones estructurales permanecen inertes
 	var disabled_count := 0
 	for id in catalog.get_location_ids():
 		if not world.is_location_enabled(id):
 			disabled_count += 1
-	check(disabled_count == 139, "5. Exactamente 139 salas permanecen deshabilitadas")
+	check(disabled_count == 121, "5. Exactamente 121 salas permanecen deshabilitadas")
 
 	# 6. Idempotencia de habilitación
 	var re_enable := world.enable_structural_location("LOC_MISTHALL")
-	check(re_enable and world.locations.size() == 46, "6. Habilitación de LOC_MISTHALL es idempotente")
+	check(re_enable and world.locations.size() == 64, "6. Habilitación de LOC_MISTHALL es idempotente")
 
-	# 7. Rechazo de salas fuera de CH_ENTRY autorizadas
-	var reject_kinghall := world.enable_structural_location("LOC_KINGHALL")
+	# 7. Rechazo de salas fuera de CH_ENTRY/CH_CENTRAL autorizadas
 	var reject_dome := world.enable_structural_location("LOC_DOME")
-	check(not reject_kinghall and not reject_dome and world.locations.size() == 46,
-		"7. Rechazo explícito de salas externas no autorizadas (LOC_KINGHALL, LOC_DOME)")
+	var reject_jumble := world.enable_structural_location("LOC_JUMBLE")
+	check(not reject_dome and not reject_jumble and world.locations.size() == 64,
+		"7. Rechazo explícito de salas externas no autorizadas (LOC_DOME, LOC_JUMBLE)")
 
 	# 8. Contenido de objetos funcionales de CH_01 preservado (8 objetos)
 	check(world.objects.size() == 8, "8. Exactamente 8 objetos funcionales de CH_01 preservados sin fuga")
@@ -230,14 +246,24 @@ func _test_frontier_boundary_isolation() -> void:
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
 
+	# Provide light so that moves into CH_CENTRAL do not trigger a dark-pit death.
+	interpreter.state.object_place["LAMP"] = GameState.CARRIED
+	interpreter.state.set_state("LAMP", "LAMP_BRIGHT")
+
 	# Ubicarse en LOC_MISTHALL
 	interpreter.state.current_location = "LOC_MISTHALL"
+	interpreter.state.pending_location = "LOC_MISTHALL"
+	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 
-	# 25. Intento de movimiento hacia LOC_KINGHALL (CH_CENTRAL no habilitado)
-	var king_lines := interpreter.submit("NORTH")
-	check(interpreter.state.current_location == "LOC_MISTHALL" and
-		interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER,
-		"25. Salida norte a LOC_KINGHALL detenida de forma segura como FRONTIER")
+	# 25. Con CH_CENTRAL habilitado, la salida norte llega a LOC_KINGHALL.
+	interpreter.submit("NORTH")
+	check(interpreter.state.current_location == "LOC_KINGHALL",
+		"25. Salida norte a LOC_KINGHALL habilitada por CAR-CORE-005")
+
+	# Volver a LOC_MISTHALL
+	interpreter.state.current_location = "LOC_MISTHALL"
+	interpreter.state.pending_location = "LOC_MISTHALL"
+	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 
 	# 26. Intento de comando Y2 hacia LOC_JUMBLE (CH_Y2_WINDOWS no habilitado)
 	interpreter.submit("Y2")
@@ -247,6 +273,8 @@ func _test_frontier_boundary_isolation() -> void:
 
 	# Ubicarse en LOC_WESTBANK
 	interpreter.state.current_location = "LOC_WESTBANK"
+	interpreter.state.pending_location = "LOC_WESTBANK"
+	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 
 	# 27. Intento de movimiento al norte hacia LOC_PARALLEL1 (CH_MAZE_ALIKE no habilitado)
 	interpreter.submit("NORTH")
@@ -279,11 +307,11 @@ func _test_map_view_full_ch_entry() -> void:
 			break
 	check(all_12_present, "29. MapView incluye todas las 12 salas de CH_ENTRY al visualizar LOC_MISTHALL")
 
-	# 30. Nodos frontera detectados en MapView desde LOC_MISTHALL (LOC_KINGHALL)
-	var has_kinghall_frontier := false
+	# 30. Nodos frontera detectados en MapView desde LOC_MISTHALL (LOC_JUMBLE)
+	var has_jumble_frontier := false
 	for n in active_nodes:
-		if String(n.get("id", "")) == "LOC_KINGHALL" and bool(n.get("is_frontier", false)):
-			has_kinghall_frontier = true
+		if String(n.get("id", "")) == "LOC_JUMBLE" and bool(n.get("is_frontier", false)):
+			has_jumble_frontier = true
 			break
-	check(has_kinghall_frontier, "30. MapView proyecta LOC_KINGHALL como nodo frontera desde LOC_MISTHALL")
+	check(has_jumble_frontier, "30. MapView proyecta LOC_JUMBLE como nodo frontera desde LOC_MISTHALL")
 	map_view.free()

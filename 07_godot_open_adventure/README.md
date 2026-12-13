@@ -85,11 +85,10 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
 
 ## Frontier de capítulo
 
-El capítulo 01 es una rebanada cerrada. Tres reglas apuntan fuera:
+El capítulo 01 es una rebanada cerrada. Dos reglas apuntan fuera:
 
 | Destino | Desde | Qué ocurre |
 | --- | --- | --- |
-| `LOC_BELOWGRATE` | `LOC_GRATE` | entrar en la reja abre el capítulo 02 |
 | `LOC_FOOF3` | `LOC_BUILDING` | «plugh» en la casita |
 | `LOC_NOMAKE` | `LOC_CLIFF`, `LOC_LEDGE` | saltar al vacío |
 

@@ -22,6 +22,7 @@ const R5B_LOCATIONS: PackedStringArray = [
 ]
 
 const ALL_AUTHORIZED_ADDITIONAL: PackedStringArray = [
+	# CH_02 (Cave Entry)
 	"LOC_BELOWGRATE",
 	"LOC_COBBLE",
 	"LOC_DEBRIS",
@@ -33,7 +34,26 @@ const ALL_AUTHORIZED_ADDITIONAL: PackedStringArray = [
 	"LOC_MISTHALL",
 	"LOC_NUGGET",
 	"LOC_EASTBANK",
-	"LOC_WESTBANK"
+	"LOC_WESTBANK",
+	# CH_03 (Central Complex)
+	"LOC_BUILDING1",
+	"LOC_CAVEIN",
+	"LOC_CLIMBSTALK",
+	"LOC_CROSSOVER",
+	"LOC_EASTEND",
+	"LOC_EASTPIT",
+	"LOC_FLOORHOLE",
+	"LOC_GIANTROOM",
+	"LOC_IMMENSE",
+	"LOC_KINGHALL",
+	"LOC_NARROW",
+	"LOC_NOCLIMB",
+	"LOC_PLANTTOP",
+	"LOC_SOUTHSIDE",
+	"LOC_WATERFALL",
+	"LOC_WESTEND",
+	"LOC_WESTPIT",
+	"LOC_WESTSIDE"
 ]
 
 var checks := 0
@@ -92,17 +112,17 @@ func _test_enablement_and_catalog() -> void:
 			break
 	check(all_enabled, "3. Habilitación funcional de las 7 salas de CH_ENTRY en WorldData")
 
-	# 4. Exactamente 46 ubicaciones habilitadas
+	# 4. Exactamente 64 ubicaciones habilitadas (34 + 12 + 18)
 	var enabled := world.get_enabled_location_ids()
-	check(enabled.size() == 46 and world.locations.size() == 46,
-		"4. Exactamente 46 ubicaciones habilitadas en la vista funcional")
+	check(enabled.size() == 64 and world.locations.size() == 64,
+		"4. Exactamente 64 ubicaciones habilitadas en la vista funcional")
 
-	# 5. Exactamente 139 ubicaciones deshabilitadas
+	# 5. Exactamente 121 ubicaciones deshabilitadas
 	var non_enabled := 0
 	for lid in catalog.get_location_ids():
 		if not world.is_location_enabled(lid):
 			non_enabled += 1
-	check(non_enabled == 139, "5. Exactamente 139 ubicaciones históricas permanecen deshabilitadas")
+	check(non_enabled == 121, "5. Exactamente 121 ubicaciones históricas permanecen deshabilitadas")
 
 	# 6. Ausencia de habilitación accidental: 34 CH_SURFACE + 12 CH_ENTRY
 	var ch_surface := catalog.get_chapter("CH_SURFACE")
@@ -120,15 +140,15 @@ func _test_enablement_and_catalog() -> void:
 		if not world.enable_structural_location(lid):
 			idempotent_ok = false
 			break
-	check(idempotent_ok and world.locations.size() == 46 and world.get_enabled_location_ids().size() == 46,
+	check(idempotent_ok and world.locations.size() == 64 and world.get_enabled_location_ids().size() == 64,
 		"7. Idempotencia de enable_structural_location para las salas autorizadas")
 
 	# 8. Rechazo de identificadores no autorizados o inválidos
-	var reject_kinghall := world.enable_structural_location("LOC_KINGHALL")
+	var reject_jumble := world.enable_structural_location("LOC_JUMBLE")
 	var reject_dome := world.enable_structural_location("LOC_DOME")
 	var reject_fake := world.enable_structural_location("LOC_NONEXISTENT")
-	check(not reject_kinghall and not reject_dome and not reject_fake and world.locations.size() == 46,
-		"8. Rechazo explícito de salas no autorizadas (LOC_KINGHALL, LOC_DOME) o inválidas")
+	check(not reject_jumble and not reject_dome and not reject_fake and world.locations.size() == 64,
+		"8. Rechazo explícito de salas no autorizadas (LOC_JUMBLE, LOC_DOME) o inválidas")
 
 	# 9. Conservación del catálogo original (185 salas inalteradas)
 	check(catalog.get_counts().get("locations", 0) == 185,

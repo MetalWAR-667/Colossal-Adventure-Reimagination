@@ -30,6 +30,9 @@ var _action_handlers: Dictionary = {}
 ## controlled fallback when a handler has not been implemented yet.
 var _recognized_actions: Dictionary = {}
 
+## Per-game dynamic magic word for the reservoir (actions.c / misc.c Z'ZZZ).
+var zzword: String = ""
+
 
 func _init(world_data: WorldData) -> void:
 	world = world_data
@@ -37,7 +40,140 @@ func _init(world_data: WorldData) -> void:
 	state = GameState.new()
 	state.reset(world)
 	rng.seed = 20251020
+	zzword = _generate_zzword()
 	_build_action_handlers()
+
+
+## Generate the per-game Z'ZZZ word (misc.c:set_seed).  The second character is
+## forced to an apostrophe; the other four are uppercase letters from the seeded
+## RNG.  This keeps the game deterministic for a fixed seed.
+func _generate_zzword() -> String:
+	var chars: Array[String] = []
+	for i in range(5):
+		if i == 1:
+			chars.append("'")
+		else:
+			chars.append(String.chr(65 + rng.randi_range(0, 25)))
+	return "".join(chars)
+
+
+## Lazy initialisation for objects that belong to later chapters and are not
+## loaded into WorldData.objects.  The first handler that needs a structural
+## object seeds its runtime place/state from the catalog.
+func _ensure_structural_object(object_id: String) -> void:
+	if state.object_place.has(object_id):
+		return
+	var data: Dictionary = world.get_structural_object(object_id)
+	if data.is_empty():
+		return
+	var raw_state: Variant = data.get("initial_state")
+	var state_name := "" if raw_state == null else String(raw_state)
+	# Objects that exist at multiple locations initially (e.g. the troll on both
+	# sides of the chasm) must keep their structural location list so that
+	# "is here" is true on every side.  Once they are moved we set a single
+	# runtime location explicitly.
+	if bool(data.get("has_multiple_locations", false)):
+		if not state.object_state.has(object_id):
+			state.object_state[object_id] = state_name
+	else:
+		var place := String(data.get("primary_location", "LOC_NOWHERE"))
+		_ensure_object_state(object_id, place, state_name)
+
+
+func _ensure_object_state(object_id: String, place: String, state_name: String) -> void:
+	if not state.object_place.has(object_id):
+		state.object_place[object_id] = place
+	if not state.object_state.has(object_id):
+		state.object_state[object_id] = state_name
+
+
+## Resolve a noun stem to an object id, searching the active chapter objects
+## first and then the full structural catalog.
+func _resolve_object_id(stem: String) -> String:
+	if stem.is_empty():
+		return ""
+	for object_id: Variant in world.objects.keys():
+		var obj: WorldObject = world.objects[object_id]
+		for word: String in obj.words:
+			if word.to_upper() == stem:
+				return obj.id
+	return world.find_object_id_by_word(stem)
+
+
+## Return the description text for a structural object state (English fallback).
+func _structural_description(object_id: String, state_name: String) -> String:
+	var data: Dictionary = world.get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	var states: Array = data.get("states", [])
+	var index := states.find(state_name)
+	if index < 0:
+		index = 0
+	var descriptions: Array = data.get("descriptions", [])
+	if descriptions.is_empty():
+		return ""
+	if index < descriptions.size():
+		return String(descriptions[index])
+	return String(descriptions[0])
+
+
+## Return the change message for a structural object state.
+func _structural_change_message(object_id: String, state_name: String) -> String:
+	var data: Dictionary = world.get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	var states: Array = data.get("states", [])
+	var index := states.find(state_name)
+	if index < 0:
+		index = 0
+	var changes: Array = data.get("changes", [])
+	if changes.is_empty():
+		return ""
+	if index < changes.size():
+		return String(changes[index])
+	return String(changes[0])
+
+
+## Return the readable text for a structural object state.
+func _structural_text(object_id: String, state_name: String) -> String:
+	var data: Dictionary = world.get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	var states: Array = data.get("states", [])
+	var index := states.find(state_name)
+	if index < 0:
+		index = 0
+	var texts: Array = data.get("texts", [])
+	if texts.is_empty():
+		return ""
+	if index < texts.size():
+		return String(texts[index])
+	return String(texts[0])
+
+
+## Inventory label for a structural object (used when the object is outside the
+## active chapter catalogue).
+func _structural_inventory_label(object_id: String) -> String:
+	var data: Dictionary = world.get_structural_object(object_id)
+	if data.is_empty():
+		return object_id
+	var label: Variant = data.get("inventory_label")
+	return object_id if label == null else String(label)
+
+
+## Extended "is here" check that also works for structural puzzle objects.
+## Once an object has runtime state, that state is authoritative; otherwise the
+## structural catalog's initial locations are consulted.
+func _is_here(object_id: String) -> bool:
+	if state.object_place.has(object_id):
+		return state.is_here(object_id)
+	var data: Dictionary = world.get_structural_object(object_id)
+	if data.is_empty():
+		return false
+	for loc_id: Variant in data.get("all_initial_locations", []):
+		if String(loc_id) == state.current_location:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------------------
@@ -275,10 +411,56 @@ func _execute_move(rule: TravelRule) -> Dictionary:
 						return result
 					continue
 				3:
-					# Requires original two-place/fixed objects and croak().
-					# No invented bridge result or partial mutation.
-					_pending_dependency("special_3: global TROLL/TROLL2/CHASM/BEAR placements and death")
-					return result
+					# main.c: Troll bridge special travel.  Dwarves must not wander
+					# across, so this logic is only evaluated as a special motion.
+					_ensure_structural_object("TROLL")
+					_ensure_structural_object("TROLL2")
+					_ensure_structural_object("CHASM")
+					_ensure_structural_object("BEAR")
+					var troll_data: Dictionary = world.get_structural_object("TROLL")
+					var bridge_locs: Array = troll_data.get("all_initial_locations", [])
+					if bridge_locs.size() < 2:
+						_travel_error("special_3: missing bridge locations")
+						return result
+					var near: String = String(bridge_locs[0])
+					var far: String = String(bridge_locs[1])
+					var other_side: String = far if state.current_location == near else near
+					var troll_state: String = state.state_of("TROLL")
+					if troll_state == "TROLL_PAIDONCE":
+						# The troll steps out from under the bridge and blocks passage,
+						# then resets to guard both sides again.
+						var block_msg := _structural_description("TROLL", "TROLL_PAIDONCE")
+						if not block_msg.is_empty():
+							lines.append(block_msg)
+						state.set_state("TROLL", "TROLL_UNPAID")
+						state.object_place["TROLL2"] = "LOC_NOWHERE"
+						# Remove the runtime location so the structural multi-location
+						# fallback makes the troll guard both sides again.
+						state.object_place.erase("TROLL")
+						state.travel_outcome = GameState.TravelOutcome.SPOKE
+						result["spoke"] = true
+						return result
+					if troll_state == "TROLL_UNPAID":
+						state.set_state("TROLL", "TROLL_PAIDONCE")
+					if state.is_carried("BEAR"):
+						# The bridge collapses under the bear; the player falls.
+						state.set_state("CHASM", "BRIDGE_WRECKED")
+						state.set_state("TROLL", "TROLL_GONE")
+						state.object_place["BEAR"] = other_side
+						state.set_state("BEAR", "BEAR_DEAD")
+						state.previous_previous_location = other_side
+						state.pending_location = "LOC_NOWHERE"
+						state.travel_outcome = GameState.TravelOutcome.DEATH_PENDING
+						state.travel_dependency = "bridge_collapse"
+						var collapse_msg := _structural_change_message("CHASM", "BRIDGE_WRECKED")
+						if not collapse_msg.is_empty():
+							lines.append(collapse_msg)
+						return result
+					var goto := TravelRule.new()
+					goto.action_type = TravelRule.ActionType.GOTO
+					goto.target = other_side
+					candidate = goto
+					continue
 				_:
 					_travel_error("unknown special travel")
 					return result
@@ -433,7 +615,9 @@ func _lamp_check() -> Array[String]:
 
 
 func _check_dark_fall() -> Array[String]:
-	if state.travel_outcome in [GameState.TravelOutcome.DEATH_PENDING, GameState.TravelOutcome.DEPENDENCY_PENDING, GameState.TravelOutcome.CYCLE_ERROR, GameState.TravelOutcome.FRONTIER]:
+	# A motion that only produced a spoken message did not move the player, so
+	# the historical pit-fall check applies to actual arrivals and rejections.
+	if state.travel_outcome in [GameState.TravelOutcome.DEATH_PENDING, GameState.TravelOutcome.DEPENDENCY_PENDING, GameState.TravelOutcome.CYCLE_ERROR, GameState.TravelOutcome.FRONTIER, GameState.TravelOutcome.SPOKE]:
 		return []
 	var loc := world.location(state.current_location)
 	if loc == null or loc.is_forced() or not state.was_dark or not _is_dark_here():
@@ -649,6 +833,8 @@ func _build_action_handlers() -> void:
 	_action_handlers = {
 		"CARRY": _do_carry,
 		"DROP": _do_drop,
+		"THROW": _do_throw,
+		"FEED": _do_feed,
 		"INVENTORY": _do_inventory_action,
 		"UNLOCK": _do_unlock_action,
 		"LOCK": _do_lock_action,
@@ -658,9 +844,9 @@ func _build_action_handlers() -> void:
 		"DRINK": _do_drink_action,
 		"FILL": _do_fill_action,
 		"POUR": _do_pour_action,
-		"EAT": _do_eat_attack_wake,
-		"ATTACK": _do_eat_attack_wake,
-		"WAKE": _do_eat_attack_wake,
+		"EAT": _do_eat,
+		"ATTACK": _do_attack,
+		"WAKE": _do_wake,
 		"LISTEN": _do_listen_action,
 		"TREE": _do_tree,
 		"SCORE": _do_score_action,
@@ -705,8 +891,45 @@ func _do_extinguish(command: Command) -> Array[String]:
 	return _do_lamp(command, false)
 
 
-func _do_eat_attack_wake(_command: Command) -> Array[String]:
+func _do_eat(_command: Command) -> Array[String]:
 	return [world.message("EAT_THAT")]
+
+
+func _do_wake(_command: Command) -> Array[String]:
+	return [world.action_message("WAKE")]
+
+
+func _do_attack(command: Command) -> Array[String]:
+	if not command.has_noun():
+		return [world.message("NO_TARGET")]
+	var obj_id := _resolve_object_id(command.noun_stem)
+	if obj_id != "":
+		_ensure_structural_object(obj_id)
+	match obj_id:
+		"BIRD":
+			if _is_here("BIRD"):
+				state.object_place["BIRD"] = "LOC_NOWHERE"
+				return [world.message("BIRD_DEAD")]
+		"VEND":
+			if _is_here("VEND"):
+				var new_state := "VEND_UNBLOCKS" if state.state_of("VEND") == "VEND_BLOCKS" else "VEND_BLOCKS"
+				state.set_state("VEND", new_state)
+				return [_structural_change_message("VEND", new_state)]
+		"BEAR":
+			match state.state_of("BEAR"):
+				"UNTAMED_BEAR":
+					return [world.message("BEAR_HANDS")]
+				"SITTING_BEAR", "CONTENTED_BEAR":
+					return [world.message("BEAR_CONFUSED")]
+				"BEAR_DEAD":
+					return [world.message("ALREADY_DEAD")]
+		"TROLL":
+			return [world.message("ROCKY_TROLL")]
+		"SNAKE":
+			return [world.message("SNAKE_WARNING")]
+		"CLAM", "OYSTER":
+			return [world.message("SHELL_IMPERVIOUS")]
+	return [world.action_message("ATTACK")]
 
 
 func _do_tree(_command: Command) -> Array[String]:
@@ -753,19 +976,37 @@ func _do_carry(command: Command) -> Array[String]:
 	if not command.has_noun():
 		return [world.message("TAKE_WHAT")]
 	var obj := _resolve_object(command.noun_stem)
-	if obj == null:
+	if obj != null:
+		if state.is_carried(obj.id):
+			return [world.message("ALREADY_CARRYING")]
+		if not state.is_here(obj.id):
+			return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
+		if obj.immovable:
+			return [world.message("IMMOVABLE")]
+
+		state.object_place[obj.id] = GameState.CARRIED
+		var label := _object_label(obj)
+		var lines: Array[String] = [world.message("TAKEN").replace("{object}", label)]
+		if obj.treasure:
+			state.treasures_taken += 1
+		return lines
+
+	var obj_id := _resolve_object_id(command.noun_stem)
+	if obj_id == "":
 		return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
-	if state.is_carried(obj.id):
+	_ensure_structural_object(obj_id)
+	if state.is_carried(obj_id):
 		return [world.message("ALREADY_CARRYING")]
-	if not state.is_here(obj.id):
+	if not _is_here(obj_id):
 		return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
-	if obj.immovable:
+	var data: Dictionary = world.get_structural_object(obj_id)
+	if not data.is_empty() and bool(data.get("immovable", false)):
 		return [world.message("IMMOVABLE")]
 
-	state.object_place[obj.id] = GameState.CARRIED
-	var label := _object_label(obj)
+	state.object_place[obj_id] = GameState.CARRIED
+	var label := _structural_inventory_label(obj_id)
 	var lines: Array[String] = [world.message("TAKEN").replace("{object}", label)]
-	if obj.treasure:
+	if not data.is_empty() and bool(data.get("treasure", false)):
 		state.treasures_taken += 1
 	return lines
 
@@ -773,11 +1014,42 @@ func _do_carry(command: Command) -> Array[String]:
 func _do_drop(command: Command) -> Array[String]:
 	if not command.has_noun():
 		return [world.message("DROP_WHAT")]
-	var obj := _resolve_object(command.noun_stem)
-	if obj == null or not state.is_carried(obj.id):
+	var stem := command.noun_stem
+	var obj := _resolve_object(stem)
+	if obj != null and state.is_carried(obj.id):
+		state.object_place[obj.id] = state.current_location
+		return [world.message("DROPPED").replace("{object}", _object_label(obj))]
+
+	var obj_id := _resolve_object_id(stem)
+	if obj_id == "":
 		return [world.message("NOT_CARRYING")]
-	state.object_place[obj.id] = state.current_location
-	return [world.message("DROPPED").replace("{object}", _object_label(obj))]
+	_ensure_structural_object(obj_id)
+
+	# Vending machine: DROP/INSERT coins produces fresh batteries.
+	if obj_id == "COINS" and state.is_carried("COINS"):
+		if _is_here("VEND"):
+			state.object_place["COINS"] = "LOC_NOWHERE"
+			state.object_place["BATTERY"] = state.current_location
+			state.set_state("BATTERY", "FRESH_BATTERIES")
+			var msg := _structural_description("BATTERY", "FRESH_BATTERIES")
+			return [msg if not msg.is_empty() else world.message("OK_MAN")]
+		state.object_place["COINS"] = state.current_location
+		return [world.message("DROPPED").replace("{object}", _structural_inventory_label("COINS"))]
+
+	# Releasing the bear near the troll scares the troll away.
+	if obj_id == "BEAR" and state.is_carried("BEAR") and _is_here("TROLL"):
+		state.set_state("TROLL", "TROLL_GONE")
+		state.object_place["TROLL"] = "LOC_NOWHERE"
+		state.object_place["TROLL2"] = "LOC_NOWHERE"
+		state.object_place["BEAR"] = state.current_location
+		return [world.message("OK_MAN")]
+
+	# Generic structural-object drop.
+	if state.is_carried(obj_id):
+		state.object_place[obj_id] = state.current_location
+		return [world.message("DROPPED").replace("{object}", _structural_inventory_label(obj_id))]
+
+	return [world.message("NOT_CARRYING")]
 
 
 func _do_inventory() -> Array[String]:
@@ -839,8 +1111,13 @@ func _do_lamp(command: Command, lighting: bool) -> Array[String]:
 
 func _do_read(command: Command) -> Array[String]:
 	var obj: WorldObject = null
+	var structural_id := ""
 	if command.has_noun():
 		obj = _resolve_object(command.noun_stem)
+		if obj == null:
+			structural_id = _resolve_object_id(command.noun_stem)
+			if structural_id != "":
+				_ensure_structural_object(structural_id)
 		if _is_dark_here():
 			return [world.message("NO_SEE").replace("%s", command.noun_text)]
 	else:
@@ -851,9 +1128,13 @@ func _do_read(command: Command) -> Array[String]:
 				readable.append(candidate)
 		if readable.size() == 1 and not _is_dark_here():
 			obj = readable[0]
-	if obj == null or not (state.is_here(obj.id) or state.is_carried(obj.id)) or obj.texts.is_empty():
-		return [world.action_message("READ")]
-	return [obj.text_for(state.state_of(obj.id))]
+	if obj != null and (state.is_here(obj.id) or state.is_carried(obj.id)) and not obj.texts.is_empty():
+		return [obj.text_for(state.state_of(obj.id))]
+	if structural_id != "" and (state.is_here(structural_id) or state.is_carried(structural_id)):
+		var text := _structural_text(structural_id, state.state_of(structural_id))
+		if not text.is_empty():
+			return [text]
+	return [world.action_message("READ")]
 
 
 func _do_drink() -> Array[String]:
@@ -892,14 +1173,143 @@ func _do_listen() -> Array[String]:
 
 
 func _do_say(command: Command) -> Array[String]:
-	var spoken := command.noun_text.to_upper()
+	# The tokenizer strips apostrophes, but the dynamic Z'ZZZ word and upstream
+	# "say F'UNJ" tests need the raw argument preserved.  Recover it from the
+	# original input line.
+	var raw := command.raw.strip_edges().to_upper()
+	var spoken := ""
+	if raw.begins_with("SAY"):
+		spoken = raw.substr(3).strip_edges()
+		if spoken.begins_with("\"") and spoken.ends_with("\""):
+			spoken = spoken.substr(1, spoken.length() - 2)
+	else:
+		spoken = command.noun_text.to_upper()
 	if spoken == "XYZZY" or spoken == "PLUGH":
 		var magic := Command.new()
 		magic.kind = Command.Kind.MOTION
 		magic.verb_stem = spoken.substr(0, 5)
 		magic.motion = spoken
 		return _handle_motion(magic)
+	if spoken == zzword:
+		return _do_reservoir()
+	var echo := world.message("OKEY_DOKEY")
+	if not echo.is_empty():
+		return [echo.replace("%s", spoken if not spoken.is_empty() else command.noun_text)]
 	return [world.message("NOTHING_HAPPENS")]
+
+
+func _do_throw(command: Command) -> Array[String]:
+	if not command.has_noun():
+		return [world.message("DROP_WHAT")]
+	var obj_id := _resolve_object_id(command.noun_stem)
+	if obj_id == "" or not state.is_carried(obj_id):
+		return [world.action_message("THROW")]
+	_ensure_structural_object(obj_id)
+
+	var obj_data: Dictionary = world.get_structural_object(obj_id)
+	var is_treasure := false
+	if not obj_data.is_empty():
+		is_treasure = bool(obj_data.get("treasure", false))
+
+	# Throwing a treasure at the troll pays the toll.
+	if is_treasure and _is_here("TROLL"):
+		_ensure_structural_object("TROLL")
+		_ensure_structural_object("TROLL2")
+		if state.state_of("TROLL") in ["TROLL_UNPAID", "TROLL_PAIDONCE"]:
+			state.object_place[obj_id] = "LOC_NOWHERE"
+			state.object_place["TROLL"] = "LOC_NOWHERE"
+			state.object_place["TROLL2"] = "LOC_SWCHASM"
+			return [world.message("TROLL_SATISFIED")]
+
+	# Throwing food to the bear feeds him.
+	if obj_id == "FOOD" and _is_here("BEAR"):
+		return _feed_bear()
+
+	# The axe has several special targets; otherwise it is a normal attack.
+	if obj_id == "AXE":
+		if _is_here("DRAGON") and state.state_of("DRAGON") == "DRAGON_BARS":
+			state.object_place["AXE"] = state.current_location
+			return [world.message("DRAGON_SCALES")]
+		if _is_here("TROLL"):
+			state.object_place["AXE"] = state.current_location
+			return [world.message("TROLL_RETURNS")]
+		if _is_here("OGRE"):
+			state.object_place["AXE"] = state.current_location
+			return [world.message("OGRE_DODGE")]
+		if _is_here("BEAR") and state.state_of("BEAR") == "UNTAMED_BEAR":
+			state.object_place["AXE"] = state.current_location
+			state.set_state("AXE", "AXE_LOST")
+			return [_structural_change_message("AXE", "AXE_LOST")]
+		return [world.message("NO_TARGET")]
+
+	# Default: throwing an object is equivalent to dropping it.
+	return _do_drop(command)
+
+
+func _do_feed(command: Command) -> Array[String]:
+	if not command.has_noun():
+		return [world.action_message("FEED")]
+	var obj_id := _resolve_object_id(command.noun_stem)
+	if obj_id != "":
+		_ensure_structural_object(obj_id)
+	match obj_id:
+		"BIRD":
+			return [world.message("BIRD_PINING")]
+		"DRAGON":
+			if state.state_of("DRAGON") == "DRAGON_BARS":
+				return [world.message("NOTHING_EDIBLE")]
+			return [world.message("RIDICULOUS_ATTEMPT")]
+		"SNAKE":
+			if _is_here("BIRD"):
+				state.object_place["BIRD"] = "LOC_NOWHERE"
+				return [world.message("BIRD_DEVOURED")]
+			return [world.message("NOTHING_EDIBLE")]
+		"TROLL":
+			return [world.message("TROLL_VICES")]
+		"DWARF":
+			if _is_here("FOOD"):
+				return [world.message("REALLY_MAD")]
+			return [world.action_message("FEED")]
+		"BEAR":
+			return _feed_bear()
+		"OGRE":
+			if _is_here("FOOD"):
+				return [world.message("OGRE_FULL")]
+			return [world.action_message("FEED")]
+	return [world.message("AM_GAME")]
+
+
+func _feed_bear() -> Array[String]:
+	match state.state_of("BEAR"):
+		"BEAR_DEAD":
+			return [world.message("RIDICULOUS_ATTEMPT")]
+		"UNTAMED_BEAR":
+			if state.is_carried("FOOD") or state.is_here("FOOD"):
+				state.object_place["FOOD"] = "LOC_NOWHERE"
+				state.object_place["AXE"] = state.current_location
+				state.set_state("AXE", "AXE_HERE")
+				state.set_state("BEAR", "SITTING_BEAR")
+				return [_structural_change_message("BEAR", "SITTING_BEAR")]
+			return [world.message("NOTHING_EDIBLE")]
+	return [world.action_message("FEED")]
+
+
+func _do_reservoir() -> Array[String]:
+	# actions.c:reservoir() — the dynamic Z'ZZZ word parts the waters.
+	_ensure_structural_object("RESER")
+	var at_reser := state.current_location in ["LOC_RESERVOIR", "LOC_RESNORTH"]
+	if not at_reser and state.current_location != "LOC_RESBOTTOM":
+		return [world.message("NOTHING_HAPPENS")]
+	var new_state := "WATERS_PARTED" if state.state_of("RESER") == "WATERS_UNPARTED" else "WATERS_UNPARTED"
+	state.set_state("RESER", new_state)
+	if at_reser:
+		return [_structural_change_message("RESER", new_state)]
+	# Saying the word at the south (LOC_RESBOTTOM) is fatal.
+	state.previous_previous_location = state.current_location
+	state.pending_location = "LOC_NOWHERE"
+	state.travel_outcome = GameState.TravelOutcome.DEATH_PENDING
+	state.travel_dependency = "reservoir_flood"
+	return [world.message("NOT_BRIGHT")]
 
 
 func _do_score() -> Array[String]:
@@ -1002,6 +1412,11 @@ func _describe_current(force_long: bool) -> Array[String]:
 			description = world.describe(location_id)
 	if not description.is_empty():
 		lines.append(description)
+
+	# main.c:describe() — at Y2 a hollow voice may say "PLUGH".
+	if location_id == "LOC_Y2" and not state.cave_closing:
+		if rng.randf() * 100.0 < 25.0:
+			lines.append(world.message("SAYS_PLUGH"))
 
 	# listobjects() neither reveals objects nor advances description state in
 	# darkness.  Forced rooms keep their special room-description behavior.

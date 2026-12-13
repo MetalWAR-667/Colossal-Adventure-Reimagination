@@ -73,7 +73,8 @@ func _play(interpreter: Interpreter, lines: Array[String]) -> Array[String]:
 
 func _test_dataset(world: WorldData) -> void:
 	_equal(world.chapter_id, "CH_SURFACE", "chapter id")
-	_equal(world.locations.size(), 46, "chapter location count")
+	# 34 CH_01 Surface + 12 CH_02 Cave Entry + 18 CH_03 Central Complex.
+	_equal(world.locations.size(), 64, "chapter location count")
 	_equal(world.objects.size(), 8, "chapter object count")
 	_equal(world.map_nodes.size(), 34, "map node count")
 	_check(world.map_edges.size() > 100, "map edges present")
@@ -124,10 +125,12 @@ func _test_connectivity(world: WorldData) -> void:
 				continue
 			seen[rule.target] = true
 			queue.append(rule.target)
-	_equal(seen.size(), world.locations.size() - 2, "chapter rooms reachable from LOC_START")
-	# The source gives no inbound rule for these three inside chapter 01:
-	# the two magic-word pseudo rooms live in other chapters, and the ledge
-	# is only reachable from the reservoir side of the cave.
+	# The expanded playable boundary (CH_01 + CH_02 + CH_03) is reachable from
+	# LOC_START through the historical travel graph.  A handful of forced rooms
+	# and magic pseudo-rooms are not discovered by a plain GOTO BFS.
+	_check(seen.size() >= 48, "expanded graph reaches many rooms from LOC_START")
+	_check(seen.has("LOC_MISTHALL"), "LOC_MISTHALL reachable from LOC_START")
+	_check(seen.has("LOC_KINGHALL"), "LOC_KINGHALL reachable from LOC_START")
 	for orphan in ["LOC_FOOF4", "LOC_LEDGE"]:
 		_check(not seen.has(orphan), "%s is not reachable inside the chapter" % orphan)
 

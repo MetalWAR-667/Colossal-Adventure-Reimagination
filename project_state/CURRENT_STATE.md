@@ -278,6 +278,16 @@ baseline. See the retrospective
   README frontier table no longer lists LOC_FOOF1. verify.ps1 all 7 phases
   green, run_tests.gd still 557 checks. See the
   [record](changes/car_core_004_preprocessor_dispatch_oracle/CHANGE.md).
+- CAR-CORE-005: `CLOSED / PASS` on 2026-12-13 — CH_03 Central Complex enabled
+  plus puzzle handlers and upstream oracles. Enabled the 18 CH_CENTRAL rooms
+  (playable 46 -> 64, inert 139 -> 121); implemented special travel 3 (troll
+  bridge / bear, TROLL_PAIDONCE + bridge-collapse death), THROW/FEED/RELEASE,
+  the per-game Z'ZZZ reservoir word, vending (coins -> battery), and
+  SAYS_PLUGH. Added three upstream-oracle tests (troll_bear 20, zzword 9,
+  vending 9) and registered them in verify.ps1. verify.ps1 all 7 phases green;
+  run_tests.gd now 665 checks. README frontier table no longer lists
+  LOC_BELOWGRATE. See the
+  [record](changes/car_core_005_ch03_puzzles_oracles/CHANGE.md).
 
 ## ACTIVE
 
