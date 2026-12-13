@@ -73,8 +73,8 @@ func _play(interpreter: Interpreter, lines: Array[String]) -> Array[String]:
 
 func _test_dataset(world: WorldData) -> void:
 	_equal(world.chapter_id, "CH_SURFACE", "chapter id")
-	# 34 CH_01 Surface + 12 CH_02 Cave Entry + 18 CH_03 Central Complex.
-	_equal(world.locations.size(), 64, "chapter location count")
+	# 34 CH_01 Surface + 12 CH_02 Cave Entry + 18 CH_03 Central Complex + 33 CH_04 Maze All Alike.
+	_equal(world.locations.size(), 97, "chapter location count")
 	_equal(world.objects.size(), 8, "chapter object count")
 	_equal(world.map_nodes.size(), 34, "map node count")
 	_check(world.map_edges.size() > 100, "map edges present")

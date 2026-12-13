@@ -245,18 +245,18 @@ func _test_loading_and_isolation() -> void:
 		if not surface_members.has(eid) and not WorldData.AUTHORIZED_ADDITIONAL_LOCATIONS.has(eid):
 			all_in_surface = false
 			break
-	check(enabled_ids.size() == 64 and all_in_surface,
-		"14. Conjunto habilitado restringido exactamente a las 34 salas de CH_01 + 12 de CH_ENTRY + 18 de CH_CENTRAL")
+	check(enabled_ids.size() == 97 and all_in_surface,
+		"14. Conjunto habilitado restringido exactamente a las 34 salas de CH_01 + 12 de CH_ENTRY + 18 de CH_CENTRAL + 33 de CH_MAZE_ALIKE")
 
-	# 15. Exactamente 121 salas no habilitadas fuera de CH_01
+	# 15. Exactamente 88 salas no habilitadas fuera de CH_01..CH_04
 	var disabled_count := 0
 	for lid in catalog.get_location_ids():
 		if not world.is_location_enabled(lid):
 			disabled_count += 1
-	check(disabled_count == 121, "15. Exactamente 121 salas permanecen no habilitadas fuera de CH_01")
+	check(disabled_count == 88, "15. Exactamente 88 salas permanecen no habilitadas fuera de CH_01..CH_04")
 
 	# 16. WorldData.locations y WorldData.objects preservan contenido funcional
-	var locs_functional: bool = (world.locations.size() == 64)
+	var locs_functional: bool = (world.locations.size() == 97)
 	var objs_functional: bool = (world.objects.size() == 8)
 	var no_inert_in_runtime := true
 	for oid in ["CHEST", "DRAGON", "OGRE", "PLANT", "TROLL", "BEAR"]:
@@ -407,7 +407,7 @@ func _test_regression_and_compatibility() -> void:
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
 	# CUT A isolation
-	var cut_a_ok: bool = (world.locations.size() == 64 and world.objects.size() == 8)
+	var cut_a_ok: bool = (world.locations.size() == 97 and world.objects.size() == 8)
 	# CUT B travel
 	var cut_b_ok: bool = (world.locations.has("LOC_START") and world.describe("LOC_START").length() > 0)
 	# CUT C darkness/lamp
@@ -432,8 +432,8 @@ func _test_regression_and_compatibility() -> void:
 	enabled_copy.append("LOC_DOME")
 	enabled_copy.clear()
 	var still_protected: bool = (
-		world.get_enabled_location_ids().size() == 64 and
+		world.get_enabled_location_ids().size() == 97 and
 		not world.is_location_enabled("LOC_DOME") and
 		world.location("LOC_DOME") == null
 	)
-	check(still_protected, "32. Ninguna sala no autorizada fuera de CH_01 + autorizadas puede habilitarse accidentalmente")
+	check(still_protected, "32. Ninguna sala no autorizada fuera de CH_01..CH_04 + autorizadas puede habilitarse accidentalmente")

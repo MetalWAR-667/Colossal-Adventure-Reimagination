@@ -288,6 +288,16 @@ baseline. See the retrospective
   run_tests.gd now 665 checks. README frontier table no longer lists
   LOC_BELOWGRATE. See the
   [record](changes/car_core_005_ch03_puzzles_oracles/CHANGE.md).
+- CAR-CORE-006: `CLOSED / PASS` on 2026-12-13 — CH_04 Maze enabled + RNG +
+  dwarves/pirate/axe. Enabled 33 CH_MAZE_ALIKE rooms (playable 64 -> 97, inert
+  121 -> 88); ported the upstream LCG PRNG (`oa_rng.gd`, A=1093 C=221587
+  M=1048576) with per-session seed; implemented dwarfmove/spotted_by_pirate/
+  throwit/attack with dflag, knife throwing, exit blocking and pirate robbery;
+  added 4 upstream-oracle tests (dwarf, pirate, axeorama, knife). verify.ps1
+  7/7 green. Known limits documented: PRNG randrange uses pre-update state
+  (not bit-exact vs misc.c rnd()), and full .log replay blocked by the
+  pre-existing bird-vs-snake divergence. See the
+  [record](changes/car_core_006_ch04_dwarves_pirate_axe/CHANGE.md).
 
 ## ACTIVE
 

@@ -65,6 +65,15 @@ func check(ok: bool, label: String) -> void:
 		printerr("FAIL: " + label)
 
 
+## Dwarf/pirate combat is out of scope for this navigation suite; keep the
+## actors inactive so the deterministic CH_02/CH_03 path is not disrupted.
+func _disable_actors(interpreter: Interpreter) -> void:
+	interpreter.state.dflag = 3
+	for i in range(1, 7):
+		interpreter.state.dwarves[i].loc = "LOC_NOWHERE"
+		interpreter.state.dwarves[i].seen = false
+
+
 func _initialize() -> void:
 	print("Running CAR-CORE-002 / R7 Full CH_02 Hall of Mists Reconstruction tests...")
 
@@ -102,9 +111,9 @@ func _test_enablement_and_inventory() -> void:
 			break
 	check(all_enabled, "3. Todas las 12 salas de CH_ENTRY habilitadas funcionalmente")
 
-	# 4. Exactamente 64 ubicaciones habilitadas en runtime (34 superficie + 12 cueva + 18 central)
-	check(world.locations.size() == 64 and world.get_enabled_location_ids().size() == 64,
-		"4. Exactamente 64 ubicaciones funcionales (34 CH_SURFACE + 12 CH_ENTRY + 18 CH_CENTRAL)")
+	# 4. Exactamente 97 ubicaciones habilitadas en runtime (34 superficie + 12 cueva + 18 central + 33 laberinto)
+	check(world.locations.size() == 97 and world.get_enabled_location_ids().size() == 97,
+		"4. Exactamente 97 ubicaciones funcionales (34 CH_SURFACE + 12 CH_ENTRY + 18 CH_CENTRAL + 33 CH_MAZE_ALIKE)")
 
 	# 4b. Las 18 salas de CH_CENTRAL están habilitadas funcionalmente
 	var central_enabled := true
@@ -114,21 +123,21 @@ func _test_enablement_and_inventory() -> void:
 			break
 	check(central_enabled, "4b. Todas las 18 salas de CH_CENTRAL habilitadas funcionalmente")
 
-	# 5. Exactamente 121 ubicaciones estructurales permanecen inertes
+	# 5. Exactamente 88 ubicaciones estructurales permanecen inertes
 	var disabled_count := 0
 	for id in catalog.get_location_ids():
 		if not world.is_location_enabled(id):
 			disabled_count += 1
-	check(disabled_count == 121, "5. Exactamente 121 salas permanecen deshabilitadas")
+	check(disabled_count == 88, "5. Exactamente 88 salas permanecen deshabilitadas")
 
 	# 6. Idempotencia de habilitación
 	var re_enable := world.enable_structural_location("LOC_MISTHALL")
-	check(re_enable and world.locations.size() == 64, "6. Habilitación de LOC_MISTHALL es idempotente")
+	check(re_enable and world.locations.size() == 97, "6. Habilitación de LOC_MISTHALL es idempotente")
 
 	# 7. Rechazo de salas fuera de CH_ENTRY/CH_CENTRAL autorizadas
 	var reject_dome := world.enable_structural_location("LOC_DOME")
 	var reject_jumble := world.enable_structural_location("LOC_JUMBLE")
-	check(not reject_dome and not reject_jumble and world.locations.size() == 64,
+	check(not reject_dome and not reject_jumble and world.locations.size() == 97,
 		"7. Rechazo explícito de salas externas no autorizadas (LOC_DOME, LOC_JUMBLE)")
 
 	# 8. Contenido de objetos funcionales de CH_01 preservado (8 objetos)
@@ -138,6 +147,7 @@ func _test_enablement_and_inventory() -> void:
 func _test_hall_of_mists_navigation() -> void:
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
+	_disable_actors(interpreter)
 
 	# 9. Descender a la cueva y llegar a LOC_PITTOP
 	var prep_moves := [
@@ -245,6 +255,7 @@ func _test_fissure_and_nugget_rules() -> void:
 func _test_frontier_boundary_isolation() -> void:
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
+	_disable_actors(interpreter)
 
 	# Provide light so that moves into CH_CENTRAL do not trigger a dark-pit death.
 	interpreter.state.object_place["LAMP"] = GameState.CARRIED
@@ -276,17 +287,20 @@ func _test_frontier_boundary_isolation() -> void:
 	interpreter.state.pending_location = "LOC_WESTBANK"
 	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 
-	# 27. Intento de movimiento al norte hacia LOC_PARALLEL1 (CH_MAZE_ALIKE no habilitado)
+	# 27. Con CH_MAZE_ALIKE habilitado, la salida norte (forzada) llega a LOC_MISTWEST.
 	interpreter.submit("NORTH")
-	check(interpreter.state.current_location == "LOC_WESTBANK" and
-		interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER,
-		"27. Salida norte a LOC_PARALLEL1 detenida como FRONTIER")
+	check(interpreter.state.current_location == "LOC_MISTWEST",
+		"27. Salida norte a LOC_MISTWEST habilitada por CAR-CORE-006")
 
-	# 28. Intento de movimiento al oeste hacia LOC_MISTWEST (CH_MAZE_ALIKE no habilitado)
+	# Volver a LOC_WESTBANK
+	interpreter.state.current_location = "LOC_WESTBANK"
+	interpreter.state.pending_location = "LOC_WESTBANK"
+	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
+
+	# 28. Con CH_MAZE_ALIKE habilitado, la salida oeste llega a LOC_MISTWEST.
 	interpreter.submit("WEST")
-	check(interpreter.state.current_location == "LOC_WESTBANK" and
-		interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER,
-		"28. Salida oeste a LOC_MISTWEST detenida como FRONTIER")
+	check(interpreter.state.current_location == "LOC_MISTWEST",
+		"28. Salida oeste a LOC_MISTWEST habilitada por CAR-CORE-006")
 
 
 func _test_map_view_full_ch_entry() -> void:

@@ -73,10 +73,11 @@ func add_readable_vend(e: Interpreter, place: String) -> void:
 
 
 func seed_for_fall(wants_fall: bool) -> int:
-	for candidate in range(1, 10000):
-		var probe := RandomNumberGenerator.new()
-		probe.seed = candidate
-		var falls := probe.randf() * 100.0 < float(Interpreter.PIT_KILL_PERCENT)
+	# The upstream LCG has period 2^20; search the full modulus space.
+	for candidate in range(1, 1048576):
+		var probe := OaRng.new()
+		probe.set_seed(candidate)
+		var falls := probe.pct(Interpreter.PIT_KILL_PERCENT)
 		if falls == wants_fall:
 			return candidate
 	return 0
@@ -223,7 +224,7 @@ func _test_falls() -> void:
 	check(fall_seed != 0 and safe_seed != 0 and Interpreter.PIT_KILL_PERCENT == 35, "controlled seeds bracket historical 35 percent threshold")
 
 	var e := fixture(["LOC_COBBLE", "LOC_DEBRIS", "LOC_AWKWARD"], "LOC_COBBLE")
-	e.rng.seed = fall_seed
+	e.rng.set_seed(fall_seed)
 	var rng_before := e.rng.state
 	var lines := e.submit("WEST")
 	check(e.state.current_location == "LOC_DEBRIS" and e.state.travel_outcome == GameState.TravelOutcome.ARRIVED, "first arrival from light into darkness does not fall")
@@ -237,14 +238,14 @@ func _test_falls() -> void:
 	check(e.state.turn == turn_at_death, "pending dark death suspends further input")
 
 	e = fixture(["LOC_DEBRIS", "LOC_AWKWARD"], "LOC_DEBRIS")
-	e.rng.seed = safe_seed
+	e.rng.set_seed(safe_seed)
 	rng_before = e.rng.state
 	e.submit("WEST")
 	check(e.state.current_location == "LOC_AWKWARD" and e.state.travel_outcome == GameState.TravelOutcome.ARRIVED, "outside-threshold draw survives dark movement")
 	check(e.rng.state != rng_before, "eligible surviving dark movement consumes one RNG draw")
 
 	e = fixture(["LOC_DEBRIS"], "LOC_DEBRIS")
-	e.rng.seed = fall_seed
+	e.rng.set_seed(fall_seed)
 	rng_before = e.rng.state
 	lines = e.submit("LOOK")
 	check(e.state.travel_outcome != GameState.TravelOutcome.DEATH_PENDING and lines.has(e.world.message("PITCH_DARK")), "LOOK is exempt while still reporting darkness")
@@ -252,7 +253,7 @@ func _test_falls() -> void:
 
 	e = fixture(["LOC_DEBRIS", "LOC_AWKWARD"], "LOC_DEBRIS")
 	set_lamp(e, GameState.CARRIED, true)
-	e.rng.seed = fall_seed
+	e.rng.set_seed(fall_seed)
 	rng_before = e.rng.state
 	e.submit("WEST")
 	check(e.state.travel_outcome == GameState.TravelOutcome.ARRIVED, "movement with valid light cannot fall")
@@ -260,28 +261,28 @@ func _test_falls() -> void:
 
 	e = fixture(["LOC_CRACK", "LOC_PITTOP"], "LOC_CRACK")
 	e.state.was_dark = true
-	e.rng.seed = fall_seed
+	e.rng.set_seed(fall_seed)
 	rng_before = e.rng.state
 	check(e._check_dark_fall().is_empty(), "FORCED current location is excluded from fall check")
 	check(e.rng.state == rng_before, "FORCED exclusion consumes no fall RNG")
 
 	e = fixture(["LOC_DEBRIS"], "LOC_DEBRIS")
-	e.rng.seed = fall_seed
+	e.rng.set_seed(fall_seed)
 	lines = e.submit("SOUTH")
 	check(e.state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING, "historical rejected motion still reaches do_move fall check")
 	check(lines.has(e.world.message("PIT_FALL")), "rejected dark motion reports fall when draw is below threshold")
 
 	e = fixture(["LOC_DEBRIS"], "LOC_DEBRIS")
-	e.rng.seed = fall_seed
+	e.rng.set_seed(fall_seed)
 	rng_before = e.rng.state
 	e.submit("BLORP")
 	check(e.state.travel_outcome != GameState.TravelOutcome.DEATH_PENDING and e.rng.state == rng_before, "non-motion input does not evaluate a fall")
 
 	e = fixture(["LOC_PITTOP", "LOC_CRACK"], "LOC_PITTOP")
-	e.rng.seed = safe_seed
-	var expected := RandomNumberGenerator.new()
-	expected.seed = safe_seed
-	expected.randf()
+	e.rng.set_seed(safe_seed)
+	var expected := OaRng.new()
+	expected.set_seed(safe_seed)
+	expected.pct(Interpreter.PIT_KILL_PERCENT)
 	e.submit("WEST")
 	check(e.state.current_location == "LOC_PITTOP" and e.state.travel_outcome == GameState.TravelOutcome.ARRIVED, "dark HERE cascade completes with safe draw")
 	check(e.rng.state == expected.state, "HERE cascade performs exactly one final fall draw")

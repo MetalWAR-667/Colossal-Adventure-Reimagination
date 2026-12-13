@@ -30,6 +30,17 @@ var last_death_cause: String = ""
 var last_death_location: String = ""
 var finished: bool = false
 
+# Actor state for dwarves and pirate (CAR-CORE-006).
+# dwarves[0] is unused so that dwarf indices match the upstream 1..6 convention.
+var dflag: int = 0
+var dtotal: int = 0
+var dkill: int = 0
+var knfloc: String = "LOC_NOWHERE"
+var chloc: String = "LOC_MAZEEND12"
+var chloc2: String = "LOC_DEADEND13"
+var dwarves: Array[Dictionary] = []
+var pirate_seen: bool = false
+
 
 func reset(world: WorldData) -> void:
 	current_location = _start_location(world)
@@ -52,6 +63,20 @@ func reset(world: WorldData) -> void:
 	last_death_cause = ""
 	last_death_location = ""
 	finished = false
+	dflag = 0
+	dtotal = 0
+	dkill = 0
+	knfloc = "LOC_NOWHERE"
+	chloc = "LOC_MAZEEND12"
+	chloc2 = "LOC_DEADEND13"
+	dwarves.clear()
+	var dwarflocs := world.get_structural_dwarflocs()
+	for i in range(7):
+		var loc := "LOC_NOWHERE"
+		if i > 0 and i <= dwarflocs.size():
+			loc = String(dwarflocs[i - 1])
+		dwarves.append({"loc": loc, "oldloc": loc, "seen": false})
+	pirate_seen = false
 	for object_id in world.objects.keys():
 		var obj: WorldObject = world.objects[object_id]
 		object_place[object_id] = obj.locations[0] if obj.locations.size() > 0 else CARRIED

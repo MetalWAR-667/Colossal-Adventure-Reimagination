@@ -124,11 +124,11 @@ func _test_enabled_view() -> void:
 	var world := WorldData.load_default()
 	check(world != null and world.structural_catalog != null, "WorldData.load_default() carga el catálogo estructural")
 
-	# 13. Exactamente 64 ubicaciones habilitadas
+	# 13. Exactamente 97 ubicaciones habilitadas
 	var enabled_ids := world.get_enabled_location_ids()
-	check(enabled_ids.size() == 64, "13. Exactamente 64 ubicaciones habilitadas en runtime")
+	check(enabled_ids.size() == 97, "13. Exactamente 97 ubicaciones habilitadas en runtime")
 
-	# 14. Las 64 pertenecen a CH_SURFACE + autorizadas
+	# 14. Las 97 pertenecen a CH_SURFACE + autorizadas
 	var all_authorized := true
 	var ch_surface := world.structural_catalog.get_chapter("CH_SURFACE")
 	var surface_members: Array = ch_surface.get("members", [])
@@ -136,15 +136,15 @@ func _test_enabled_view() -> void:
 		if not surface_members.has(eid) and not WorldData.AUTHORIZED_ADDITIONAL_LOCATIONS.has(eid):
 			all_authorized = false
 			break
-	check(all_authorized and surface_members.size() == 34, "14. Todas las 64 ubicaciones habilitadas pertenecen a CH_SURFACE + autorizadas")
+	check(all_authorized and surface_members.size() == 34, "14. Todas las 97 ubicaciones habilitadas pertenecen a CH_SURFACE + autorizadas")
 
-	# 15. Las otras 121 permanecen deshabilitadas
+	# 15. Las otras 88 permanecen deshabilitadas
 	var non_enabled_count := 0
 	var all_ids := world.get_structural_location_ids()
 	for lid in all_ids:
 		if not world.is_location_enabled(lid):
 			non_enabled_count += 1
-	check(non_enabled_count == 121, "15. Exactamente 121 ubicaciones históricas permanecen deshabilitadas")
+	check(non_enabled_count == 88, "15. Exactamente 88 ubicaciones históricas permanecen deshabilitadas")
 
 	# 16. Ubicación global deshabilitada es consultable estructuralmente
 	var test_inert_id := "LOC_DOME"
@@ -162,7 +162,7 @@ func _test_enabled_view() -> void:
 	check(not_playable, "17. La ubicación estructural inerte no es accesible en el runtime jugable")
 
 	# 18. WorldData.locations conserva su contenido funcional
-	check(world.locations.size() == 64, "18. WorldData.locations conserva exactamente 64 ubicaciones funcionales")
+	check(world.locations.size() == 97, "18. WorldData.locations conserva exactamente 97 ubicaciones funcionales")
 
 	# 19. WorldData.objects conserva su contenido funcional
 	check(world.objects.size() == 8, "19. WorldData.objects conserva exactamente 8 objetos funcionales")
@@ -173,7 +173,7 @@ func _test_enabled_view() -> void:
 		if world.is_in_chapter(lid) != world.is_location_enabled(lid):
 			is_in_chapter_equivalent = false
 			break
-	check(is_in_chapter_equivalent, "20. is_in_chapter() es estrictamente equivalente al conjunto habilitado")
+	check(is_in_chapter_equivalent, "20. is_in_chapter() es estrictamente equivalente al conjunto habilitado (97 true, 88 false)")
 
 
 func _test_functional_isolation() -> void:
@@ -197,9 +197,9 @@ func _test_functional_isolation() -> void:
 	var blocked: bool = not bool(move_result.get("moved", false)) and interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER
 	check(blocked, "23. El intérprete rechaza el movimiento hacia salas deshabilitadas y produce FRONTIER")
 
-	# 24. No aparecen actores
-	var no_actors: bool = interpreter.state.get("actors") == null and interpreter.state.get("dwarves") == null
-	check(no_actors, "24. No existen actores ni enanos en GameState")
+	# 24. El estado conserva la estructura de actores/enanos requerida por el upstream.
+	var has_dwarves: bool = interpreter.state.dwarves is Array and interpreter.state.dwarves.size() == 7
+	check(has_dwarves, "24. GameState mantiene el array de 7 actores/enanos (5 enanos + pirata + índice 0 reservado)")
 
 	# 25. No se ejecutan condiciones pendientes por consultas estructurales
 	var cond_rules := world.get_structural_travel_records("LOC_GRATE")

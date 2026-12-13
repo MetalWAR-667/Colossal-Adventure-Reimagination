@@ -101,6 +101,14 @@ if ($LASTEXITCODE -ne 0) { Fail "the upstream troll/bear oracle tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the upstream Z'ZZZ oracle tests failed" }
 & $Godot --headless --path $project --script res://tests/test_upstream_vending.gd
 if ($LASTEXITCODE -ne 0) { Fail "the upstream vending/battery oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_dwarf.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream dwarf oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_pirate.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream pirate-spotted oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_axeorama.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream axeorama oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_knife.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream knife oracle tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd

@@ -17,7 +17,7 @@ const PIT_KILL_PERCENT := 35  ## advent.h:PIT_KILL_PROB
 var world: WorldData
 var state: GameState
 var parser: CommandParser
-var rng := RandomNumberGenerator.new()
+var rng := OaRng.new()
 
 ## Rooms visited during this session, in order, for the map view.
 var visit_log: PackedStringArray = PackedStringArray()
@@ -39,9 +39,15 @@ func _init(world_data: WorldData) -> void:
 	parser = CommandParser.new(world_data)
 	state = GameState.new()
 	state.reset(world)
-	rng.seed = 20251020
+	rng.set_seed(20251020)
 	zzword = _generate_zzword()
 	_build_action_handlers()
+
+
+## Set the upstream-compatible LCG seed for this session (misc.c:set_seed).
+func set_seed(seedval: int) -> void:
+	rng.set_seed(seedval)
+	zzword = _generate_zzword()
 
 
 ## Generate the per-game Z'ZZZ word (misc.c:set_seed).  The second character is
@@ -53,7 +59,7 @@ func _generate_zzword() -> String:
 		if i == 1:
 			chars.append("'")
 		else:
-			chars.append(String.chr(65 + rng.randi_range(0, 25)))
+			chars.append(String.chr(65 + rng.randrange(26)))
 	return "".join(chars)
 
 
@@ -177,6 +183,244 @@ func _is_here(object_id: String) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# structural flag helpers (for locations outside the active chapter too)
+# ---------------------------------------------------------------------------
+
+func _structural_flag(location_id: String, flag_name: String) -> bool:
+	var data: Dictionary = world.get_structural_location(location_id)
+	if data.is_empty():
+		return false
+	var flags: Dictionary = data.get("flags", {})
+	return bool(flags.get(flag_name, false))
+
+
+func _is_deep(location_id: String) -> bool:
+	return _structural_flag(location_id, "DEEP")
+
+
+func _is_forced_structural(location_id: String) -> bool:
+	# Mirrors FORCED(LOC) in advent.h: a non-null location whose first travel
+	# rule is the implicit HERE motion.
+	if location_id == "LOC_NOWHERE":
+		return false
+	var data: Dictionary = world.get_structural_location(location_id)
+	var travel: Array = data.get("travel", [])
+	if travel.is_empty():
+		return false
+	var first: Dictionary = travel[0]
+	return first.get("verbs", []).is_empty()
+
+
+func _is_noarrr(location_id: String) -> bool:
+	return _structural_flag(location_id, "NOARRR")
+
+
+func _is_noback(location_id: String) -> bool:
+	return _structural_flag(location_id, "NOBACK")
+
+
+func _is_treasure(object_id: String) -> bool:
+	var obj := world.world_object(object_id)
+	if obj != null:
+		return obj.treasure
+	var data: Dictionary = world.get_structural_object(object_id)
+	return bool(data.get("treasure", false))
+
+
+func _is_found(object_id: String) -> bool:
+	# OBJECT_IS_FOUND: the object has been seen (not stashed/notfound).
+	# For runtime objects we treat any explicit placement other than NOWHERE
+	# as found; structural treasures are "not found" until moved from NOWHERE.
+	var place := String(state.object_place.get(object_id, "LOC_NOWHERE"))
+	return place != "LOC_NOWHERE"
+
+
+## Return the index of the first live dwarf at a location, 0 if none (or
+## dwarves not active yet), -1 if all five regular dwarves are dead.
+func _atdwrf(where: String) -> int:
+	if state.dflag < 2:
+		return 0
+	var at := -1
+	for i in range(1, 6):  # dwarves 1..5
+		if state.dwarves[i].loc == where:
+			return i
+		if state.dwarves[i].loc != "LOC_NOWHERE":
+			at = 0
+	return at
+
+
+# ---------------------------------------------------------------------------
+# actor systems: pirate, dwarves, axe combat (main.c, actions.c)
+# ---------------------------------------------------------------------------
+
+const DALTLC := "LOC_NUGGET"  ## advent.h: alternate dwarf location
+const PIRATE := 6
+
+
+## Move every carried or present treasure (except pyramid in Plover/dark-room)
+## into the pirate's chest location.
+func _move_treasures_to_chest() -> void:
+	var obj_ids := world.structural_catalog.get_object_ids()
+	for oid in obj_ids:
+		var data: Dictionary = world.get_structural_object(oid)
+		if not bool(data.get("treasure", false)):
+			continue
+		if oid == "PYRAMID" and state.current_location in ["LOC_PLOVER", "LOC_ALCOVE"]:
+			continue
+		if state.is_here(oid) or state.is_carried(oid):
+			_ensure_structural_object(oid)
+			state.object_place[oid] = state.chloc
+
+
+## Run dwarf/pirate movement for the turn and return any messages the player
+## should read.  Sets state.travel_outcome to DEATH_PENDING when knives kill.
+func _dwarfmove() -> Array[String]:
+	var lines: Array[String] = []
+	if state.current_location == "LOC_NOWHERE" or _is_forced_structural(state.current_location) or _is_noarrr(state.pending_location):
+		return lines
+
+	if state.dflag == 0:
+		if _is_deep(state.current_location):
+			state.dflag = 1
+		return lines
+
+	if state.dflag == 1:
+		if not _is_deep(state.current_location) or (not rng.pct(95) and (not _is_noback(state.current_location) or not rng.pct(85))):
+			return lines
+		state.dflag = 2
+		for i in range(2):
+			var j := 1 + rng.randrange(5)
+			if rng.pct(50):
+				state.dwarves[j].loc = "LOC_NOWHERE"
+		for i in range(1, 6):
+			if state.dwarves[i].loc == state.current_location:
+				state.dwarves[i].loc = DALTLC
+			state.dwarves[i].oldloc = state.dwarves[i].loc
+		_ensure_structural_object("AXE")
+		state.object_place["AXE"] = state.current_location
+		state.set_state("AXE", "AXE_HERE")
+		lines.append(world.message("DWARF_RAN"))
+		return lines
+
+	state.dtotal = 0
+	var attack := 0
+	var stick := 0
+	var pirate_message := ""
+	for i in range(1, 7):
+		if state.dwarves[i].loc == "LOC_NOWHERE":
+			continue
+		var tk: Array[String] = []
+		var records := world.get_structural_travel_records(state.dwarves[i].loc)
+		for tr in records:
+			if String(tr.get("action_type", "")) != "goto":
+				continue
+			var newloc := String(tr.get("destination_location_id", ""))
+			if newloc.is_empty():
+				continue
+			if not _is_deep(newloc):
+				continue
+			if newloc == state.dwarves[i].oldloc:
+				continue
+			if tk.size() > 0 and newloc == tk[tk.size() - 1]:
+				continue
+			if newloc == state.dwarves[i].loc:
+				continue
+			if _is_forced_structural(newloc):
+				continue
+			if i == PIRATE and _is_noarrr(newloc):
+				continue
+			var cond_type := String(tr.get("condition_type", ""))
+			var cond: Dictionary = tr.get("condition", {})
+			if cond_type == "nodwarves" or cond.get("type") == "no_dwarves":
+				continue
+			tk.append(newloc)
+		tk.append(state.dwarves[i].oldloc)
+		var j := tk.size()
+		if j >= 2:
+			j -= 1
+		j = rng.randrange(j)
+		state.dwarves[i].oldloc = state.dwarves[i].loc
+		state.dwarves[i].loc = tk[j]
+		state.dwarves[i].seen = (state.dwarves[i].seen and _is_deep(state.current_location)) or (state.dwarves[i].loc == state.current_location or state.dwarves[i].oldloc == state.current_location)
+		if not state.dwarves[i].seen:
+			continue
+		state.dwarves[i].loc = state.current_location
+		if i == PIRATE:
+			if state.current_location == state.chloc or _is_found("CHEST"):
+				continue
+			var snarfed := 0
+			var movechest := false
+			var robplayer := false
+			var obj_ids := world.structural_catalog.get_object_ids()
+			for oid in obj_ids:
+				var data: Dictionary = world.get_structural_object(oid)
+				if not bool(data.get("treasure", false)):
+					continue
+				if oid == "PYRAMID" and state.current_location in ["LOC_PLOVER", "LOC_ALCOVE"]:
+					continue
+				var here := state.is_here(oid) or state.is_carried(oid)
+				if here:
+					snarfed += 1
+				if state.is_carried(oid):
+					movechest = true
+					robplayer = true
+			if movechest:
+				_ensure_structural_object("CHEST")
+				_ensure_structural_object("MESSAG")
+				state.object_place["CHEST"] = state.chloc
+				state.object_place["MESSAG"] = state.chloc2
+				state.dwarves[PIRATE].loc = state.chloc
+				state.dwarves[PIRATE].oldloc = state.chloc
+				state.dwarves[PIRATE].seen = false
+				pirate_message = "PIRATE_SPOTTED"
+				_move_treasures_to_chest()
+			elif robplayer:
+				pirate_message = "PIRATE_POUNCES"
+				_move_treasures_to_chest()
+			elif state.dwarves[PIRATE].oldloc != state.dwarves[PIRATE].loc and rng.pct(20):
+				pirate_message = "PIRATE_RUSTLES"
+			continue
+		state.dtotal += 1
+		if state.dwarves[i].oldloc == state.dwarves[i].loc:
+			attack += 1
+			if state.knfloc != "LOC_NOWHERE":
+				state.knfloc = state.current_location
+			if rng.randrange(1000) < 95 * (state.dflag - 2):
+				stick += 1
+
+	if not pirate_message.is_empty():
+		lines.append(world.message(pirate_message))
+
+	if state.dtotal == 0:
+		return lines
+
+	lines.append(world.message("DWARF_SINGLE" if state.dtotal == 1 else "DWARF_PACK").replace("%d", str(state.dtotal)))
+
+	if attack == 0:
+		return lines
+	if state.dflag == 2:
+		state.dflag = 3
+	if attack > 1:
+		lines.append(world.message("THROWN_KNIVES").replace("%d", str(attack)))
+		if stick > 1:
+			lines.append(world.message("MULTIPLE_HITS").replace("%d", str(stick)))
+		elif stick == 1:
+			lines.append(world.message("ONE_HIT"))
+		else:
+			lines.append(world.message("NONE_HIT"))
+	else:
+		lines.append(world.message("KNIFE_THROWN"))
+		lines.append(world.message("GETS_YOU" if stick == 1 else "MISSES_YOU"))
+
+	if stick == 0:
+		return lines
+	state.previous_previous_location = state.current_location
+	state.travel_outcome = GameState.TravelOutcome.DEATH_PENDING
+	state.travel_dependency = "dwarf_knives"
+	return lines
+
+
+# ---------------------------------------------------------------------------
 # entry point
 # ---------------------------------------------------------------------------
 
@@ -188,6 +432,9 @@ func submit(line: String) -> Array[String]:
 		return _answer_reincarnation(line)
 	if state.travel_outcome in [GameState.TravelOutcome.DEPENDENCY_PENDING, GameState.TravelOutcome.CYCLE_ERROR]:
 		return output
+	# main.c:do_command: the thrown knife disappears if the player leaves the room.
+	if state.knfloc != "LOC_NOWHERE" and state.knfloc != state.current_location:
+		state.knfloc = "LOC_NOWHERE"
 	# misc.c:get_command_input rejects empty/overlong input before counting.
 	var input_words := line.strip_edges().replace("\t", " ").split(" ", false)
 	if input_words.is_empty():
@@ -482,11 +729,27 @@ func _execute_move(rule: TravelRule) -> Dictionary:
 				lines.append(world.message("MAGIC_FOOF"))
 			lines.append(world.ui("frontier"))
 			return result
+		# Dwarf exit block: a seen dwarf guarding the destination stops the move.
+		if candidate.target != state.current_location and not _is_forced_structural(state.current_location) and not _is_noarrr(state.current_location):
+			var blocked := false
+			for i in range(1, 6):
+				if state.dwarves[i].oldloc == candidate.target and state.dwarves[i].seen:
+					state.pending_location = state.current_location
+					state.travel_outcome = GameState.TravelOutcome.REJECTED
+					lines.append(world.message("DWARF_BLOCK"))
+					blocked = true
+					break
+			if blocked:
+				return result
 		result["moved"] = result["moved"] or candidate.target != state.current_location
 		state.move_to(candidate.target, false)
 		lines.append_array(_describe_current(false))
 		loc = world.location(state.current_location)
 		if not loc.is_forced():
+			var dwarf_lines := _dwarfmove()
+			lines.append_array(dwarf_lines)
+			if state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING:
+				return result
 			state.travel_outcome = GameState.TravelOutcome.ARRIVED
 			return result
 		# do_command describes forced room, calls playermove(HERE), then
@@ -558,10 +821,11 @@ func _condition_holds(rule: TravelRule) -> bool:
 		"with":
 			return state.is_here(rule.cond_object) or state.is_carried(rule.cond_object)
 		"pct":
-			return rng.randf() * 100.0 < float(rule.cond_percent)
+			return rng.pct(rule.cond_percent)
 		"no_dwarves":
-			# Historical player condition is PCT(100); actors exclude this row.
-			return rng.randf() * 100.0 < 100.0
+			# Upstream treats [nodwarves] as an unconditional goto for the player;
+			# the flag only restricts dwarf movement.
+			return true
 		_:
 			_travel_error("unknown travel condition " + rule.cond_type)
 			return false
@@ -622,7 +886,7 @@ func _check_dark_fall() -> Array[String]:
 	var loc := world.location(state.current_location)
 	if loc == null or loc.is_forced() or not state.was_dark or not _is_dark_here():
 		return []
-	if rng.randf() * 100.0 >= float(PIT_KILL_PERCENT):
+	if not rng.pct(PIT_KILL_PERCENT):
 		return []
 	# main.c stores the lethal room in oldlc2 before croak().  CUT D will
 	# consume this typed result; this cut does not reincarnate or lose objects.
@@ -855,6 +1119,7 @@ func _build_action_handlers() -> void:
 		"QUIT": _do_quit_action,
 		"SAY": _do_say,
 		"NOTHING": _do_nothing,
+		"SEED": _do_seed,
 	}
 	_recognized_actions.clear()
 	for action_name in world.action_verbs.values():
@@ -929,6 +1194,10 @@ func _do_attack(command: Command) -> Array[String]:
 			return [world.message("SNAKE_WARNING")]
 		"CLAM", "OYSTER":
 			return [world.message("SHELL_IMPERVIOUS")]
+		"DWARF":
+			if _atdwrf(state.current_location) > 0:
+				return [world.message("BARE_HANDS_QUERY")]
+			return [world.action_message("ATTACK")]
 	return [world.action_message("ATTACK")]
 
 
@@ -938,6 +1207,25 @@ func _do_tree(_command: Command) -> Array[String]:
 
 func _do_nothing(_command: Command) -> Array[String]:
 	return [world.message("NOTHING_HAPPENS")]
+
+
+func _do_seed(command: Command) -> Array[String]:
+	# actions.c:seed() sets the upstream LCG seed and regenerates Z'ZZZ.
+	var raw := command.raw.strip_edges().to_upper()
+	var seed_str := ""
+	if raw.begins_with("SEED"):
+		seed_str = raw.substr(4).strip_edges()
+	else:
+		seed_str = command.noun_text.strip_edges()
+	var seedval := seed_str.to_int()
+	set_seed(seedval)
+	state.turn -= 1  # seed is a meta command and does not consume a turn
+	var msg := world.action_message("SEED")
+	if msg.is_empty():
+		msg = world.message("SEED")
+	if msg.is_empty():
+		return ["Seed set to %d" % seedval]
+	return [msg.replace("%d", str(seedval))]
 
 
 func _do_inventory_action(_command: Command) -> Array[String]:
@@ -995,6 +1283,9 @@ func _do_carry(command: Command) -> Array[String]:
 	if obj_id == "":
 		return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
 	_ensure_structural_object(obj_id)
+	if obj_id == "KNIFE" and state.knfloc == state.current_location:
+		state.knfloc = "LOC_NOWHERE"
+		return [world.message("KNIVES_VANISH")]
 	if state.is_carried(obj_id):
 		return [world.message("ALREADY_CARRYING")]
 	if not _is_here(obj_id):
@@ -1240,6 +1531,16 @@ func _do_throw(command: Command) -> Array[String]:
 			state.object_place["AXE"] = state.current_location
 			state.set_state("AXE", "AXE_LOST")
 			return [_structural_change_message("AXE", "AXE_LOST")]
+		var dwarf_index := _atdwrf(state.current_location)
+		if dwarf_index > 0:
+			state.object_place["AXE"] = state.current_location
+			if rng.randrange(6) < state.dflag:
+				return [world.message("DWARF_DODGES")]
+			state.dwarves[dwarf_index].seen = false
+			state.dwarves[dwarf_index].loc = "LOC_NOWHERE"
+			state.dkill += 1
+			var msg := "DWARF_SMOKE" if state.dkill == 1 else "KILLED_DWARF"
+			return [world.message(msg)]
 		return [world.message("NO_TARGET")]
 
 	# Default: throwing an object is equivalent to dropping it.
@@ -1415,7 +1716,7 @@ func _describe_current(force_long: bool) -> Array[String]:
 
 	# main.c:describe() — at Y2 a hollow voice may say "PLUGH".
 	if location_id == "LOC_Y2" and not state.cave_closing:
-		if rng.randf() * 100.0 < 25.0:
+		if rng.pct(25):
 			lines.append(world.message("SAYS_PLUGH"))
 
 	# listobjects() neither reveals objects nor advances description state in

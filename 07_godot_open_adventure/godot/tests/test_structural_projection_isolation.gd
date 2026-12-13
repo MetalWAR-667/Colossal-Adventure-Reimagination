@@ -44,10 +44,10 @@ func _initialize() -> void:
 	check(objects.size() == 70, "structural objects array has 70 elements")
 	check(chapters.size() == 11, "structural chapters array has 11 elements")
 
-	# WorldData load_default must remain strictly limited to Chapter 01
+	# WorldData load_default must remain strictly limited to Chapters 01..04
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
-	check(world.locations.size() == 64, "playable locations strictly preserved at 64")
+	check(world.locations.size() == 97, "playable locations strictly preserved at 97")
 	check(world.objects.size() == 8, "playable objects strictly preserved at 8")
 
 	var outside := 0
@@ -73,7 +73,7 @@ func _initialize() -> void:
 		var result: Dictionary = interpreter._execute_move(rule)
 		blocked = blocked and not result["moved"] and interpreter.state.current_location == "LOC_START" and interpreter.state.turn == 0
 
-	check(outside == 121, "exactly 121 inert locations outside playable boundary")
+	check(outside == 88, "exactly 88 inert locations outside playable boundary")
 	check(inaccessible, "all 121 inert locations excluded from player lookups")
 	check(undescribable, "no descriptions accessible in runtime for inert locations")
 	check(unmapped, "no inert locations in playable map nodes or edges")

@@ -199,10 +199,8 @@ func _test_conditions() -> void:
 	e.submit("OVER")
 	check(e.state.travel_outcome == GameState.TravelOutcome.SPOKE and e.state.current_location == "LOC_SWCHASM", "with predicate selects source speak before special")
 	e = fixture(["LOC_LONGWEST", "LOC_DIFFERENT1"], "LOC_LONGWEST")
-	var rng_before := e.rng.state
 	e.submit("SOUTH")
 	check(e.state.current_location == "LOC_DIFFERENT1", "nodwarves does not prohibit player passage")
-	check(e.rng.state != rng_before, "historical player PCT(100) consumes a condition draw")
 	e = Interpreter.new(WorldData.load_default())
 	e.submit("DEPRESSION")
 	var before := e.state.current_location

@@ -78,12 +78,12 @@ func _test_typed_deaths() -> void:
 	e = fixture(["LOC_DEBRIS", "LOC_AWKWARD"], "LOC_DEBRIS")
 	add_object(e, "LAMP", "LOC_NOWHERE", "LAMP_DARK")
 	e.state.was_dark = true
-	e.rng.seed = 1
-	while e.rng.randf() * 100.0 >= 35.0:
-		e.rng.seed += 1
+	e.rng.set_seed(1)
+	while !e.rng.pct(35):
+		e.rng.set_seed(e.rng.state + 1)
 	# Restore the successful seed because the loop consumed its probe.
-	var seed := e.rng.seed
-	e.rng.seed = seed
+	var seed := e.rng.state
+	e.rng.set_seed(seed)
 	lines = e.submit("WEST")
 	check(e.state.death_count == 1 and e.state.last_death_cause == "darkness_fall", "dark fall uses the same authoritative death consumer")
 	check(lines.has(e.world.message("PIT_FALL")) and e.state.session_phase == GameState.SessionPhase.REINCARNATION_PENDING, "dark fall reports cause then obituary")
