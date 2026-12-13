@@ -257,6 +257,16 @@ baseline. See the retrospective
   it reports 557, all 7 phases green. No data, exporter or vector-pipeline
   changes. See the
   [record](changes/car_core_003_sanitation_crawl_enter_scoring/CHANGE.md).
+- CAR-DOC-004: `CLOSED / PASS` on 2026-12-13 — documentary/analytical. Added
+  `02_archaeology/CHAPTERS_02_11_WALKTHROUGH_GUIDE.md`, a per-chapter reference
+  (CH_02–CH_11) extracted from the YAML, the original C and the canonical
+  manifests: spatial scope (locations + entry/exit), objects/treasures, puzzles
+  and logical blockers with their original-code resolution, and the transversal
+  systems still missing from `interpreter.gd` (dwarves, pirate, axe, `pct`,
+  `preprocess_command`, special 3, dynamic magic word, cave closing, full
+  scoring). Documents the upstream regression oracles (`tests/*.chk`/`.log`,
+  `make check`, `coverage_dungeon.py`). No code or generated JSON changed. See
+  the [record](changes/car_doc_004_chapters_02_11_walkthrough_guide/CHANGE.md).
 
 ## ACTIVE
 
