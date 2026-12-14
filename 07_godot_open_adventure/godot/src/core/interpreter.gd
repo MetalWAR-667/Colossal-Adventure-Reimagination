@@ -431,6 +431,8 @@ func submit(line: String) -> Array[String]:
 		return output
 	if state.session_phase == GameState.SessionPhase.REINCARNATION_PENDING:
 		return _answer_reincarnation(line)
+	if state.attack_pending != "":
+		return _answer_attack(line)
 	if state.travel_outcome in [GameState.TravelOutcome.DEPENDENCY_PENDING, GameState.TravelOutcome.CYCLE_ERROR]:
 		return output
 	# main.c:do_command: the thrown knife disappears if the player leaves the room.
@@ -557,6 +559,49 @@ func _reincarnate() -> void:
 	state.travel_dependency = ""
 	state.was_dark = false
 	state.session_phase = GameState.SessionPhase.PLAYING
+
+
+## Handles the yes/no confirmation that follows a bare-hands attack on the
+## dragon (actions.c:attack).  Mirrors the silent_yes_or_no() loop: empty or
+## unrecognised input re-prompts, "n" backs off, "y" completes the kill.
+func _answer_attack(line: String) -> Array[String]:
+	var first_word := line.strip_edges().split(" ", false)
+	if first_word.is_empty():
+		return [world.message("PLEASE_ANSWER")]
+	var answer := String(first_word[0]).to_lower()
+	if answer.begins_with("y"):
+		state.attack_pending = ""
+		return _complete_dragon_kill()
+	if answer.begins_with("n"):
+		state.attack_pending = ""
+		var lines: Array[String] = [world.message("NASTY_DRAGON")]
+		lines.append_array(_describe_current(true))
+		return lines
+	return [world.message("PLEASE_ANSWER")]
+
+
+## Completes the bare-hands dragon kill (actions.c:100-129): the dragon dies,
+## the rug is released, both move to LOC_SECRET5 with the spilled blood, and
+## the player is moved there as well.
+func _complete_dragon_kill() -> Array[String]:
+	_ensure_structural_object("DRAGON")
+	_ensure_structural_object("RUG")
+	_ensure_structural_object("BLOOD")
+	state.set_state("DRAGON", "DRAGON_DEAD")
+	state.set_state("RUG", "RUG_FLOOR")
+	state.object_place["DRAGON"] = "LOC_SECRET5"
+	state.object_place["RUG"] = "LOC_SECRET5"
+	state.object_place["BLOOD"] = "LOC_SECRET5"
+	state.current_location = "LOC_SECRET5"
+	state.pending_location = "LOC_SECRET5"
+	state.visited["LOC_SECRET5"] = true
+	state.travel_outcome = GameState.TravelOutcome.ARRIVED
+	var lines: Array[String] = []
+	var msg := _structural_change_message("DRAGON", "DRAGON_DEAD")
+	if not msg.is_empty():
+		lines.append(msg)
+	lines.append_array(_describe_current(true))
+	return lines
 
 
 # ---------------------------------------------------------------------------
@@ -799,7 +844,8 @@ func _select_from(loc: WorldLocation, index: int) -> TravelRule:
 	while index < loc.travel.size():
 		var candidate := loc.travel[index]
 		if candidate.cond_object != "" and not world.objects.has(candidate.cond_object):
-			if not state.object_place.has(candidate.cond_object):
+			_ensure_structural_object(candidate.cond_object)
+			if not state.object_place.has(candidate.cond_object) and not state.object_state.has(candidate.cond_object):
 				_pending_dependency("travel condition requires object " + candidate.cond_object)
 				return null
 		if _condition_holds(candidate):
@@ -1109,6 +1155,7 @@ func _build_action_handlers() -> void:
 		"DRINK": _do_drink_action,
 		"FILL": _do_fill_action,
 		"POUR": _do_pour_action,
+		"WAVE": _do_wave,
 		"EAT": _do_eat,
 		"ATTACK": _do_attack,
 		"WAKE": _do_wake,
@@ -1191,6 +1238,11 @@ func _do_attack(command: Command) -> Array[String]:
 					return [world.message("ALREADY_DEAD")]
 		"TROLL":
 			return [world.message("ROCKY_TROLL")]
+		"DRAGON":
+			if state.state_of("DRAGON") == "DRAGON_BARS":
+				state.attack_pending = "DRAGON"
+				return [world.message("BARE_HANDS_QUERY")]
+			return [world.message("ALREADY_DEAD")]
 		"SNAKE":
 			return [world.message("SNAKE_WARNING")]
 		"CLAM", "OYSTER":
@@ -1241,8 +1293,8 @@ func _do_fill_action(_command: Command) -> Array[String]:
 	return _do_fill()
 
 
-func _do_pour_action(_command: Command) -> Array[String]:
-	return _do_pour()
+func _do_pour_action(command: Command) -> Array[String]:
+	return _do_pour(command)
 
 
 func _do_listen_action(_command: Command) -> Array[String]:
@@ -1294,6 +1346,23 @@ func _do_carry(command: Command) -> Array[String]:
 	var data: Dictionary = world.get_structural_object(obj_id)
 	if not data.is_empty() and bool(data.get("immovable", false)):
 		return [world.message("IMMOVABLE")]
+
+	# actions.c:vcarry — bird/cage coupling and BIRD_CAGED reconciliation.
+	# Carrying the free bird requires the cage (and no rod); doing so cages it.
+	# Carrying either a caged bird or its cage also carries the other.
+	if obj_id == "BIRD" and state.state_of("BIRD") != "BIRD_CAGED":
+		if state.state_of("BIRD") == "BIRD_FOREST_UNCAGED":
+			state.object_place["BIRD"] = "LOC_NOWHERE"
+			return [world.message("BIRD_CRAP")]
+		if not state.is_carried("CAGE"):
+			return [world.message("CANNOT_CARRY")]
+		if state.is_carried("ROD"):
+			return [world.message("BIRD_EVADES")]
+		state.set_state("BIRD", "BIRD_CAGED")
+	if (obj_id == "BIRD" or obj_id == "CAGE") and state.state_of("BIRD") == "BIRD_CAGED":
+		var other := "CAGE" if obj_id == "BIRD" else "BIRD"
+		_ensure_structural_object(other)
+		state.object_place[other] = GameState.CARRIED
 
 	state.object_place[obj_id] = GameState.CARRIED
 	var label := _structural_inventory_label(obj_id)
@@ -1484,14 +1553,87 @@ func _do_fill() -> Array[String]:
 	return [world.message("FILL_THAT")]
 
 
-func _do_pour() -> Array[String]:
-	if state.is_carried("BOTTLE") and state.state_of("BOTTLE") == "WATER_BOTTLE":
-		var bottle := world.world_object("BOTTLE")
-		state.set_state("BOTTLE", "EMPTY_BOTTLE")
-		var lines: Array[String] = [world.object_change_message(bottle, "EMPTY_BOTTLE")]
-		lines.append(world.message("POUR_GROUND"))
+func _do_pour(command: Command) -> Array[String]:
+	# Resolve the liquid being poured (WATER or OIL).  Intransitive "pour"
+	# pours whatever the bottle currently holds.
+	var liquid := ""
+	if command.has_noun():
+		liquid = _resolve_object_id(command.noun_stem)
+	else:
+		if state.state_of("BOTTLE") == "WATER_BOTTLE":
+			liquid = "WATER"
+		elif state.state_of("BOTTLE") == "OIL_BOTTLE":
+			liquid = "OIL"
+	if liquid != "WATER" and liquid != "OIL":
+		return [world.message("FILL_THAT")]
+
+	# The bottle must be carried and hold the requested liquid.
+	if not state.is_carried("BOTTLE"):
+		return [world.message("FILL_THAT")]
+	var bottle_state := state.state_of("BOTTLE")
+	var holds_liquid := (liquid == "WATER" and bottle_state == "WATER_BOTTLE") or (liquid == "OIL" and bottle_state == "OIL_BOTTLE")
+	if not holds_liquid:
+		return [world.action_message("POUR")]
+
+	# Empty the bottle and dispose of the liquid.
+	state.set_state("BOTTLE", "EMPTY_BOTTLE")
+	state.object_place[liquid] = "LOC_NOWHERE"
+	var lines: Array[String] = []
+	var bottle := world.world_object("BOTTLE")
+	if bottle != null:
+		var empty_msg := world.object_change_message(bottle, "EMPTY_BOTTLE")
+		if not empty_msg.is_empty():
+			lines.append(empty_msg)
+
+	# actions.c:pour — water/oil on the plant or the rusty door.
+	if _is_here("PLANT"):
+		_ensure_structural_object("PLANT")
+		if liquid == "WATER":
+			var plant_states := ["PLANT_THIRSTY", "PLANT_BELLOWING", "PLANT_GROWN"]
+			var cur := state.state_of("PLANT")
+			var idx := plant_states.find(cur)
+			if idx < 0:
+				idx = 0
+			var next: String = plant_states[(idx + 1) % plant_states.size()]
+			state.set_state("PLANT", next)
+			state.set_state("PLANT2", next)
+			var grow_msg := _structural_change_message("PLANT", next)
+			if not grow_msg.is_empty():
+				lines.append(grow_msg)
+			lines.append_array(_describe_current(false))
+			return lines
+		lines.append(world.message("SHAKING_LEAVES"))
 		return lines
-	return [world.message("FILL_THAT")]
+
+	if _is_here("DOOR"):
+		_ensure_structural_object("DOOR")
+		var new_door := "DOOR_UNRUSTED" if liquid == "OIL" else "DOOR_RUSTED"
+		state.set_state("DOOR", new_door)
+		var door_msg := _structural_change_message("DOOR", new_door)
+		if not door_msg.is_empty():
+			lines.append(door_msg)
+		return lines
+
+	lines.append(world.message("GROUND_WET"))
+	return lines
+
+
+func _do_wave(command: Command) -> Array[String]:
+	# actions.c:wave — waving the rod at the fissure toggles the crystal bridge.
+	var obj_id := ""
+	if command.has_noun():
+		obj_id = _resolve_object_id(command.noun_stem)
+	if obj_id != "ROD":
+		return [world.action_message("WAVE")]
+	if not state.is_carried("ROD"):
+		return [world.message("ARENT_CARRYING")]
+	# The fissure spans LOC_EASTBANK and LOC_WESTBANK.
+	if state.current_location in ["LOC_EASTBANK", "LOC_WESTBANK"]:
+		_ensure_structural_object("FISSURE")
+		var new_state := "BRIDGED" if state.state_of("FISSURE") == "UNBRIDGED" else "UNBRIDGED"
+		state.set_state("FISSURE", new_state)
+		return [_structural_change_message("FISSURE", new_state)]
+	return [world.action_message("WAVE")]
 
 
 func _do_listen() -> Array[String]:
@@ -1710,6 +1852,9 @@ func _score() -> int:
 			points += k - 2
 	# Surviving: (NDEATHS - game.numdie) * 10 (score.c:63-70).
 	points += max(world.num_deaths - state.death_count, 0) * 10
+	# Came to Witt's End: leaving the magazine there scores one point (score.c).
+	if state.object_place.get("MAGAZINE", "") == "LOC_WITTSEND":
+		points += 1
 	points += 2
 	return points
 

@@ -111,9 +111,9 @@ func _test_enablement_and_inventory() -> void:
 			break
 	check(all_enabled, "3. Todas las 12 salas de CH_ENTRY habilitadas funcionalmente")
 
-	# 4. Exactamente 97 ubicaciones habilitadas en runtime (34 superficie + 12 cueva + 18 central + 33 laberinto)
-	check(world.locations.size() == 97 and world.get_enabled_location_ids().size() == 97,
-		"4. Exactamente 97 ubicaciones funcionales (34 CH_SURFACE + 12 CH_ENTRY + 18 CH_CENTRAL + 33 CH_MAZE_ALIKE)")
+	# 4. Exactamente 185 ubicaciones habilitadas en runtime (mapa completo CH_01-CH_11)
+	check(world.locations.size() == 185 and world.get_enabled_location_ids().size() == 185,
+		"4. Exactamente 185 ubicaciones funcionales (mapa completo CH_01-CH_11)")
 
 	# 4b. Las 18 salas de CH_CENTRAL están habilitadas funcionalmente
 	var central_enabled := true
@@ -123,22 +123,23 @@ func _test_enablement_and_inventory() -> void:
 			break
 	check(central_enabled, "4b. Todas las 18 salas de CH_CENTRAL habilitadas funcionalmente")
 
-	# 5. Exactamente 88 ubicaciones estructurales permanecen inertes
+	# 5. Exactamente 0 ubicaciones estructurales permanecen inertes
 	var disabled_count := 0
 	for id in catalog.get_location_ids():
 		if not world.is_location_enabled(id):
 			disabled_count += 1
-	check(disabled_count == 88, "5. Exactamente 88 salas permanecen deshabilitadas")
+	check(disabled_count == 0, "5. Exactamente 0 salas permanecen deshabilitadas")
 
 	# 6. Idempotencia de habilitación
 	var re_enable := world.enable_structural_location("LOC_MISTHALL")
-	check(re_enable and world.locations.size() == 97, "6. Habilitación de LOC_MISTHALL es idempotente")
+	check(re_enable and world.locations.size() == 185, "6. Habilitación de LOC_MISTHALL es idempotente")
 
-	# 7. Rechazo de salas fuera de CH_ENTRY/CH_CENTRAL autorizadas
-	var reject_dome := world.enable_structural_location("LOC_DOME")
-	var reject_jumble := world.enable_structural_location("LOC_JUMBLE")
-	check(not reject_dome and not reject_jumble and world.locations.size() == 97,
-		"7. Rechazo explícito de salas externas no autorizadas (LOC_DOME, LOC_JUMBLE)")
+	# 7. Salas CH_05-CH_11 ya autorizadas son idempotentes; inválidas se rechazan
+	var dome_idempotent := world.enable_structural_location("LOC_DOME")
+	var jumble_idempotent := world.enable_structural_location("LOC_JUMBLE")
+	var reject_fake := world.enable_structural_location("LOC_NONEXISTENT")
+	check(dome_idempotent and jumble_idempotent and not reject_fake and world.locations.size() == 185,
+		"7. Salas CH_05-CH_11 idempotentes; salas inválidas rechazadas explícitamente")
 
 	# 8. Contenido de objetos funcionales de CH_01 preservado (8 objetos)
 	check(world.objects.size() == 8, "8. Exactamente 8 objetos funcionales de CH_01 preservados sin fuga")
@@ -276,11 +277,11 @@ func _test_frontier_boundary_isolation() -> void:
 	interpreter.state.pending_location = "LOC_MISTHALL"
 	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 
-	# 26. Intento de comando Y2 hacia LOC_JUMBLE (CH_Y2_WINDOWS no habilitado)
+	# 26. Comando Y2 hacia LOC_JUMBLE ahora habilitado (CH_10, CAR-CORE-008)
 	interpreter.submit("Y2")
-	check(interpreter.state.current_location == "LOC_MISTHALL" and
-		interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER,
-		"26. Salida Y2 a LOC_JUMBLE detenida como FRONTIER")
+	check(interpreter.state.current_location == "LOC_JUMBLE" and
+		interpreter.state.travel_outcome == GameState.TravelOutcome.ARRIVED,
+		"26. Salida Y2 a LOC_JUMBLE habilitada por CAR-CORE-008")
 
 	# Ubicarse en LOC_WESTBANK
 	interpreter.state.current_location = "LOC_WESTBANK"
@@ -321,11 +322,11 @@ func _test_map_view_full_ch_entry() -> void:
 			break
 	check(all_12_present, "29. MapView incluye todas las 12 salas de CH_ENTRY al visualizar LOC_MISTHALL")
 
-	# 30. Nodos frontera detectados en MapView desde LOC_MISTHALL (LOC_JUMBLE)
-	var has_jumble_frontier := false
+	# 30. LOC_JUMBLE ya no es nodo frontera; es una sala habilitada
+	var has_jumble_enabled := false
 	for n in active_nodes:
-		if String(n.get("id", "")) == "LOC_JUMBLE" and bool(n.get("is_frontier", false)):
-			has_jumble_frontier = true
+		if String(n.get("id", "")) == "LOC_JUMBLE" and not bool(n.get("is_frontier", false)):
+			has_jumble_enabled = true
 			break
-	check(has_jumble_frontier, "30. MapView proyecta LOC_JUMBLE como nodo frontera desde LOC_MISTHALL")
+	check(has_jumble_enabled, "30. MapView proyecta LOC_JUMBLE como sala habilitada (no frontera)")
 	map_view.free()

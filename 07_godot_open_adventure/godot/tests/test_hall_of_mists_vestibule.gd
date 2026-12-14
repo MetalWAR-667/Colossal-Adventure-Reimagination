@@ -146,27 +146,27 @@ func _test_enablement_and_catalog() -> void:
 			break
 	check(all_enabled, "3. Habilitación funcional de las 7 salas de CH_ENTRY en WorldData")
 
-	# 4. Exactamente 97 ubicaciones habilitadas (34 + 12 + 18 + 33)
+	# 4. Exactamente 185 ubicaciones habilitadas (mapa completo)
 	var enabled := world.get_enabled_location_ids()
-	check(enabled.size() == 97 and world.locations.size() == 97,
-		"4. Exactamente 97 ubicaciones habilitadas en la vista funcional")
+	check(enabled.size() == 185 and world.locations.size() == 185,
+		"4. Exactamente 185 ubicaciones habilitadas en la vista funcional")
 
-	# 5. Exactamente 88 ubicaciones deshabilitadas
+	# 5. Exactamente 0 ubicaciones deshabilitadas
 	var non_enabled := 0
 	for lid in catalog.get_location_ids():
 		if not world.is_location_enabled(lid):
 			non_enabled += 1
-	check(non_enabled == 88, "5. Exactamente 88 ubicaciones históricas permanecen deshabilitadas")
+	check(non_enabled == 0, "5. Exactamente 0 ubicaciones históricas permanecen deshabilitadas")
 
-	# 6. Ausencia de habilitación accidental: 34 CH_SURFACE + 12 CH_ENTRY
+	# 6. Ausencia de habilitación accidental: 34 CH_SURFACE + autorizadas
 	var ch_surface := catalog.get_chapter("CH_SURFACE")
 	var surface_members: Array = ch_surface.get("members", [])
 	var accidental := false
 	for eid in enabled:
-		if not ALL_AUTHORIZED_ADDITIONAL.has(eid) and not surface_members.has(eid):
+		if not WorldData.AUTHORIZED_ADDITIONAL_LOCATIONS.has(eid) and not surface_members.has(eid):
 			accidental = true
 			break
-	check(not accidental, "6. Ausencia de habilitación accidental fuera de CH_SURFACE + 12 CH_ENTRY")
+	check(not accidental, "6. Ausencia de habilitación accidental fuera de CH_SURFACE + autorizadas")
 
 	# 7. Idempotencia de la habilitación
 	var idempotent_ok := true
@@ -174,15 +174,15 @@ func _test_enablement_and_catalog() -> void:
 		if not world.enable_structural_location(lid):
 			idempotent_ok = false
 			break
-	check(idempotent_ok and world.locations.size() == 97 and world.get_enabled_location_ids().size() == 97,
+	check(idempotent_ok and world.locations.size() == 185 and world.get_enabled_location_ids().size() == 185,
 		"7. Idempotencia de enable_structural_location para las salas autorizadas")
 
-	# 8. Rechazo de identificadores no autorizados o inválidos
-	var reject_jumble := world.enable_structural_location("LOC_JUMBLE")
-	var reject_dome := world.enable_structural_location("LOC_DOME")
+	# 8. Rechazo de identificadores inválidos; LOC_JUMBLE/LOC_DOME ya autorizadas son idempotentes
+	var jumble_idempotent := world.enable_structural_location("LOC_JUMBLE")
+	var dome_idempotent := world.enable_structural_location("LOC_DOME")
 	var reject_fake := world.enable_structural_location("LOC_NONEXISTENT")
-	check(not reject_jumble and not reject_dome and not reject_fake and world.locations.size() == 97,
-		"8. Rechazo explícito de salas no autorizadas (LOC_JUMBLE, LOC_DOME) o inválidas")
+	check(jumble_idempotent and dome_idempotent and not reject_fake and world.locations.size() == 185,
+		"8. Rechazo explícito de salas inválidas; LOC_JUMBLE/LOC_DOME ya autorizadas son idempotentes")
 
 	# 9. Conservación del catálogo original (185 salas inalteradas)
 	check(catalog.get_counts().get("locations", 0) == 185,

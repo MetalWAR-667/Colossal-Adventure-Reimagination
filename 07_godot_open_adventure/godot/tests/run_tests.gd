@@ -73,8 +73,9 @@ func _play(interpreter: Interpreter, lines: Array[String]) -> Array[String]:
 
 func _test_dataset(world: WorldData) -> void:
 	_equal(world.chapter_id, "CH_SURFACE", "chapter id")
-	# 34 CH_01 Surface + 12 CH_02 Cave Entry + 18 CH_03 Central Complex + 33 CH_04 Maze All Alike.
-	_equal(world.locations.size(), 97, "chapter location count")
+	# 34 CH_01 Surface + 12 CH_02 Cave Entry + 18 CH_03 Central Complex + 33 CH_04 Maze All Alike
+	# + 17 CH_05 + 12 CH_06 + 12 CH_07 + 13 CH_08 + 18 CH_09 + 9 CH_10 + 7 CH_11.
+	_equal(world.locations.size(), 185, "chapter location count")
 	_equal(world.objects.size(), 8, "chapter object count")
 	_equal(world.map_nodes.size(), 34, "map node count")
 	_check(world.map_edges.size() > 100, "map edges present")
@@ -131,7 +132,7 @@ func _test_connectivity(world: WorldData) -> void:
 	_check(seen.size() >= 48, "expanded graph reaches many rooms from LOC_START")
 	_check(seen.has("LOC_MISTHALL"), "LOC_MISTHALL reachable from LOC_START")
 	_check(seen.has("LOC_KINGHALL"), "LOC_KINGHALL reachable from LOC_START")
-	for orphan in ["LOC_FOOF4", "LOC_LEDGE"]:
+	for orphan in ["LOC_LEDGE"]:
 		_check(not seen.has(orphan), "%s is not reachable inside the chapter" % orphan)
 
 
@@ -354,11 +355,14 @@ func _test_map_view(world: WorldData) -> void:
 	_equal(map_view.zoom_level, 1.75, "location refresh preserves map zoom")
 	_equal(map_view.pan_offset, Vector2(42, -17), "location refresh preserves map pan")
 
-	# Test across all 34 rooms of the chapter
+	# Test across all 185 rooms of the full map.
 	for loc_id in world.locations.keys():
 		map_view.set_location(loc_id, {"LOC_START": true})
 		var exits := map_view._get_exits_for(loc_id)
-		_check(exits.size() > 0, "room %s has navigable exits for walkthrough guide" % loc_id)
+		if loc_id == "LOC_NOWHERE":
+			_check(exits.size() == 0, "LOC_NOWHERE sentinel has no navigable exits")
+		else:
+			_check(exits.size() > 0, "room %s has navigable exits for walkthrough guide" % loc_id)
 
 	# Test start room specific exits
 	var start_exits := map_view._get_exits_for("LOC_START")

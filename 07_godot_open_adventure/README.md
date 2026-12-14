@@ -83,17 +83,11 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
 - Textos en español e ilustraciones: originales de este proyecto, GPL.
 - Detalle en [PROVENANCE.md](PROVENANCE.md).
 
-## Frontier de capítulo
+## Cobertura del mapa
 
-El capítulo 01 es una rebanada cerrada. Dos reglas apuntan fuera:
-
-| Destino | Desde | Qué ocurre |
-| --- | --- | --- |
-| `LOC_FOOF3` | `LOC_BUILDING` | «plugh» en la casita |
-| `LOC_NOMAKE` | `LOC_CLIFF`, `LOC_LEDGE` | saltar al vacío |
-
-El motor anuncia el límite y no cambia de sala, de modo que el capítulo se
-puede ampliar más adelante sin tocar el capítulo 01.
+El mapa completo (185 locations, capítulos CH_01–CH_11) está habilitado en
+runtime. No quedan fronteras pendientes: todas las salas estructurales del YAML
+son jugables.
 
 ## Bucle jugable del capítulo
 

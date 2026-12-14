@@ -124,11 +124,11 @@ func _test_enabled_view() -> void:
 	var world := WorldData.load_default()
 	check(world != null and world.structural_catalog != null, "WorldData.load_default() carga el catálogo estructural")
 
-	# 13. Exactamente 97 ubicaciones habilitadas
+	# 13. Exactamente 185 ubicaciones habilitadas (mapa completo)
 	var enabled_ids := world.get_enabled_location_ids()
-	check(enabled_ids.size() == 97, "13. Exactamente 97 ubicaciones habilitadas en runtime")
+	check(enabled_ids.size() == 185, "13. Exactamente 185 ubicaciones habilitadas en runtime")
 
-	# 14. Las 97 pertenecen a CH_SURFACE + autorizadas
+	# 14. Las 185 pertenecen a CH_SURFACE + autorizadas
 	var all_authorized := true
 	var ch_surface := world.structural_catalog.get_chapter("CH_SURFACE")
 	var surface_members: Array = ch_surface.get("members", [])
@@ -136,33 +136,31 @@ func _test_enabled_view() -> void:
 		if not surface_members.has(eid) and not WorldData.AUTHORIZED_ADDITIONAL_LOCATIONS.has(eid):
 			all_authorized = false
 			break
-	check(all_authorized and surface_members.size() == 34, "14. Todas las 97 ubicaciones habilitadas pertenecen a CH_SURFACE + autorizadas")
+	check(all_authorized and surface_members.size() == 34, "14. Todas las 185 ubicaciones habilitadas pertenecen a CH_SURFACE + autorizadas")
 
-	# 15. Las otras 88 permanecen deshabilitadas
+	# 15. Ninguna ubicación histórica permanece deshabilitada
 	var non_enabled_count := 0
 	var all_ids := world.get_structural_location_ids()
 	for lid in all_ids:
 		if not world.is_location_enabled(lid):
 			non_enabled_count += 1
-	check(non_enabled_count == 88, "15. Exactamente 88 ubicaciones históricas permanecen deshabilitadas")
+	check(non_enabled_count == 0, "15. Exactamente 0 ubicaciones históricas permanecen deshabilitadas")
 
-	# 16. Ubicación global deshabilitada es consultable estructuralmente
-	var test_inert_id := "LOC_DOME"
-	var structural_known := world.has_structural_location(test_inert_id)
-	var struct_loc := world.get_structural_location(test_inert_id)
-	check(structural_known and not struct_loc.is_empty(), "16. Ubicación fuera de CH_01 (" + test_inert_id + ") es consultable estructuralmente")
+	# 16. Una ubicación antes inerte (LOC_DOME) es ahora estructuralmente consultable
+	var test_id := "LOC_DOME"
+	var structural_known := world.has_structural_location(test_id)
+	var struct_loc := world.get_structural_location(test_id)
+	check(structural_known and not struct_loc.is_empty(), "16. LOC_DOME es consultable estructuralmente")
 
-	# 17. Esa misma ubicación no es jugable
-	var not_playable := (
-		not world.is_location_enabled(test_inert_id) and
-		world.location(test_inert_id) == null and
-		world.describe(test_inert_id).is_empty() and
-		world.describe_short(test_inert_id).is_empty()
+	# 17. Esa misma ubicación ahora es jugable (habilitada en CAR-CORE-008)
+	var now_playable := (
+		world.is_location_enabled(test_id) and
+		world.location(test_id) != null
 	)
-	check(not_playable, "17. La ubicación estructural inerte no es accesible en el runtime jugable")
+	check(now_playable, "17. LOC_DOME es ahora jugable tras habilitar CH_05-CH_11")
 
-	# 18. WorldData.locations conserva su contenido funcional
-	check(world.locations.size() == 97, "18. WorldData.locations conserva exactamente 97 ubicaciones funcionales")
+	# 18. WorldData.locations conserva su contenido funcional completo
+	check(world.locations.size() == 185, "18. WorldData.locations conserva exactamente 185 ubicaciones funcionales")
 
 	# 19. WorldData.objects conserva su contenido funcional
 	check(world.objects.size() == 8, "19. WorldData.objects conserva exactamente 8 objetos funcionales")
@@ -173,7 +171,7 @@ func _test_enabled_view() -> void:
 		if world.is_in_chapter(lid) != world.is_location_enabled(lid):
 			is_in_chapter_equivalent = false
 			break
-	check(is_in_chapter_equivalent, "20. is_in_chapter() es estrictamente equivalente al conjunto habilitado (97 true, 88 false)")
+	check(is_in_chapter_equivalent, "20. is_in_chapter() es estrictamente equivalente al conjunto habilitado (185 true, 0 false)")
 
 
 func _test_functional_isolation() -> void:
@@ -190,12 +188,12 @@ func _test_functional_isolation() -> void:
 	# 22. El mapa no muestra salas globales adicionales
 	check(world.map_nodes.size() == 34 and world.map_edges.size() == 118, "22. El mapa jugable mantiene exactamente 34 nodos y 118 aristas de CH_01")
 
-	# 23. El intérprete no permite acceder a una sala deshabilitada
-	var rule_outside := TravelRule.new()
-	rule_outside.target = "LOC_DOME"
-	var move_result := interpreter._execute_move(rule_outside)
-	var blocked: bool = not bool(move_result.get("moved", false)) and interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER
-	check(blocked, "23. El intérprete rechaza el movimiento hacia salas deshabilitadas y produce FRONTIER")
+	# 23. Una sala antes deshabilitada (LOC_DOME) es ahora alcanzable y resuelve su cadena forzada HERE.
+	var rule_dome := TravelRule.new()
+	rule_dome.target = "LOC_DOME"
+	var move_result := interpreter._execute_move(rule_dome)
+	var reached: bool = bool(move_result.get("moved", false)) and interpreter.state.current_location == "LOC_MISTHALL"
+	check(reached, "23. LOC_DOME es ahora alcanzable y su cadena forzada HERE resuelve a LOC_MISTHALL")
 
 	# 24. El estado conserva la estructura de actores/enanos requerida por el upstream.
 	var has_dwarves: bool = interpreter.state.dwarves is Array and interpreter.state.dwarves.size() == 7

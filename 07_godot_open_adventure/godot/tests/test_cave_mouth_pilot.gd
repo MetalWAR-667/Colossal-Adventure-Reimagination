@@ -58,17 +58,17 @@ func _test_enablement_and_catalog() -> void:
 	check(world.is_location_enabled("LOC_BELOWGRATE") and world.location("LOC_BELOWGRATE") != null,
 		"3. Habilitación funcional de LOC_BELOWGRATE en WorldData")
 
-	# 4. Exactamente 97 ubicaciones habilitadas (34 CH_01 + 12 CH_02 + 18 CH_03 + 33 CH_04)
+	# 4. Exactamente 185 ubicaciones habilitadas (mapa completo CH_01-CH_11)
 	var enabled := world.get_enabled_location_ids()
-	check(enabled.size() == 97 and world.locations.size() == 97,
-		"4. Exactamente 97 ubicaciones habilitadas en la vista funcional")
+	check(enabled.size() == 185 and world.locations.size() == 185,
+		"4. Exactamente 185 ubicaciones habilitadas en la vista funcional")
 
-	# 5. Exactamente 88 ubicaciones deshabilitadas
+	# 5. Exactamente 0 ubicaciones deshabilitadas
 	var non_enabled := 0
 	for lid in catalog.get_location_ids():
 		if not world.is_location_enabled(lid):
 			non_enabled += 1
-	check(non_enabled == 88, "5. Exactamente 88 ubicaciones históricas permanecen deshabilitadas")
+	check(non_enabled == 0, "5. Exactamente 0 ubicaciones históricas permanecen deshabilitadas")
 
 	# 6. Ausencia de habilitación accidental: 34 CH_SURFACE + autorizadas
 	var ch_surface := catalog.get_chapter("CH_SURFACE")
@@ -82,14 +82,14 @@ func _test_enablement_and_catalog() -> void:
 
 	# 7. Idempotencia de la habilitación
 	var re_enable := world.enable_structural_location("LOC_BELOWGRATE")
-	check(re_enable and world.locations.size() == 97 and world.get_enabled_location_ids().size() == 97,
+	check(re_enable and world.locations.size() == 185 and world.get_enabled_location_ids().size() == 185,
 		"7. Idempotencia de enable_structural_location('LOC_BELOWGRATE')")
 
-	# 8. Rechazo de identificadores no autorizados o inválidos
-	var reject_dome := world.enable_structural_location("LOC_DOME")
+	# 8. Rechazo de identificadores inválidos; LOC_DOME ya autorizada es idempotente
 	var reject_fake := world.enable_structural_location("LOC_NONEXISTENT")
-	check(not reject_dome and not reject_fake and world.locations.size() == 97,
-		"8. Rechazo explícito de salas no autorizadas (LOC_DOME) o inválidas")
+	var dome_idempotent := world.enable_structural_location("LOC_DOME")
+	check(not reject_fake and dome_idempotent and world.locations.size() == 185,
+		"8. Rechazo explícito de salas inválidas; LOC_DOME ya autorizada es idempotente")
 
 	# 9. Conservación del catálogo original (185 salas inalteradas)
 	check(catalog.get_counts().get("locations", 0) == 185,

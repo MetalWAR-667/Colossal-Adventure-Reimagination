@@ -51,29 +51,29 @@ func _test_enablement_and_catalog() -> void:
 	check(world.is_location_enabled("LOC_FOOF1") and world.location("LOC_FOOF1") != null,
 		"3. Habilitación funcional de LOC_FOOF1 en WorldData")
 
-	# 4. Exactamente 97 ubicaciones habilitadas (34 + 12 + 18 + 33)
+	# 4. Exactamente 185 ubicaciones habilitadas (mapa completo)
 	var enabled := world.get_enabled_location_ids()
-	check(enabled.size() == 97 and world.locations.size() == 97,
-		"4. Exactamente 97 ubicaciones habilitadas en la vista funcional")
+	check(enabled.size() == 185 and world.locations.size() == 185,
+		"4. Exactamente 185 ubicaciones habilitadas en la vista funcional")
 
-	# 5. Exactamente 88 ubicaciones deshabilitadas
+	# 5. Exactamente 0 ubicaciones deshabilitadas
 	var non_enabled := 0
 	for lid in catalog.get_location_ids():
 		if not world.is_location_enabled(lid):
 			non_enabled += 1
-	check(non_enabled == 88,
-		"5. Exactamente 88 ubicaciones históricas permanecen deshabilitadas")
+	check(non_enabled == 0,
+		"5. Exactamente 0 ubicaciones históricas permanecen deshabilitadas")
 
 	# 6. Idempotencia de la habilitación de LOC_FOOF1
 	var re_enable := world.enable_structural_location("LOC_FOOF1")
-	check(re_enable and world.locations.size() == 97 and world.get_enabled_location_ids().size() == 97,
+	check(re_enable and world.locations.size() == 185 and world.get_enabled_location_ids().size() == 185,
 		"6. Idempotencia de enable_structural_location('LOC_FOOF1')")
 
-	# 7. Rechazo de otras salas mágicas no autorizadas
-	var reject_foof3 := world.enable_structural_location("LOC_FOOF3")
-	var reject_foof5 := world.enable_structural_location("LOC_FOOF5")
-	check(not reject_foof3 and not reject_foof5 and world.locations.size() == 97,
-		"7. Rechazo explícito de salas mágicas no autorizadas (LOC_FOOF3, LOC_FOOF5)")
+	# 7. Otras salas mágicas ya autorizadas son idempotentes
+	var foof3_idempotent := world.enable_structural_location("LOC_FOOF3")
+	var foof5_idempotent := world.enable_structural_location("LOC_FOOF5")
+	check(foof3_idempotent and foof5_idempotent and world.locations.size() == 185,
+		"7. Habilitación idempotente de LOC_FOOF3 y LOC_FOOF5 (ya autorizadas)")
 
 	# 8. Metadatos de LOC_FOOF1 preservados fielmente
 	var foof1 := world.location("LOC_FOOF1")
@@ -131,12 +131,12 @@ func _test_foof_isolation() -> void:
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
 
-	# 19. PLUGH desde LOC_BUILDING hacia LOC_FOOF3 sigue bloqueado como frontera
+	# 19. PLUGH desde LOC_BUILDING ahora transporta a través de LOC_FOOF3 hasta LOC_Y2
 	interpreter.submit("E")
 	var lines_plugh := interpreter.submit("PLUGH")
 	var text_plugh := " ".join(lines_plugh)
-	check(interpreter.state.current_location == "LOC_BUILDING" and
-		interpreter.state.travel_outcome == GameState.TravelOutcome.FRONTIER,
-		"19. PLUGH en LOC_BUILDING permanece bloqueado como frontera (LOC_FOOF3 no habilitado)")
-	check(text_plugh.contains("capítulo siguiente") or text_plugh.contains("frontier"),
-		"20. La frontera emite el mensaje correspondiente")
+	check(interpreter.state.current_location == "LOC_Y2" and
+		interpreter.state.travel_outcome == GameState.TravelOutcome.ARRIVED,
+		"19. PLUGH en LOC_BUILDING transporta a LOC_Y2 vía LOC_FOOF3 (mapa completo)")
+	check(text_plugh.contains(">>Foof!<<") or text_plugh.contains("Puf"),
+		"20. La transición PLUGH narra el texto de teletransporte")

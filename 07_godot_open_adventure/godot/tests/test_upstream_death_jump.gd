@@ -94,11 +94,15 @@ func _initialize() -> void:
 				check(_output_contains(output, world.object_change_message(world.world_object("LAMP"), "LAMP_BRIGHT")),
 					"light lamp reports the lamp-on change message")
 		elif cmd == "jump":
-			# The upstream expects death here, but the generated dataset does not
-			# model this jump as lethal for the CH_01 playable boundary.  We only
-			# confirm the interpreter stays in a playable state.
-			check(interpreter.state.session_phase == GameState.SessionPhase.PLAYING,
-				"jump keeps the session playable in the CH_01 boundary")
+			# With the full map enabled, jumping the unbridged fissure falls
+			# through the FORWA rule into LOC_NOMAKE ("You didn't make it."),
+			# matching the upstream death-jump.chk.
+			check(interpreter.state.current_location == "LOC_NOMAKE",
+				"jump into the fissure lands in LOC_NOMAKE")
+			check(interpreter.state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING,
+				"jump into the fissure is lethal")
+			check(interpreter.state.session_phase == GameState.SessionPhase.REINCARNATION_PENDING,
+				"the lethal jump triggers the reincarnation prompt")
 
 	# Overall sanity: we carried the lamp and keys all the way to the east bank.
 	check(interpreter.state.is_carried("LAMP"), "lamp is still carried at the end")

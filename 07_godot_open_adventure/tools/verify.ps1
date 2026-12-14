@@ -111,6 +111,18 @@ if ($LASTEXITCODE -ne 0) { Fail "the upstream axeorama oracle tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the upstream knife oracle tests failed" }
 & $Godot --headless --path $project --script res://tests/test_upstream_snake_food.gd
 if ($LASTEXITCODE -ne 0) { Fail "the upstream snake-food oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_barehands.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream barehands dragon oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_footslip.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream footslip rabbit-foot oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_wittsend.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream wittsend magazine oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_plant_door.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream plant/door oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_fissure.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream fissure crystal-bridge oracle tests failed" }
+& $Godot --headless --path $project --script res://tests/test_upstream_bird_cage.gd
+if ($LASTEXITCODE -ne 0) { Fail "the upstream bird/cage oracle tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd

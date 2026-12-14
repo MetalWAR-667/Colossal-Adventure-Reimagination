@@ -306,6 +306,15 @@ baseline. See the retrospective
   first full .log replay (test_upstream_snake_food.gd, 17 checks, seed
   1951269982, CH_01-CH_04). verify.ps1 7/7 green; run_tests.gd 865 checks. See
   the [record](changes/car_core_007_rng_fidelity_bird_snake_replay/CHANGE.md).
+- CAR-CORE-008: `CLOSED / PASS` on 2026-12-14 — full map CH_05-CH_11 + puzzles +
+  BIRD_CAGED. Enabled the 88 remaining rooms (playable 97 -> 185, 0 inert);
+  implemented BIRD_CAGED vcarry coupling, bare-hands dragon kill + rug release,
+  WATER/OIL plant growth, OIL rusty door, WAVE rod crystal bridge, rabbit-foot
+  cliff and Witt's End magazine bonus. Added 6 upstream-oracle tests. verify.ps1
+  7/7 green; run_tests.gd 1522 checks. The JUMP-at-LOC_EASTBANK divergence
+  resolved naturally (LOC_NOMAKE now playable -> death matches death-jump.chk).
+  README frontier table replaced with full-map coverage. See the
+  [record](changes/car_core_008_ch05_11_full_map/CHANGE.md).
 
 ## ACTIVE
 

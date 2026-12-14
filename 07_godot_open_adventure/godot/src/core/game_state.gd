@@ -29,6 +29,7 @@ var cave_closing: bool = false  ## minimal historical game.closng contract
 var last_death_cause: String = ""
 var last_death_location: String = ""
 var finished: bool = false
+var attack_pending: String = ""  ## object id awaiting a bare-hands yes/no confirmation
 
 # Actor state for dwarves and pirate (CAR-CORE-006).
 # dwarves[0] is unused so that dwarf indices match the upstream 1..6 convention.
@@ -63,6 +64,7 @@ func reset(world: WorldData) -> void:
 	last_death_cause = ""
 	last_death_location = ""
 	finished = false
+	attack_pending = ""
 	dflag = 0
 	dtotal = 0
 	dkill = 0

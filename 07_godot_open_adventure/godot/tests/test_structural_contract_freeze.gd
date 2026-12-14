@@ -245,18 +245,18 @@ func _test_loading_and_isolation() -> void:
 		if not surface_members.has(eid) and not WorldData.AUTHORIZED_ADDITIONAL_LOCATIONS.has(eid):
 			all_in_surface = false
 			break
-	check(enabled_ids.size() == 97 and all_in_surface,
-		"14. Conjunto habilitado restringido exactamente a las 34 salas de CH_01 + 12 de CH_ENTRY + 18 de CH_CENTRAL + 33 de CH_MAZE_ALIKE")
+	check(enabled_ids.size() == 185 and all_in_surface,
+		"14. Conjunto habilitado exacto de las 34 salas de CH_01 + las 151 salas autorizadas (mapa completo)")
 
-	# 15. Exactamente 88 salas no habilitadas fuera de CH_01..CH_04
+	# 15. Exactamente 0 salas permanecen no habilitadas fuera de CH_01..CH_11
 	var disabled_count := 0
 	for lid in catalog.get_location_ids():
 		if not world.is_location_enabled(lid):
 			disabled_count += 1
-	check(disabled_count == 88, "15. Exactamente 88 salas permanecen no habilitadas fuera de CH_01..CH_04")
+	check(disabled_count == 0, "15. Exactamente 0 salas permanecen no habilitadas (mapa completo)")
 
 	# 16. WorldData.locations y WorldData.objects preservan contenido funcional
-	var locs_functional: bool = (world.locations.size() == 97)
+	var locs_functional: bool = (world.locations.size() == 185)
 	var objs_functional: bool = (world.objects.size() == 8)
 	var no_inert_in_runtime := true
 	for oid in ["CHEST", "DRAGON", "OGRE", "PLANT", "TROLL", "BEAR"]:
@@ -264,7 +264,7 @@ func _test_loading_and_isolation() -> void:
 			no_inert_in_runtime = false
 			break
 	check(locs_functional and objs_functional and no_inert_in_runtime,
-		"16. WorldData.locations (64) y WorldData.objects (8) preservan contenido funcional sin filtraciones")
+		"16. WorldData.locations (185) y WorldData.objects (8) preservan contenido funcional sin filtraciones")
 
 	# 17. No incorporación de vocabulario de capítulos posteriores al parser
 	var cmd_chest := parser.parse("TAKE CHEST")
@@ -309,7 +309,7 @@ func _test_loading_and_isolation() -> void:
 		if world.is_in_chapter(lid) != world.is_location_enabled(lid):
 			is_in_chapter_match = false
 			break
-	check(is_in_chapter_match, "20. is_in_chapter() es estrictamente equivalente al conjunto habilitado (64 true, 121 false)")
+	check(is_in_chapter_match, "20. is_in_chapter() es estrictamente equivalente al conjunto habilitado (185 true, 0 false)")
 
 
 func _test_robustness_and_negatives() -> void:
@@ -407,7 +407,7 @@ func _test_regression_and_compatibility() -> void:
 	var world := WorldData.load_default()
 	var interpreter := Interpreter.new(world)
 	# CUT A isolation
-	var cut_a_ok: bool = (world.locations.size() == 97 and world.objects.size() == 8)
+	var cut_a_ok: bool = (world.locations.size() == 185 and world.objects.size() == 8)
 	# CUT B travel
 	var cut_b_ok: bool = (world.locations.has("LOC_START") and world.describe("LOC_START").length() > 0)
 	# CUT C darkness/lamp
@@ -427,13 +427,13 @@ func _test_regression_and_compatibility() -> void:
 	)
 	check(ch01_loop_ok, "31. Ciclo de juego jugable de CH_01 y descenso a LOC_BELOWGRATE tras abrir la reja intactos")
 
-	# 32. Ninguna sala no autorizada fuera de CH_01 + autorizadas puede habilitarse accidentalmente
+	# 32. La puerta de autorización sigue rechazando identificadores inválidos sin alterar el conjunto habilitado.
 	var enabled_copy := world.get_enabled_location_ids()
-	enabled_copy.append("LOC_DOME")
+	enabled_copy.append("LOC_NONEXISTENT")
 	enabled_copy.clear()
 	var still_protected: bool = (
-		world.get_enabled_location_ids().size() == 97 and
-		not world.is_location_enabled("LOC_DOME") and
-		world.location("LOC_DOME") == null
+		world.get_enabled_location_ids().size() == 185 and
+		not world.enable_structural_location("LOC_NONEXISTENT") and
+		world.get_enabled_location_ids().size() == 185
 	)
-	check(still_protected, "32. Ninguna sala no autorizada fuera de CH_01..CH_04 + autorizadas puede habilitarse accidentalmente")
+	check(still_protected, "32. La puerta de autorización rechaza salas inválidas sin alterar el conjunto de 185 habilitadas")
