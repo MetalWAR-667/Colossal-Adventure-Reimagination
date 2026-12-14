@@ -370,5 +370,289 @@
   "LOC_SECRET6": {
     "desc": "Estás en un cañón secreto que tiene salida hacia el norte y el este.",
     "short": ""
+  },
+  "LOC_INCLINE": {
+    "desc": "Estás en lo alto de una empinada cuesta sobre una gran sala. Podrías bajar por aquí, pero no lograrías volver a subir. Hay un pasadizo que regresa hacia el norte.",
+    "short": "Sigues en lo alto de la cuesta sobre la gran sala."
+  },
+  "LOC_SOFTROOM": {
+    "desc": "Estás en la Sala Blanda. Las paredes están cubiertas de pesados cortinajes y el suelo con una alfombra gruesa y mullida. El musgo tapiza el techo.",
+    "short": "Sigues en la Sala Blanda."
+  },
+  "LOC_ORIENTAL": {
+    "desc": "Esta es la Sala Oriental. Antiguas pinturas rupestres orientales cubren las paredes. Un pasadizo suavemente inclinado asciende hacia el norte, otro pasadizo sale al sureste y un paso a gatas conduce al oeste.",
+    "short": "Sigues en la Sala Oriental."
+  },
+  "LOC_MISTY": {
+    "desc": "Sigues un sendero ancho que bordea una gran caverna. Muy abajo, a través de una espesa niebla blanca, se oyen extraños chapoteos. La niebla asciende por una fisura en el techo. El sendero sale hacia el sur y el oeste.",
+    "short": "Sigues en la caverna brumosa."
+  },
+  "LOC_ALCOVE": {
+    "desc": "Estás en una alcoba. Un pequeño sendero al noroeste parece ensancharse al cabo de poca distancia. Un túnel extremadamente angosto lleva hacia el este; parece un paso muy apretado. Al otro extremo se vislumbra una luz inquietante.",
+    "short": "Sigues en la alcoba."
+  },
+  "LOC_PLOVER": {
+    "desc": "Estás en una pequeña cámara iluminada por una inquietante luz verde. Un túnel sumamente estrecho sale hacia el oeste. Un corredor oscuro conduce al noreste.",
+    "short": "Sigues en la Sala Plover."
+  },
+  "LOC_DARKROOM": {
+    "desc": "Estás en el cuarto oscuro. Un corredor hacia el sur es la única salida.",
+    "short": "Sigues en el cuarto oscuro."
+  },
+  "LOC_ARCHED": {
+    "desc": "Estás en una sala abovedada. Un pasaje de coral continuaba antaño hacia arriba y al este desde aquí, pero ahora está bloqueado por escombros. El aire huele a agua de mar.",
+    "short": "Sigues en la sala abovedada."
+  },
+  "LOC_SHELLROOM": {
+    "desc": "Estás en una gran sala excavada en roca sedimentaria. El suelo y las paredes están salpicados de fragmentos de conchas incrustados en la piedra. Un pasadizo poco profundo desciende, y otro algo más empinado sube. Desde el sur entra un paso bajo para ir a gatas.",
+    "short": "Sigues en la Sala de las Conchas."
+  },
+  "LOC_SLOPING1": {
+    "desc": "Estás en un largo corredor inclinado de paredes irregulares y afiladas.",
+    "short": ""
+  },
+  "LOC_CULDESAC": {
+    "desc": "Estás en un fondo de saco de unos ocho pies de ancho.",
+    "short": ""
+  },
+  "LOC_FOOF5": {
+    "desc": ">>¡Puf!<<",
+    "short": ""
+  },
+  "LOC_MIRRORCANYON": {
+    "desc": "Estás en un cañón norte-sur de unos veinticinco pies de anchura. El suelo está cubierto por niebla blanca que se filtra desde el norte. Las paredes se alzan más de cien pies. Suspendido desde algún punto invisible muy arriba, un enorme espejo de dos caras cuelga paralelo y a mitad de camino entre ambas paredes (es evidente que el espejo está ahí para uso de los enanos, que como sabes son sumamente presumidos). En cada pared, unos cincuenta pies más arriba, se distingue una pequeña ventana.",
+    "short": "Sigues en el Cañón del Espejo."
+  },
+  "LOC_WINDOW2": {
+    "desc": "Estás junto a una ventana baja que da a un pozo enorme cuyo techo se pierde de vista. Más de cincuenta pies abajo se entrevé un suelo. Jirones de niebla blanca cubren el fondo del pozo, espesándose hacia la izquierda. Las marcas en el polvo alrededor de la ventana parecen indicar que alguien ha estado aquí hace poco. Justo enfrente, al otro lado del pozo y a veinticinco pies, hay una ventana similar que da a una sala iluminada. Allí se divisa una figura sombría mirándote fijamente.",
+    "short": "Sigues en la ventana sobre el pozo."
+  },
+  "LOC_RESERVOIR": {
+    "desc": "Estás en la orilla de un gran embalse subterráneo. Una nube opaca de niebla blanca llena la sala y asciende con rapidez. El lago se alimenta de un arroyo que cae desde un agujero en la pared unos diez pies por encima y chapotea ruidosamente en el agua entre la bruma. Hay un pasadizo que regresa hacia el sur.",
+    "short": "Sigues en el embalse."
+  },
+  "LOC_RESBOTTOM": {
+    "desc": "Caminas por el fondo del embalse. Muros de agua se alzan a ambos lados. El rugido del agua al precipitarse es casi ensordecedor y la niebla es tan espesa que apenas ves.",
+    "short": "Sigues en el fondo del embalse."
+  },
+  "LOC_RESNORTH": {
+    "desc": "Estás en la orilla norte del embalse. Desde aquí un pasadizo hacia el noroeste sube de forma pronunciada.",
+    "short": "Sigues al norte del embalse."
+  },
+  "LOC_TREACHEROUS": {
+    "desc": "Trepanas con dificultad por un pasadizo rocoso traicioneramente empinado.",
+    "short": ""
+  },
+  "LOC_STEEP": {
+    "desc": "Estás en una pendiente muy pronunciada que se ensancha conforme sube.",
+    "short": ""
+  },
+  "LOC_CLIFFBASE": {
+    "desc": "Estás al pie de un acantilado casi vertical. Hay algunos estrechos puntos de apoyo que permitirían trepar hacia arriba, pero parece extremadamente peligroso. Aquí, en la base del risco, yacen los restos de varios aventureros anteriores que al parecer no lo consiguieron.",
+    "short": "Sigues al pie del acantilado."
+  },
+  "LOC_CLIFFACE": {
+    "desc": "Estás escalando por la pared de un acantilado casi vertical.",
+    "short": ""
+  },
+  "LOC_CLIFFTOP": {
+    "desc": "Justo al alcanzar la cima, tu pie resbala en una piedra suelta y haces un último agarre desesperado. Tu suerte aguanta, igual que tu presa. Con un esfuerzo titánico logras izarte hasta la cornisa superior.",
+    "short": ""
+  },
+  "LOC_CLIFFLEDGE": {
+    "desc": "Estás en una pequeña cornisa en lo alto de un acantilado casi vertical. Un paso bajo sale hacia el noreste.",
+    "short": "Sigues en lo alto del acantilado."
+  },
+  "LOC_REACHDEAD": {
+    "desc": "Has llegado a un callejón sin salida.",
+    "short": ""
+  },
+  "LOC_NE": {
+    "desc": "Estás en el extremo noreste de una sala inmensa, aún mayor que la Sala del Gigante. Parece ser un repositario para el programa «Adventure». Enormes antorchas muy arriba bañan la sala con una luz amarilla y humeante. Esparcidos a tu alrededor ves un montón de botellas (todas vacías), un vivero de brotes jóvenes de judías murmurando en voz baja, un lecho de ostras, un haz de varas negras con estrellas oxidadas en sus extremos y una colección de lámparas de latón. A un lado, un buen número de enanos duerme en el suelo roncando ruidosamente. Un cartel cercano advierte: «¡No molestar a los enanos!» Un espejo inmenso cuelga contra una pared y se extiende hasta el otro extremo de la sala, donde se vislumbran vagamente a lo lejos otros objetos diversos.",
+    "short": "Sigues en el extremo noreste."
+  },
+  "LOC_SW": {
+    "desc": "Estás en el extremo suroeste del repositario. A un lado hay un foso lleno de feroces serpientes verdes. Al otro lado hay una hilera de pequeñas jaulas de mimbre, cada una con un pajarillo malhumorado dentro. En una esquina hay un haz de varas negras con marcas oxidadas en sus extremos. Gran cantidad de almohadas de terciopelo yacen esparcidas por el suelo. Un vasto espejo se extiende hacia el noreste. A tus pies hay una gran reja de acero, junto a la cual un letrero reza: «Cámara del Tesoro. Llaves en la oficina principal.»",
+    "short": "Sigues en el extremo suroeste."
+  },
+  "LOC_SWCHASM": {
+    "desc": "Estás a un lado de un abismo grande y profundo. Una densa niebla blanca que sube desde abajo oculta por completo la vista del otro lado. Un sendero suroeste se aleja del abismo hacia un corredor sinuoso.",
+    "short": "Sigues en el lado suroeste del abismo."
+  },
+  "LOC_WINDING": {
+    "desc": "Estás en un largo corredor sinuoso que desciende perdiéndose de vista en ambas direcciones.",
+    "short": "Sigues en el corredor inclinado."
+  },
+  "LOC_NECHASM": {
+    "desc": "Estás al otro lado del abismo. Un sendero noreste se aleja del abismo por este costado.",
+    "short": "Sigues en el lado noreste del abismo."
+  },
+  "LOC_CORRIDOR": {
+    "desc": "Estás en un largo corredor este-oeste. A lo lejos se oye un débil retumbar.",
+    "short": "Sigues en el corredor."
+  },
+  "LOC_FORK": {
+    "desc": "Aquí el sendero se bifurca. El ramal izquierdo lleva al noreste; en esa dirección el retumbar sordo parece hacerse más fuerte. El ramal derecho baja hacia el sureste por una pendiente suave. El corredor principal entra desde el oeste.",
+    "short": "Sigues en la bifurcación del sendero."
+  },
+  "LOC_WARMWALLS": {
+    "desc": "Aquí las paredes están bastante calientes. Desde el norte llega un rugido constante, tan potente que toda la cueva parece temblar. Otro pasadizo sale al sur y un paso bajo va hacia el este.",
+    "short": "Sigues en el cruce de paredes cálidas."
+  },
+  "LOC_BREATHTAKING": {
+    "desc": "Estás al borde de una vista sobrecogedora. Muy por debajo hay un volcán activo del que brotan enormes chorros de lava fundida que vuelven a desplomarse hacia las profundidades. La roca incandescente llena los rincones más lejanos de la caverna con un resplandor rojo sangre que da a todo un aspecto inquietante y macabro. El aire está cargado de chispas de ceniza y un intenso olor a azufre. Las paredes queman al tacto y el estruendo del volcán ahoga cualquier otro sonido. Incrustadas en el techo dentado, muy arriba, hay miríadas de formaciones retorcidas de alabastro blanco puro que dispersan la luz turbia en apariciones siniestras sobre los muros. A un lado se abre una garganta profunda llena de un caos caprichoso de roca torturada que parece labrada por el propio diablo. Un inmenso río de fuego surge de las entrañas del volcán, se abre paso por la garganta y se precipita en un abismo sin fondo muy a tu izquierda. A la derecha, un géiser descomunal de vapor abrasador entra en erupción sin cesar desde una isla yerma en mitad de un lago sulfuroso que burbujea con aire ominoso. La pared del fondo a la derecha arde con incandescencia propia, añadiendo un esplendor infernal más a la escena ya dantesca. Un pasadizo oscuro y sombrío sale hacia el sur.",
+    "short": "Sigues ante la vista sobrecogedora."
+  },
+  "LOC_BOULDERS2": {
+    "desc": "Estás en una pequeña cámara llena de grandes peñascos. Las paredes están muy calientes, haciendo que el aire de la sala sea casi asfixiante. La única salida es un paso bajo hacia el oeste, por el que llega un retumbar grave.",
+    "short": "Sigues en la Cámara de los Peñascos."
+  },
+  "LOC_LIMESTONE": {
+    "desc": "Caminas por un pasadizo norte-sur suavemente inclinado y flanqueado por formaciones de piedra caliza de formas extrañas.",
+    "short": "Sigues en el pasadizo de caliza."
+  },
+  "LOC_BARRENFRONT": {
+    "desc": "Estás frente a la entrada de una gran sala desnuda. Un aviso sobre la entrada advierte: «¡Precaución! ¡Oso en la sala!»",
+    "short": "Sigues frente a la Sala Desnuda."
+  },
+  "LOC_BARRENROOM": {
+    "desc": "Estás dentro de una sala desnuda. El centro está completamente vacío salvo por algo de polvo. Unas huellas en el polvo se alejan hacia el fondo de la sala. La única salida es por donde entraste.",
+    "short": "Sigues en la Sala Desnuda."
+  },
+  "LOC_ANTEROOM": {
+    "desc": "Estás en una antecámara que da a un gran pasadizo al este. Pequeños pasajes salen al oeste y hacia arriba. Son evidentes los restos de excavaciones recientes. Un letrero suspendido en el aire dice: «Cueva en obras más allá de este punto. Pase bajo su propia responsabilidad. [Constructora Witt]»",
+    "short": "Sigues en la antecámara."
+  },
+  "LOC_WITTSEND": {
+    "desc": "Estás en el Fin de Witt. Salen pasadizos en *TODAS* direcciones.",
+    "short": "Sigues en el Fin de Witt."
+  },
+  "LOC_DIFFERENT1": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT2": {
+    "desc": "Estás en un pequeño laberinto de pasajes retorcidos, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT3": {
+    "desc": "Estás en un laberinto de pasajes retorcidos, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT4": {
+    "desc": "Estás en un pequeño laberinto de pasajes sinuosos, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT5": {
+    "desc": "Estás en un laberinto retorcido de pequeños pasajes, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT6": {
+    "desc": "Estás en un laberinto sinuoso de pasajes pequeños, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT7": {
+    "desc": "Estás en un sinuoso laberinto de pequeños pasajes, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT8": {
+    "desc": "Estás en un retorcido laberinto de pasajes pequeños, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT9": {
+    "desc": "Estás en un pequeño y retorcido laberinto de pasajes, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT10": {
+    "desc": "Estás en un laberinto de pequeños pasajes sinuosos, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DIFFERENT11": {
+    "desc": "Estás en un laberinto de pasajes pequeños y retorcidos, todos diferentes.",
+    "short": ""
+  },
+  "LOC_DEADEND13": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_ROUGHHEWN": {
+    "desc": "Estás en un largo corredor norte-sur toscamente excavado.",
+    "short": ""
+  },
+  "LOC_BADDIRECTION": {
+    "desc": "Por ahí no se puede ir.",
+    "short": ""
+  },
+  "LOC_LARGE": {
+    "desc": "Estás en una gran cámara con pasadizos al oeste y al norte.",
+    "short": ""
+  },
+  "LOC_STOREROOM": {
+    "desc": "Estás en la despensa del ogro. La única salida está hacia el sur.",
+    "short": ""
+  },
+  "LOC_Y2": {
+    "desc": "Estás en una gran sala, con un pasadizo al sur, otro al oeste y una pared de roca quebrada al este. Hay una gran «Y2» grabada en una roca en el centro de la sala.",
+    "short": "Sigues en «Y2»."
+  },
+  "LOC_JUMBLE": {
+    "desc": "Estás en un amasijo de rocas, con grietas por todas partes.",
+    "short": ""
+  },
+  "LOC_WINDOW1": {
+    "desc": "Estás junto a una ventana baja que da a un pozo enorme cuyo techo se pierde de vista. Más de cincuenta pies abajo se entrevé un suelo. Jirones de niebla blanca cubren el fondo del pozo, espesándose hacia la derecha. Las marcas en el polvo alrededor de la ventana parecen indicar que alguien ha estado aquí hace poco. Justo enfrente, al otro lado del pozo y a veinticinco pies, hay una ventana similar que da a una sala iluminada. Allí se divisa una figura sombría mirándote fijamente.",
+    "short": "Sigues en la ventana sobre el pozo."
+  },
+  "LOC_BROKEN": {
+    "desc": "Estás en un pasadizo sucio y quebrado. Al este hay un paso bajo; al oeste, un pasadizo grande. Encima de ti hay un agujero que da a otro pasaje.",
+    "short": "Sigues en el pasadizo sucio."
+  },
+  "LOC_SMALLPITBRINK": {
+    "desc": "Estás al borde de un pequeño pozo limpio y escalable. Un paso bajo lleva hacia el oeste.",
+    "short": "Sigues al borde del pozo pequeño."
+  },
+  "LOC_SMALLPIT": {
+    "desc": "Estás en el fondo de un pequeño pozo con un riachuelo que entra y sale por diminutas rendijas.",
+    "short": "Sigues en el fondo del pozo con arroyo."
+  },
+  "LOC_DUSTY": {
+    "desc": "Estás en una gran sala llena de rocas polvorientas. Hay un gran agujero en el suelo, grietas por todas partes y un pasadizo que lleva al este.",
+    "short": "Sigues en la sala de rocas polvorientas."
+  },
+  "LOC_FOOF3": {
+    "desc": ">>¡Puf!<<",
+    "short": ""
+  },
+  "LOC_FOOF6": {
+    "desc": ">>¡Puf!<<",
+    "short": ""
+  },
+  "LOC_NOWHERE": {
+    "desc": "",
+    "short": ""
+  },
+  "LOC_NECKBROKE": {
+    "desc": "Estás en el fondo del pozo con el cuello roto.",
+    "short": ""
+  },
+  "LOC_NOMAKE": {
+    "desc": "No lo conseguiste.",
+    "short": ""
+  },
+  "LOC_DOME": {
+    "desc": "La cúpula es imposible de escalar.",
+    "short": ""
+  },
+  "LOC_SNAKEBLOCK": {
+    "desc": "No puedes pasar junto a la serpiente.",
+    "short": ""
+  },
+  "LOC_FOOTSLIP": {
+    "desc": "Justo al alcanzar la cima, tu pie resbala en una piedra suelta y caes varios cientos de pies para reunirte con los demás aventureros desdichados.",
+    "short": ""
+  },
+  "LOC_GRUESOME": {
+    "desc": "Ahora hay un detalle macabro más en la vista espectacular.",
+    "short": ""
   }
 }

@@ -50,7 +50,7 @@ func _initialize() -> void:
 	check(world.get_locale() == "es", "default locale is es")
 	check(not world.ui_text.is_empty(), "ui.json loaded")
 	check(not world.ui_text_en.is_empty(), "ui_en.json loaded")
-	check(world.l10n_locations.size() >= 93, "93+ location entries loaded")
+	check(world.l10n_locations.size() >= 164, "164+ location entries loaded")
 	check(world.l10n_messages.size() >= 98, "98+ l10n_messages loaded")
 	check(world.l10n_objects.size() >= 8, "8+ l10n_objects loaded")
 	check(not world.l10n_parser_motions.is_empty(), "parser_es motions loaded")
@@ -59,7 +59,7 @@ func _initialize() -> void:
 
 	var legacy_world := WorldData.new()
 	check(legacy_world.load_l10n("res://data/l10n_es.json"), "legacy l10n_es.json redirects cleanly")
-	check(legacy_world.l10n_locations.size() >= 93, "legacy redirect loads 93+ locations")
+	check(legacy_world.l10n_locations.size() >= 164, "legacy redirect loads 164+ locations")
 	check(legacy_world.l10n_object_words_by_id.size() == 69, "legacy redirect loads 69 objects")
 
 	# 2. Locale switch es <-> en via WorldData & Interpreter
@@ -385,6 +385,61 @@ func _initialize() -> void:
 	check(world.describe_short("LOC_MISTHALL").contains("Hall of Mists"), "LOC_MISTHALL switches to English")
 	world.set_locale("es")
 	check(world.describe_short("LOC_MISTHALL").contains("Sala de las Nieblas"), "LOC_MISTHALL switches back to Spanish")
+
+	# 13. CAR-L10N-005 strict 100% coverage of all 185 locations
+	var total_locs := 0
+	for lid in world.structural_catalog.get_location_ids():
+		total_locs += 1
+		var data: Dictionary = world.get_structural_location(lid)
+		var raw_long: Variant = data.get("long_description")
+		var en_long := "" if raw_long == null else String(raw_long)
+		var raw_short: Variant = data.get("short_description")
+		var en_short := "" if raw_short == null else String(raw_short)
+		if not en_long.is_empty():
+			var es_long := world.describe(lid)
+			check(not es_long.is_empty(), lid + " describe(es) non-empty")
+			check(es_long != en_long, lid + " describe(es) differs from English")
+		if not en_short.is_empty():
+			var es_short := world.describe_short(lid)
+			check(not es_short.is_empty(), lid + " describe_short(es) non-empty")
+			check(es_short != en_short, lid + " describe_short(es) differs from English")
+	check(total_locs == 185, "all 185 locations checked")
+
+	var diff_seen: Dictionary = {}
+	for i in range(1, 12):
+		var d_txt := world.describe("LOC_DIFFERENT%d" % i)
+		diff_seen[d_txt] = true
+	check(diff_seen.size() == 11, "all 11 LOC_DIFFERENT rooms have unique Spanish descriptions")
+	check(world.describe("LOC_WINDOW1").contains("derecha"), "LOC_WINDOW1 preserves derecha orientation")
+	check(world.describe("LOC_WINDOW2").contains("izquierda"), "LOC_WINDOW2 preserves izquierda orientation")
+	check(world.describe("LOC_Y2").contains("Y2"), "LOC_Y2 preserves Y2")
+	check(world.describe("LOC_BREATHTAKING").contains("volcán"), "LOC_BREATHTAKING describes volcán")
+	world.set_locale("en")
+	check(world.describe("LOC_BREATHTAKING").contains("volcano"), "LOC_BREATHTAKING switches to English")
+	check(world.describe_short("LOC_PLOVER").contains("Plover Room"), "LOC_PLOVER switches to English")
+	world.set_locale("es")
+
+	# 14. End-to-end Spanish playthrough smoke test (surface -> bird/snake -> XYZZY)
+	var sp := Interpreter.new(WorldData.load_default())
+	sp.set_seed(20251020)
+	sp.state.dflag = -1 # avoid random dwarf ambush in deterministic smoke test
+	for cmd in [
+		"DENTRO", "COGER LLAVES", "COGER LÁMPARA", "ENCENDER LÁMPARA", "SALIR",
+		"SUR", "SUR", "SUR", "ABRIR REJA", "BAJAR",
+		"OESTE", "COGER JAULA", "OESTE", "COGER VARA", "OESTE",
+		"OESTE", "SOLTAR VARA", "COGER PÁJARO", "COGER VARA",
+		"OESTE", "OESTE", "BAJAR", "NORTE", "SOLTAR PÁJARO"
+	]:
+		sp.submit(cmd)
+	check(sp.state.current_location == "LOC_KINGHALL", "Spanish playthrough reaches LOC_KINGHALL")
+	check(sp.state.state_of("SNAKE") == "SNAKE_CHASED", "SOLTAR PÁJARO chases SNAKE in Spanish")
+	var score_out := sp.submit("PUNTOS")
+	check(_output_contains(score_out, "Puntuación"), "PUNTOS reports Spanish score")
+	sp.submit("OESTE")
+	sp.submit("SUBIR")
+	sp.submit("OESTE")
+	var xy_out := sp.submit("XYZZY")
+	check(sp.state.current_location == "LOC_BUILDING" or sp.state.current_location == "LOC_DEBRIS" or _output_contains(xy_out, "ocurre"), "XYZZY executes cleanly in Spanish")
 
 	print("Checks: %d, Failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
