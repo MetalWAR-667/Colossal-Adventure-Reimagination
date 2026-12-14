@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-009-POST` (audit remediation on top of `2dd1a8e`); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-010` (audit remediation on top of `2dd1a8e`); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
@@ -330,6 +330,13 @@ baseline. See the retrospective
   `verify.ps1`. Reconciled `README.md`, `07_godot_open_adventure/README.md`, and
   `CURRENT_STATE.md`. See the
   [record](changes/car_core_009_post_audit_remediation/CHANGE.md).
+- CAR-CORE-010: `CLOSED / PASS` on 2026-12-14 — global object presentation
+  across all 69 objects (`_describe_current`, `_do_inventory`, `stashed_objects`,
+  `STEPS`, `TAME_BEAR`), `INVLIMIT = 7`, `FILL` (oil/vase), `DRINK`
+  (bottle/stream/blood), `EAT`, `FIND`, `BRIEF`, `WASTE`, and `QUIT`
+  confirmation (`quitgame` score). Added `test_global_objects_and_verbs.gd`
+  (31 checks) to `verify.ps1`; full `verify.ps1` passed. See the
+  [record](changes/car_core_010_global_objects_and_verbs/CHANGE.md).
 
 ## ACTIVE
 

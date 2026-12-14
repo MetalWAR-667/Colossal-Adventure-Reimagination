@@ -8,6 +8,7 @@ const INITIAL_LAMP_ENERGY := 330  ## advent.h:GAMELIMIT
 const WARNTIME := 30  ## advent.h: turns from last treasure to close warning
 const FLASHTIME := 50  ## advent.h: turns from warning till blinding flash
 const PANICTIME := 15  ## advent.h: time left after closing
+const INVLIMIT := 7  ## advent.h:INVLIMIT
 
 enum TravelOutcome { IDLE, ARRIVED, SPOKE, REJECTED, FRONTIER, DEATH_PENDING, DEPENDENCY_PENDING, CYCLE_ERROR }
 enum SessionPhase { PLAYING, REINCARNATION_PENDING, FINISHED }
@@ -60,6 +61,9 @@ var foobar: int = 0  ## historical game.foobar (FEE/FIE/FOE/FOO magic-word progr
 var seenbigwords: bool = false  ## historical game.seenbigwords
 var found_objects: Dictionary = {}  ## object id -> true once located (drives tally)
 var hints_used: Dictionary = {}  ## hint index -> true
+var brief_mode: bool = false  ## actions.c:brief
+var quit_pending: bool = false  ## actions.c:quit confirmation
+var stashed_objects: Dictionary = {}  ## repository put() objects hidden until moved
 
 
 func reset(world: WorldData) -> void:
@@ -112,6 +116,9 @@ func reset(world: WorldData) -> void:
 	seenbigwords = false
 	found_objects = {}
 	hints_used = {}
+	brief_mode = false
+	quit_pending = false
+	stashed_objects = {}
 	for object_id in world.objects.keys():
 		var obj: WorldObject = world.objects[object_id]
 		object_place[object_id] = obj.locations[0] if obj.locations.size() > 0 else CARRIED
