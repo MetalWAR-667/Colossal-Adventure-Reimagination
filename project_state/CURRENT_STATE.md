@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-ART-007` (Batch 1 vector art: 24 CH_ENTRY/CH_CENTRAL rooms + PITCH_DARK); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-ART-008` (Batch 2 vector art: 22 scenes + 26 aliases covering CH_MAZE_ALIKE & CH_BEDQUILT); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
