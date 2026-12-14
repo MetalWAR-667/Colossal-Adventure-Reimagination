@@ -3,6 +3,7 @@ class_name IllustrationView
 extends Control
 
 const ProgressiveView = preload("res://experiments/vector_playback/playback_view.gd")
+const MANIFEST_PATH := "res://data/vector_manifest.json"
 const PROGRESSIVE_SOURCES := {
 	"LOC_START": "res://experiments/vector_playback/loc_start.json",
 	"LOC_FOREST": "res://data/vector_ch01/loc_forest.json",
@@ -21,6 +22,17 @@ const PROGRESSIVE_SOURCES := {
 var world: WorldData
 var playback: Control
 var progressive_sources: Dictionary = PROGRESSIVE_SOURCES.duplicate()
+var scene_aliases: Dictionary = {}
+var prefix_aliases: Array[Dictionary] = [{"prefix": "LOC_FOREST", "target": "LOC_FOREST"}]
+var state_bindings: Dictionary = {
+	"LOC_GRATE": {
+		"object": "GRATE",
+		"variants": {
+			"GRATE_CLOSED": "GRATE_CLOSED",
+			"GRATE_OPEN": "GRATE_OPEN",
+		},
+	},
+}
 var _playbacks: Dictionary = {}
 var current_room := ""
 var current_scene_id := ""
@@ -32,21 +44,77 @@ var _caption: String = ""
 
 func _init(world_data: WorldData) -> void:
 	world = world_data
+	load_manifest(MANIFEST_PATH)
 	custom_minimum_size = Vector2(320, 0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+func load_manifest(path: String = MANIFEST_PATH) -> bool:
+	var text := FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		return false
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var data: Dictionary = parsed
+	var scenes_raw: Variant = data.get("scenes", {})
+	if typeof(scenes_raw) == TYPE_DICTIONARY and not (scenes_raw as Dictionary).is_empty():
+		progressive_sources.clear()
+		for k in (scenes_raw as Dictionary).keys():
+			progressive_sources[String(k)] = String(scenes_raw[k])
+	var aliases_raw: Variant = data.get("aliases", {})
+	if typeof(aliases_raw) == TYPE_DICTIONARY:
+		scene_aliases.clear()
+		for k in (aliases_raw as Dictionary).keys():
+			scene_aliases[String(k)] = String(aliases_raw[k])
+	var prefixes_raw: Variant = data.get("prefix_aliases", [])
+	if typeof(prefixes_raw) == TYPE_ARRAY:
+		prefix_aliases.clear()
+		for item in (prefixes_raw as Array):
+			if typeof(item) == TYPE_DICTIONARY:
+				prefix_aliases.append(item)
+	var bindings_raw: Variant = data.get("state_bindings", {})
+	if typeof(bindings_raw) == TYPE_DICTIONARY:
+		state_bindings.clear()
+		for k in (bindings_raw as Dictionary).keys():
+			if typeof(bindings_raw[k]) == TYPE_DICTIONARY:
+				state_bindings[String(k)] = bindings_raw[k]
+	return true
+
+
+func resolve_visual_state(location_id: String, state: GameState) -> String:
+	if state == null or not state_bindings.has(location_id):
+		return ""
+	var binding: Dictionary = state_bindings[location_id]
+	var obj_id := String(binding.get("object", ""))
+	if obj_id.is_empty():
+		return ""
+	return state.state_of(obj_id)
+
+
+func resolve_scene_id(location_id: String, visual_state: String = "") -> String:
+	if state_bindings.has(location_id) and not visual_state.is_empty():
+		var binding: Dictionary = state_bindings[location_id]
+		var variants: Variant = binding.get("variants", {})
+		if typeof(variants) == TYPE_DICTIONARY and (variants as Dictionary).has(visual_state):
+			var candidate := String(variants[visual_state])
+			if progressive_sources.has(candidate):
+				return candidate
+	if scene_aliases.has(location_id):
+		var target := String(scene_aliases[location_id])
+		if progressive_sources.has(target):
+			return target
+	for entry in prefix_aliases:
+		var pref := String(entry.get("prefix", ""))
+		var target := String(entry.get("target", ""))
+		if not pref.is_empty() and location_id.begins_with(pref) and progressive_sources.has(target):
+			return target
+	return location_id
+
+
 func show_room(location_id: String, visual_state: String = "") -> void:
-	var scene_id := location_id
-	if location_id.begins_with("LOC_FOREST") and progressive_sources.has("LOC_FOREST"):
-		scene_id = "LOC_FOREST"
-	elif (
-		location_id == "LOC_GRATE"
-		and visual_state in ["GRATE_CLOSED", "GRATE_OPEN"]
-		and progressive_sources.has(visual_state)
-	):
-		scene_id = visual_state
+	var scene_id := resolve_scene_id(location_id, visual_state)
 	if location_id == current_room and scene_id == current_scene_id:
 		return
 	current_room = location_id

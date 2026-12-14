@@ -161,5 +161,7 @@ Write-Host "== 7/7 GRATE state art ==" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { Fail "the GRATE artwork differs from its authored geometry" }
 & $Godot --headless --path $project --script res://tests/test_grate_state_art.gd
 if ($LASTEXITCODE -ne 0) { Fail "the GRATE state-art tests failed" }
+& $Godot --headless --path $project --script res://tests/test_vector_manifest.gd
+if ($LASTEXITCODE -ne 0) { Fail "the vector manifest tests failed" }
 
 Write-Host "ALL CHECKS PASSED" -ForegroundColor Green

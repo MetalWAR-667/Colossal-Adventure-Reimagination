@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "direction": "C — Línea solar",
+  "format": "CAR-ART-002-experimental-v1",
+  "scenes": {
+    "LOC_START": "res://experiments/vector_playback/loc_start.json",
+    "LOC_FOREST": "res://data/vector_ch01/loc_forest.json",
+    "LOC_BUILDING": "res://data/vector_ch01/loc_building.json",
+    "LOC_ROADEND": "res://data/vector_ch01/loc_roadend.json",
+    "LOC_HILL": "res://data/vector_ch01/loc_hill.json",
+    "LOC_VALLEY": "res://data/vector_ch01/loc_valley.json",
+    "LOC_SLIT": "res://data/vector_ch01/loc_slit.json",
+    "LOC_CLIFF": "res://data/vector_ch01/loc_cliff.json",
+    "LOC_LEDGE": "res://data/vector_ch01/loc_ledge.json",
+    "LOC_SEWER": "res://data/vector_ch01/loc_sewer.json",
+    "GRATE_CLOSED": "res://data/vector_ch01/grate_closed.json",
+    "GRATE_OPEN": "res://data/vector_ch01/grate_open.json"
+  },
+  "aliases": {},
+  "prefix_aliases": [
+    {
+      "prefix": "LOC_FOREST",
+      "target": "LOC_FOREST"
+    }
+  ],
+  "state_bindings": {
+    "LOC_GRATE": {
+      "object": "GRATE",
+      "variants": {
+        "GRATE_CLOSED": "GRATE_CLOSED",
+        "GRATE_OPEN": "GRATE_OPEN"
+      }
+    }
+  }
+}

@@ -203,7 +203,7 @@ func _refresh_status() -> void:
 		interpreter.state.turn,
 		world.ui("turn_line").replace("{turn}", str(interpreter.state.turn)),
 	]
-	var visual_state := interpreter.state.state_of("GRATE") if location_id == "LOC_GRATE" else ""
+	var visual_state := illustration.resolve_visual_state(location_id, interpreter.state)
 	illustration.show_room(location_id, visual_state)
 	if debug_mode:
 		illustration.complete_pending()
