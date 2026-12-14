@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-010` (audit remediation on top of `2dd1a8e`); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-011` (audit remediation on top of `2dd1a8e`); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
@@ -337,6 +337,14 @@ baseline. See the retrospective
   confirmation (`quitgame` score). Added `test_global_objects_and_verbs.gd`
   (31 checks) to `verify.ps1`; full `verify.ps1` passed. See the
   [record](changes/car_core_010_global_objects_and_verbs/CHANGE.md).
+- CAR-CORE-011: `CLOSED / PASS` on 2026-12-14 — secondary treasure puzzles and
+  remaining `actions.c` verbs: `CLAM`/`OYSTER` (`PEARL`), `CHAIN`/`BEAR`
+  dynamic mobility, `URN`/`LIGHT`/`RUB` (`AMBER` + `CAVITY`), `GSTONE` +
+  `RUG_HOVER` + `FLY` (`LOC_LEDGE` / `SAPPH`), `WAVE ROD` (`JADE`),
+  `VASE`/`PILLOW`/`BREAK` (`MIRROR_BROKEN`), `WAKE DWARF`, and `READ OYSTER`
+  (`clshnt`). Added `test_treasure_puzzles.gd` (40 checks) to `verify.ps1`;
+  full `verify.ps1` passed. See the
+  [record](changes/car_core_011_treasure_puzzles_and_actions/CHANGE.md).
 
 ## ACTIVE
 
@@ -350,9 +358,8 @@ These items are not authorized implementation cuts:
 - Final artistic polish of `GRATE_OPEN`, accepted provisionally by the human
   in CAR-ART-005 and reserved for the project's final art review.
 - Sound effects and vector illustrations / Spanish l10n for chapters 02–11.
-- Remaining secondary treasure puzzle handlers (`CLAM`/`OYSTER` `PEARL`,
-  `RUB URN` `AMBER`, `JADE`, `FLY`/`LOC_LEDGE` `SAPPH`, `UNLOCK CHAIN`) and
-  runtime triggers for `hints_used`, `novice`, and `clshnt`.
+- Hint system (`hintcheck`, 10 YAML hints) and `novice` runtime trigger, plus
+  full end-to-end `endgame428.log` replay regression.
 - Effective integration of project tests with GUT.
 - Further UX improvements beyond the recorded CAR-ART-001 direction, subject
   to existing project evidence and a separately approved scope.

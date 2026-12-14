@@ -63,6 +63,7 @@ var found_objects: Dictionary = {}  ## object id -> true once located (drives ta
 var hints_used: Dictionary = {}  ## hint index -> true
 var brief_mode: bool = false  ## actions.c:brief
 var quit_pending: bool = false  ## actions.c:quit confirmation
+var clshnt_pending: bool = false  ## actions.c:read OYSTER clue prompt
 var stashed_objects: Dictionary = {}  ## repository put() objects hidden until moved
 
 
@@ -118,6 +119,7 @@ func reset(world: WorldData) -> void:
 	hints_used = {}
 	brief_mode = false
 	quit_pending = false
+	clshnt_pending = false
 	stashed_objects = {}
 	for object_id in world.objects.keys():
 		var obj: WorldObject = world.objects[object_id]

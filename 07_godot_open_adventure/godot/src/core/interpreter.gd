@@ -98,6 +98,10 @@ func _ensure_structural_object(object_id: String) -> void:
 		return
 	var raw_state: Variant = data.get("initial_state")
 	var state_name := "" if raw_state == null else String(raw_state)
+	if object_id == "RUG":
+		state_name = "RUG_DRAGON"
+	elif object_id == "CHAIN":
+		state_name = "CHAINING_BEAR"
 	# Objects that exist at multiple locations initially (e.g. the troll on both
 	# sides of the chasm) must keep their structural location list so that
 	# "is here" is true on every side.  Once they are moved we set a single
@@ -208,6 +212,8 @@ func _structural_inventory_label(object_id: String) -> String:
 ## Once an object has runtime state, that state is authoritative; otherwise the
 ## structural catalog's initial locations are consulted.
 func _is_here(object_id: String) -> bool:
+	if object_id == "RUG" and state.state_of("RUG") == "RUG_HOVER":
+		return state.current_location in ["LOC_CLIFF", "LOC_LEDGE"]
 	if state.object_place.has(object_id):
 		return state.is_here(object_id) or state.is_carried(object_id)
 	var data: Dictionary = world.get_structural_object(object_id)
@@ -217,6 +223,10 @@ func _is_here(object_id: String) -> bool:
 		if String(loc_id) == state.current_location:
 			return true
 	return false
+
+
+func _is_gemstone(object_id: String) -> bool:
+	return object_id in ["EMERALD", "RUBY", "AMBER", "SAPPH"]
 
 
 # ---------------------------------------------------------------------------
@@ -617,6 +627,8 @@ func submit(line: String) -> Array[String]:
 		return _answer_attack(line)
 	if state.quit_pending:
 		return _answer_quit(line)
+	if state.clshnt_pending:
+		return _answer_clshnt(line)
 	if state.travel_outcome in [GameState.TravelOutcome.DEPENDENCY_PENDING, GameState.TravelOutcome.CYCLE_ERROR]:
 		return output
 	# main.c:do_command: the thrown knife disappears if the player leaves the room.
@@ -1372,6 +1384,9 @@ func _build_action_handlers() -> void:
 		"FIND": _do_find,
 		"BRIEF": _do_brief,
 		"WASTE": _do_waste,
+		"BREAK": _do_break,
+		"RUB": _do_rub,
+		"FLY": _do_fly,
 		"SAY": _do_say,
 		"NOTHING": _do_nothing,
 		"SEED": _do_seed,
@@ -1434,8 +1449,75 @@ func _do_eat(command: Command) -> Array[String]:
 	return [world.action_message("EAT")]
 
 
-func _do_wake(_command: Command) -> Array[String]:
+func _do_wake(command: Command) -> Array[String]:
+	var obj_id := _resolve_object_id(command.noun_stem) if command.has_noun() else ""
+	if obj_id == "DWARF" and state.closed:
+		var lines: Array[String] = [world.message("PROD_DWARF"), world.message("DWARVES_AWAKEN")]
+		lines.append_array(_terminate_endgame())
+		return lines
 	return [world.action_message("WAKE")]
+
+
+func _do_break(command: Command) -> Array[String]:
+	var obj_id := _resolve_object_id(command.noun_stem) if command.has_noun() else ""
+	if obj_id == "MIRROR" and _is_here("MIRROR"):
+		if state.closed:
+			_ensure_structural_object("MIRROR")
+			state.set_state("MIRROR", "MIRROR_BROKEN")
+			var lines: Array[String] = [_structural_change_message("MIRROR", "MIRROR_BROKEN"), world.message("DWARVES_AWAKEN")]
+			lines.append_array(_terminate_endgame())
+			return lines
+		return [world.message("TOO_FAR")]
+	if obj_id == "VASE" and _is_here("VASE") and state.state_of("VASE") == "VASE_WHOLE":
+		_ensure_structural_object("VASE")
+		state.object_place["VASE"] = state.current_location
+		state.set_state("VASE", "VASE_BROKEN")
+		return [_structural_change_message("VASE", "VASE_BROKEN")]
+	return [world.action_message("BREAK")]
+
+
+func _do_rub(command: Command) -> Array[String]:
+	var obj_id := _resolve_object_id(command.noun_stem) if command.has_noun() else ""
+	if obj_id == "URN" and _is_here("URN") and state.state_of("URN") == "URN_LIT":
+		state.object_place["URN"] = "LOC_NOWHERE"
+		_ensure_structural_object("AMBER")
+		state.object_place["AMBER"] = state.current_location
+		state.set_state("AMBER", "AMBER_IN_ROCK")
+		_mark_found("AMBER")
+		_ensure_structural_object("CAVITY")
+		state.object_place["CAVITY"] = state.current_location
+		state.set_state("CAVITY", "CAVITY_FULL")
+		return [world.message("URN_GENIES")]
+	if obj_id != "LAMP":
+		return [world.message("PECULIAR_NOTHING")]
+	return [world.action_message("RUB")]
+
+
+func _do_fly(command: Command) -> Array[String]:
+	var obj_id := ""
+	if not command.has_noun():
+		if not _is_here("RUG"):
+			return [world.message("FLAP_ARMS")]
+		if state.state_of("RUG") != "RUG_HOVER":
+			return [world.message("RUG_NOTHING2")]
+		obj_id = "RUG"
+	else:
+		obj_id = _resolve_object_id(command.noun_stem)
+	if obj_id != "RUG":
+		return [world.action_message("FLY")]
+	if not _is_here("RUG") or state.state_of("RUG") != "RUG_HOVER":
+		return [world.message("RUG_NOTHING1")]
+	if state.current_location == "LOC_CLIFF":
+		state.move_to("LOC_LEDGE", false)
+		var lines: Array[String] = [world.message("RUG_GOES")]
+		lines.append_array(_describe_current(false))
+		return lines
+	if state.current_location == "LOC_LEDGE":
+		state.move_to("LOC_CLIFF", false)
+		var lines: Array[String] = [world.message("RUG_RETURNS")]
+		lines.append_array(_describe_current(false))
+		return lines
+	return [world.message("NOTHING_HAPPENS")]
 
 
 func _do_attack(command: Command) -> Array[String]:
@@ -1621,6 +1703,7 @@ func _serialize_state() -> Dictionary:
 		"hints_used": state.hints_used.duplicate(),
 		"brief_mode": state.brief_mode,
 		"quit_pending": state.quit_pending,
+		"clshnt_pending": state.clshnt_pending,
 		"stashed_objects": state.stashed_objects.duplicate(),
 		"lcg_x": rng.state,
 		"zzword": zzword,
@@ -1682,6 +1765,7 @@ func _deserialize_state(data: Dictionary) -> bool:
 	state.hints_used = (data.get("hints_used", {}) as Dictionary).duplicate()
 	state.brief_mode = bool(data.get("brief_mode", false))
 	state.quit_pending = bool(data.get("quit_pending", false))
+	state.clshnt_pending = bool(data.get("clshnt_pending", false))
 	state.stashed_objects = (data.get("stashed_objects", {}) as Dictionary).duplicate()
 	rng.set_state(int(data.get("lcg_x", 0)))
 	zzword = String(data.get("zzword", ""))
@@ -1789,6 +1873,9 @@ func _do_carry(command: Command) -> Array[String]:
 
 		state.object_place[obj.id] = GameState.CARRIED
 		state.stashed_objects.erase(obj.id)
+		if _is_gemstone(obj.id) and state.state_of(obj.id) in ["STATE_IN_CAVITY", "AMBER_IN_ROCK"]:
+			state.set_state(obj.id, "STATE_FOUND")
+			state.set_state("CAVITY", "CAVITY_EMPTY")
 		var label := _object_label(obj)
 		var lines: Array[String] = [world.message("TAKEN").replace("{object}", label)]
 		_mark_found(obj.id)
@@ -1817,7 +1904,42 @@ func _do_carry(command: Command) -> Array[String]:
 	if not _is_here(obj_id):
 		return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
 	var data: Dictionary = world.get_structural_object(obj_id)
-	if not data.is_empty() and bool(data.get("immovable", false)):
+	var is_immovable := not data.is_empty() and bool(data.get("immovable", false))
+	if obj_id == "BEAR":
+		if state.state_of("BEAR") == "CONTENTED_BEAR":
+			is_immovable = false
+		elif state.state_of("BEAR") == "SITTING_BEAR":
+			return [world.message("BEAR_CHAINED")]
+		else:
+			return [world.message("YOU_JOKING")]
+	elif obj_id == "CHAIN":
+		if state.state_of("CHAIN") == "CHAIN_HEAP":
+			is_immovable = false
+		elif state.state_of("BEAR") != "UNTAMED_BEAR":
+			return [world.message("STILL_LOCKED")]
+		else:
+			return [world.message("YOU_JOKING")]
+	elif obj_id == "RUG":
+		if state.state_of("RUG") == "RUG_FLOOR":
+			is_immovable = false
+		elif state.state_of("RUG") == "RUG_HOVER":
+			return [world.message("RUG_HOVERS")]
+		else:
+			return [world.message("YOU_JOKING")]
+	elif obj_id == "VASE" and state.state_of("VASE") in ["VASE_DROPPED", "VASE_BROKEN"]:
+		return [world.message("YOU_JOKING")]
+	if is_immovable:
+		match obj_id:
+			"PLANT":
+				return [world.message("DEEP_ROOTS" if state.state_of("PLANT") == "PLANT_THIRSTY" else "YOU_JOKING")]
+			"URN":
+				return [world.message("URN_NOBUDGE")]
+			"CAVITY":
+				return [world.message("DOUGHNUT_HOLES")]
+			"BLOOD":
+				return [world.message("FEW_DROPS")]
+			"SIGN":
+				return [world.message("HAND_PASSTHROUGH")]
 		return [world.message("IMMOVABLE")]
 	if state.carried_objects().size() >= GameState.INVLIMIT:
 		return [world.message("CARRY_LIMIT")]
@@ -1841,6 +1963,9 @@ func _do_carry(command: Command) -> Array[String]:
 
 	state.object_place[obj_id] = GameState.CARRIED
 	state.stashed_objects.erase(obj_id)
+	if _is_gemstone(obj_id) and state.state_of(obj_id) in ["STATE_IN_CAVITY", "AMBER_IN_ROCK"]:
+		state.set_state(obj_id, "STATE_FOUND")
+		state.set_state("CAVITY", "CAVITY_EMPTY")
 	var label := _structural_inventory_label(obj_id)
 	var lines: Array[String] = [world.message("TAKEN").replace("{object}", label)]
 	_mark_found(obj_id)
@@ -1855,13 +1980,19 @@ func _do_drop(command: Command) -> Array[String]:
 	var stem := command.noun_stem
 	var obj := _resolve_object(stem)
 	if obj != null and state.is_carried(obj.id):
+		if _is_gemstone(obj.id) and _is_here("CAVITY") and state.state_of("CAVITY") != "CAVITY_FULL":
+			return _drop_gemstone_in_cavity(obj.id)
 		state.object_place[obj.id] = state.current_location
+		state.stashed_objects.erase(obj.id)
 		return [world.message("DROPPED").replace("{object}", _object_label(obj))]
 
 	var obj_id := _resolve_object_id(stem)
 	if obj_id == "":
 		return [world.message("NOT_CARRYING")]
 	_ensure_structural_object(obj_id)
+
+	if _is_gemstone(obj_id) and state.is_carried(obj_id) and _is_here("CAVITY") and state.state_of("CAVITY") != "CAVITY_FULL":
+		return _drop_gemstone_in_cavity(obj_id)
 
 	# Vending machine: DROP/INSERT coins produces fresh batteries.
 	if obj_id == "COINS" and state.is_carried("COINS"):
@@ -1882,7 +2013,13 @@ func _do_drop(command: Command) -> Array[String]:
 		state.object_place["BEAR"] = state.current_location
 		return [world.message("OK_MAN")]
 
-	# actions.c:discard() special cases for bird and cage.
+	# actions.c:discard() special cases for bird, cage, and vase.
+	if obj_id == "VASE" and state.is_carried("VASE") and state.current_location != "LOC_SOFTROOM":
+		var new_vase := "VASE_WHOLE" if (_is_here("PILLOW") and not state.is_carried("PILLOW")) else "VASE_DROPPED"
+		state.set_state("VASE", new_vase)
+		state.object_place["VASE"] = state.current_location
+		state.stashed_objects.erase("VASE")
+		return [_structural_change_message("VASE", new_vase)]
 	if obj_id == "BIRD" and state.is_carried("BIRD"):
 		return _drop_bird()
 	if obj_id == "CAGE" and state.is_carried("CAGE") and state.state_of("BIRD") == "BIRD_CAGED":
@@ -1895,6 +2032,28 @@ func _do_drop(command: Command) -> Array[String]:
 		return [world.message("DROPPED").replace("{object}", _structural_inventory_label(obj_id))]
 
 	return [world.message("NOT_CARRYING")]
+
+
+func _drop_gemstone_in_cavity(obj_id: String) -> Array[String]:
+	var lines: Array[String] = [world.message("GEM_FITS")]
+	state.set_state(obj_id, "STATE_IN_CAVITY")
+	state.set_state("CAVITY", "CAVITY_FULL")
+	if _is_here("RUG"):
+		_ensure_structural_object("RUG")
+		if (obj_id == "EMERALD" and state.state_of("RUG") != "RUG_HOVER") or (obj_id == "RUBY" and state.state_of("RUG") == "RUG_HOVER"):
+			if obj_id == "RUBY":
+				lines.append(world.message("RUG_SETTLES"))
+				state.set_state("RUG", "RUG_FLOOR")
+				state.object_place["RUG"] = state.current_location
+			elif state.is_carried("RUG"):
+				lines.append(world.message("RUG_WIGGLES"))
+			else:
+				lines.append(world.message("RUG_RISES"))
+				state.set_state("RUG", "RUG_HOVER")
+				state.object_place["RUG"] = state.current_location
+	state.object_place[obj_id] = state.current_location
+	state.stashed_objects.erase(obj_id)
+	return lines
 
 
 func _drop_bird() -> Array[String]:
@@ -1948,46 +2107,115 @@ func _do_inventory() -> Array[String]:
 	return lines
 
 
+func _do_chain(unlocking: bool) -> Array[String]:
+	_ensure_structural_object("CHAIN")
+	_ensure_structural_object("BEAR")
+	if unlocking:
+		if state.state_of("BEAR") == "UNTAMED_BEAR":
+			return [world.message("BEAR_BLOCKS")]
+		if state.state_of("CHAIN") == "CHAIN_HEAP":
+			return [world.message("ALREADY_UNLOCKED")]
+		state.set_state("CHAIN", "CHAIN_HEAP")
+		if state.state_of("BEAR") != "BEAR_DEAD":
+			state.set_state("BEAR", "CONTENTED_BEAR")
+		return [world.message("CHAIN_UNLOCKED")]
+	if state.state_of("CHAIN") != "CHAIN_HEAP":
+		return [world.message("ALREADY_LOCKED")]
+	if state.current_location != "LOC_BARRENROOM":
+		return [world.message("NO_LOCKSITE")]
+	state.set_state("CHAIN", "CHAIN_FIXED")
+	if state.is_carried("CHAIN"):
+		state.object_place["CHAIN"] = state.current_location
+	return [world.message("CHAIN_LOCKED")]
+
+
 func _do_lock(command: Command, unlocking: bool) -> Array[String]:
-	var obj: WorldObject = null
+	var target_id := ""
 	if command.has_noun():
-		obj = _resolve_object(command.noun_stem)
+		target_id = _resolve_object_id(command.noun_stem)
 	else:
 		# actions.c:lock() intransitive resolution: clam, oyster, door, grate, chain.
 		for candidate_id in ["CLAM", "OYSTER", "DOOR", "GRATE", "CHAIN"]:
 			if _is_here(candidate_id):
-				obj = world.world_object(candidate_id)
-				if obj != null:
-					break
-	if obj == null:
+				target_id = candidate_id
+				break
+	if target_id == "":
 		return [world.message("NOTHING_LOCKED")]
 
-	if obj.id == "GRATE":
-		# The source rule: the grate only opens for whoever holds the keys.
-		if not state.is_carried("KEYS") and not state.is_here("KEYS"):
-			return [world.message("NO_KEYS")]
-		if state.cave_closing:
-			if not state.panic:
-				state.clock2 = PANICTIME
-			state.panic = true
-			return [world.message("EXIT_CLOSED")]
-		var target_state := "GRATE_OPEN" if unlocking else "GRATE_CLOSED"
-		state.set_state("GRATE", target_state)
-		return [world.object_change_message(obj, target_state)]
+	match target_id:
+		"CHAIN":
+			if not _is_here("KEYS"):
+				return [world.message("NO_KEYS")]
+			return _do_chain(unlocking)
+		"GRATE":
+			# The source rule: the grate only opens for whoever holds the keys.
+			if not state.is_carried("KEYS") and not state.is_here("KEYS"):
+				return [world.message("NO_KEYS")]
+			if state.cave_closing:
+				if not state.panic:
+					state.clock2 = PANICTIME
+				state.panic = true
+				return [world.message("EXIT_CLOSED")]
+			var target_state := "GRATE_OPEN" if unlocking else "GRATE_CLOSED"
+			state.set_state("GRATE", target_state)
+			return [world.object_change_message(world.world_object("GRATE"), target_state)]
+		"CLAM":
+			if not unlocking:
+				return [world.message("HUH_MAN")]
+			if state.is_carried("CLAM"):
+				return [world.message("DROP_CLAM")]
+			if not state.is_carried("TRIDENT"):
+				return [world.message("CLAM_OPENER")]
+			_ensure_structural_object("CLAM")
+			state.object_place["CLAM"] = "LOC_NOWHERE"
+			_ensure_structural_object("OYSTER")
+			state.object_place["OYSTER"] = state.current_location
+			_ensure_structural_object("PEARL")
+			state.object_place["PEARL"] = "LOC_CULDESAC"
+			return [world.message("PEARL_FALLS")]
+		"OYSTER":
+			if not unlocking:
+				return [world.message("HUH_MAN")]
+			if state.is_carried("OYSTER"):
+				return [world.message("DROP_OYSTER")]
+			if not state.is_carried("TRIDENT"):
+				return [world.message("OYSTER_OPENER")]
+			return [world.message("OYSTER_OPENS")]
+		"DOOR":
+			return [world.message("OK_MAN" if state.state_of("DOOR") == "DOOR_UNRUSTED" else "RUSTY_DOOR")]
+		"CAGE":
+			return [world.message("NO_LOCK")]
+		"KEYS":
+			return [world.message("CANNOT_UNLOCK")]
 
 	return [world.action_message("UNLOCK" if unlocking else "LOCK")]
 
 
 func _do_lamp(command: Command, lighting: bool) -> Array[String]:
-	var obj: WorldObject = null
+	var target_id := ""
 	if command.has_noun():
-		obj = _resolve_object(command.noun_stem)
-	elif _lamp_here():
-		var lamp_is_bright := state.state_of("LAMP") == "LAMP_BRIGHT"
-		if (lighting and not lamp_is_bright and state.lamp_energy >= 0) or (not lighting and lamp_is_bright):
-			obj = world.world_object("LAMP")
-	if obj == null or obj.id != "LAMP":
+		target_id = _resolve_object_id(command.noun_stem)
+	else:
+		var lamp_candidate := _lamp_here() and ((lighting and state.state_of("LAMP") != "LAMP_BRIGHT" and state.lamp_energy >= 0) or (not lighting and state.state_of("LAMP") == "LAMP_BRIGHT"))
+		var urn_candidate := _is_here("URN") and ((lighting and state.state_of("URN") == "URN_DARK") or (not lighting and state.state_of("URN") == "URN_LIT"))
+		if lamp_candidate and not urn_candidate:
+			target_id = "LAMP"
+		elif urn_candidate and not lamp_candidate:
+			target_id = "URN"
+	if target_id == "URN" and _is_here("URN"):
+		if lighting:
+			if state.state_of("URN") == "URN_EMPTY":
+				return [_structural_change_message("URN", "URN_EMPTY")]
+			state.set_state("URN", "URN_LIT")
+			return [_structural_change_message("URN", "URN_LIT")]
+		if state.state_of("URN") != "URN_EMPTY":
+			state.set_state("URN", "URN_DARK")
+		return [_structural_change_message("URN", "URN_DARK")]
+	if not lighting and target_id in ["DRAGON", "VOLCANO"] and _is_here(target_id):
+		return [world.message("BEYOND_POWER")]
+	if target_id != "LAMP":
 		return [world.action_message("LIGHT" if lighting else "EXTINGUISH")]
+	var obj := world.world_object("LAMP")
 	if not _lamp_here():
 		return [world.message("NO_SUCH_THING").replace("{noun}", "lámpara")]
 	if lighting and state.lamp_energy < 0:
@@ -2002,6 +2230,21 @@ func _do_lamp(command: Command, lighting: bool) -> Array[String]:
 	elif not lighting and _is_dark_here():
 		lines.append(world.message("PITCH_DARK"))
 	return lines
+
+
+func _answer_clshnt(line: String) -> Array[String]:
+	var first_word := line.strip_edges().split(" ", false)
+	if first_word.is_empty():
+		return [world.message("PLEASE_ANSWER"), world.message("CLUE_QUERY")]
+	var answer := String(first_word[0]).to_lower()
+	if answer.begins_with("y"):
+		state.clshnt_pending = false
+		state.clshnt = true
+		return [world.message("WAYOUT_CLUE")]
+	if answer.begins_with("n"):
+		state.clshnt_pending = false
+		return [world.message("OK_MAN")]
+	return [world.message("PLEASE_ANSWER"), world.message("CLUE_QUERY")]
 
 
 func _do_read(command: Command) -> Array[String]:
@@ -2023,6 +2266,13 @@ func _do_read(command: Command) -> Array[String]:
 				readable.append(candidate)
 		if readable.size() == 1 and not _is_dark_here():
 			obj = readable[0]
+	if structural_id == "OYSTER":
+		if not state.is_carried("OYSTER") or not state.closed:
+			return [world.message("DONT_UNDERSTAND")]
+		if not state.clshnt:
+			state.clshnt_pending = true
+			return [world.message("CLUE_QUERY")]
+		return [world.message("WAYOUT_CLUE")]
 	if obj != null and (state.is_here(obj.id) or state.is_carried(obj.id)) and not obj.texts.is_empty():
 		return [obj.text_for(state.state_of(obj.id))]
 	if structural_id != "" and (state.is_here(structural_id) or state.is_carried(structural_id)):
@@ -2078,9 +2328,27 @@ func _do_fill(command: Command = null) -> Array[String]:
 		state.set_state("VASE", "VASE_BROKEN")
 		state.object_place["VASE"] = state.current_location
 		return [world.message("SHATTER_VASE")]
+	if target_id == "URN" and _is_here("URN"):
+		if state.state_of("URN") != "URN_EMPTY":
+			return [world.message("FULL_URN")]
+		if not _is_here("BOTTLE"):
+			return [world.message("FILL_INVALID")]
+		var b_state := state.state_of("BOTTLE")
+		if b_state == "WATER_BOTTLE":
+			state.set_state("BOTTLE", "EMPTY_BOTTLE")
+			state.object_place["WATER"] = "LOC_NOWHERE"
+			return [world.message("WATER_URN")]
+		if b_state == "OIL_BOTTLE":
+			state.set_state("URN", "URN_DARK")
+			state.set_state("BOTTLE", "EMPTY_BOTTLE")
+			state.object_place["OIL"] = "LOC_NOWHERE"
+			return [world.message("OIL_URN")]
+		return [world.message("FILL_INVALID")]
 	if target_id == "BOTTLE":
 		if not _is_here("BOTTLE"):
 			return [world.action_message("FILL")]
+		if _is_here("URN") and state.state_of("URN") != "URN_EMPTY":
+			return [world.message("URN_NOPOUR")]
 		if state.state_of("BOTTLE") != "EMPTY_BOTTLE":
 			return [world.message("BOTTLE_FULL")]
 		var liq := _location_liquid(state.current_location)
@@ -2192,6 +2460,11 @@ func _do_wave(command: Command) -> Array[String]:
 		return [world.action_message("WAVE")]
 	if not state.is_carried("ROD"):
 		return [world.message("ARENT_CARRYING")]
+	if _is_here("BIRD") and state.state_of("BIRD") == "BIRD_UNCAGED" and state.current_location == "LOC_PITTOP" and not _object_found("JADE"):
+		_ensure_structural_object("JADE")
+		state.object_place["JADE"] = state.current_location
+		_mark_found("JADE")
+		return [world.message("NECKLACE_FLY")]
 	if state.closed and _is_here("BIRD"):
 		var lines: Array[String] = [world.message("CAGE_FLY" if state.state_of("BIRD") == "BIRD_CAGED" else "FREE_FLY"), world.message("DWARVES_AWAKEN")]
 		lines.append_array(_terminate_endgame())
@@ -2454,7 +2727,7 @@ func _score_detail(mode: String) -> Dictionary:
 			k = 16
 		if _object_found(oid):
 			points += 2
-		if String(state.object_place.get(oid, "LOC_NOWHERE")) == "LOC_BUILDING" and _object_found(oid) and not (state.state_of(oid) in ["VASE_BROKEN", "RUG_DRAGON", "CHAINING_BEAR"]):
+		if String(state.object_place.get(oid, "LOC_NOWHERE")) == "LOC_BUILDING" and _object_found(oid) and not (state.state_of(oid) in ["VASE_DROPPED", "VASE_BROKEN", "RUG_DRAGON", "CHAINING_BEAR"]):
 			points += k - 2
 		max_points += k
 

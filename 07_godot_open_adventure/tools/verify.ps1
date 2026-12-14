@@ -135,6 +135,8 @@ if ($LASTEXITCODE -ne 0) { Fail "the preprocess_command tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the OaRng bit-exact tests failed" }
 & $Godot --headless --path $project --script res://tests/test_global_objects_and_verbs.gd
 if ($LASTEXITCODE -ne 0) { Fail "the global objects and basic verbs tests failed" }
+& $Godot --headless --path $project --script res://tests/test_treasure_puzzles.gd
+if ($LASTEXITCODE -ne 0) { Fail "the treasure puzzles and actions tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd
