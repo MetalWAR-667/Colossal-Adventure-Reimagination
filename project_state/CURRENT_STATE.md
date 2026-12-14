@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-ART-009` (Batch 3 vector art: 29 scenes covering CH_Y2_WINDOWS, CH_ORIENTAL_PLOVER, and CH_RESERVOIR); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-ART-010` (Batch 4 vector art: 30 scenes covering CH_WITT_DIFFERENT & CH_REPOSITORY; 162/162 standing rooms covered across all 11 chapters); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

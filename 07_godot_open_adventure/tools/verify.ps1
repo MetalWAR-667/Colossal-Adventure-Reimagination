@@ -175,5 +175,9 @@ if ($LASTEXITCODE -ne 0) { Fail "the Batch 2 vector-art tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the Batch 3 vector artwork differs from its authored geometry" }
 & $Godot --headless --path $project --script res://tests/test_art_batch3.gd
 if ($LASTEXITCODE -ne 0) { Fail "the Batch 3 vector-art tests failed" }
+& $Python (Join-Path $here "build_art_batch4.py") --check
+if ($LASTEXITCODE -ne 0) { Fail "the Batch 4 vector artwork differs from its authored geometry" }
+& $Godot --headless --path $project --script res://tests/test_art_batch4.gd
+if ($LASTEXITCODE -ne 0) { Fail "the Batch 4 vector-art tests failed" }
 
 Write-Host "ALL CHECKS PASSED" -ForegroundColor Green
