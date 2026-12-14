@@ -2,7 +2,7 @@
 
 Proyecto de investigación de **RPG Archaeology** dedicado a reconstruir, estudiar y reinterpretar *Colossal Cave Adventure* a partir de Open Adventure, manteniendo separadas la fuente histórica, las transformaciones reproducibles y el juego ejecutable.
 
-**Estado:** el mapa lógico y la lógica de juego completos de Open Adventure (185 salas, capítulos CH_01–CH_11, los 69 objetos reales, puzzles secundarios de tesoros, sistema de pistas, `novice`, cierre de cueva, endgame `BLAST`, puntuación completa de `score.c` y `SAVE`/`RESUME`) están reconstruidos y verificados en Godot 4.7.2 en modo headless (incluyendo replay íntegro de `endgame428.log` con `428/430`). La presentación visual vectorial original (11 escenas) y la localización completa en español cubren el capítulo 01 («El Mundo de la Superficie»); las salas de CH_02–CH_11 usan texto histórico en inglés y siguen pendientes la localización de CH_02–CH_11, las ilustraciones posteriores a CH_01, el sonido, el pulido y la revisión humana integral de juego.
+**Estado:** el mapa lógico y la lógica de juego completos de Open Adventure (185 salas, capítulos CH_01–CH_11, los 69 objetos reales, puzzles secundarios de tesoros, sistema de pistas, `novice`, cierre de cueva, endgame `BLAST`, puntuación completa de `score.c` y `SAVE`/`RESUME`), la localización bilingüe completa `ES`/`EN` (`CAR-L10N-001`–`CAR-L10N-005`: 185/185 salas, 69/69 objetos, 211/211 mensajes, 57/57 acciones, 10/10 pistas, 3/3 obituarios, 4/4 umbrales, parser bilingüe y cambio de idioma en runtime) y la ilustración vectorial progresiva completa (`CAR-ART-006`–`CAR-ART-011`: 131 escenas en `vector_manifest.json`, 162/162 salas estables cubiertas en CH_01–CH_11, escena común de oscuridad `PITCH_DARK` y 13 ubicaciones enlazadas dinámicamente por estado para `GRATE`, `FISSURE`, `DOOR`, `PLANT`, `RESER`, `MIRROR`, `CHASM` y `VEND`) están implementados y verificados en Godot 4.7.2 en modo headless (incluyendo replay íntegro de `endgame428.log` con `428/430`). Siguen pendientes el audio, el pulido visual y de interfaz, y la revisión humana integral de juego.
 
 ## Objetivos y límites
 
@@ -12,7 +12,7 @@ Proyecto de investigación de **RPG Archaeology** dedicado a reconstruir, estudi
 - Usar comandos escritos como canal principal de interacción.
 - Comparar el trabajo asistido por IA mediante un protocolo reproducible.
 
-Este repositorio no intenta completar todo el juego de una vez ni validar automáticamente la fidelidad de cada transición. El alcance implementado es un capítulo cerrado; las discrepancias o ausencias de la fuente se documentan, no se rellenan por intuición.
+Este repositorio mantiene trazabilidad por cortes cerrados; el juego completo está reconstruido y verificado en headless mientras quedan pendientes el audio, el pulido final y el *playtest* humano. Las discrepancias o ausencias de la fuente se documentan, no se rellenan por intuición.
 
 ## Estado del experimento
 
@@ -22,17 +22,19 @@ Este repositorio no intenta completar todo el juego de una vez ni validar autom�
 - Overlay de depuración `IF-GODOT-DEBUG-01`: `Tab` alterna juego y grafo conservando el parser operativo, la cámara y la última transición observada.
 - Dirección artística CAR V1: **C — Línea solar**, con ilustraciones vectoriales originales. La reproducción dibuja contornos `LINE` progresivamente y revela los rellenos `FILL` de forma espacial, en aproximadamente 3,5 segundos a velocidad 1×.
 - Once escenas visuales de CH_01 están integradas y aceptadas: `LOC_START`, nueve ilustraciones producidas en CAR-ART-004 y `LOC_GRATE`, que cuenta con las variantes `GRATE_CLOSED` / `GRATE_OPEN`. No equivalen a once localizaciones jugables; varias salas comparten ilustración, como `LOC_FOREST`.
-- En `LOC_GRATE`, la variante se selecciona leyendo el estado existente de `GameState`; no añade reglas de viaje ni un estado paralelo.
+- En `LOC_GRATE` y en las 12 ubicaciones subterráneas con estado ambiental (`FISSURE`, `DOOR`, `PLANT`, `RESER`, `MIRROR`, `CHASM`, `VEND`), la variante visual se selecciona mediante `vector_manifest.json` leyendo `GameState` (con respaldo a `initial_state` estructural y anulación común `PITCH_DARK` cuando el jugador está sin luz); no añade reglas de viaje ni un estado paralelo.
+- Localización modular en español (`CAR-L10N-001`–`CAR-L10N-005`): catálogos JSON separados en `07_godot_open_adventure/godot/data/l10n/es/`, parser bilingüe `ES`/`EN` y cambio de idioma en runtime (`IDIOMA` / `LANG`) cubriendo el 100 % del juego.
+- Cobertura vectorial progresiva del subsuelo (`CAR-ART-006`–`CAR-ART-011`): contrato en [UNDERGROUND_VECTOR_ART_CONTRACT.md](03_reinterpretation/UNDERGROUND_VECTOR_ART_CONTRACT.md), manifiesto [vector_manifest.json](07_godot_open_adventure/godot/data/vector_manifest.json) con 131 escenas compiladas que cubren las 162 salas estables de los 11 capítulos (`LOC_DIFFERENT1..11` con 11 composiciones únicas), `PITCH_DARK` y 13 variantes de estado.
 - Distribución de juego: ilustración → narración → grafo y salidas → entrada de comandos. `Tab` abre el modo de depuración con el grafo y sin ilustración; el terminal continúa disponible.
-- La aceptación de las ilustraciones no equivale a una validación humana integral de la experiencia de juego, que sigue pendiente.
+- La aceptación técnica de las ilustraciones no equivale a una validación humana integral de la experiencia de juego, que sigue pendiente junto con el audio.
 
 ### Arte, interfaz y limitaciones actuales
 
 La dirección **C — Línea solar** busca una presentación luminosa y legible que conserve el espíritu vectorial clásico con herramientas actuales. El trazado `LINE` muestra el avance de los contornos; `FILL` revela progresivamente las regiones. La duración observada ronda los 3,5 segundos; los tiempos de preparación previos al dibujo son adicionales.
 
-La [galería de CH_01](project_state/changes/car_art_004_ch01_vector_illustration_production/gallery.html) reúne las nueve ilustraciones del lote CAR-ART-004. La [galería de las variantes de la reja](project_state/changes/car_art_005_state_aware_illustration_selection_i/gallery.html) muestra `GRATE_CLOSED` y `GRATE_OPEN`. Los informes de decisión y producción están en [CAR-ART-001](project_state/changes/car_art_001_vector_direction_gate/CHANGE.md), [CAR-ART-002](project_state/changes/car_art_002_vector_drawing_playback_prototype/CHANGE.md), [CAR-ART-003](project_state/changes/car_art_003_runtime_illustration_ui_integration_i/CHANGE.md), [CAR-ART-004](project_state/changes/car_art_004_ch01_vector_illustration_production/CHANGE.md) y [CAR-ART-005](project_state/changes/car_art_005_state_aware_illustration_selection_i/CHANGE.md).
+La [galería de CH_01](project_state/changes/car_art_004_ch01_vector_illustration_production/gallery.html) reúne las nueve ilustraciones del lote CAR-ART-004. La [galería de las variantes de la reja](project_state/changes/car_art_005_state_aware_illustration_selection_i/gallery.html) muestra `GRATE_CLOSED` y `GRATE_OPEN`. Los informes de localización y arte están registrados en [CAR-L10N-001](project_state/changes/car_l10n_001_modular_infrastructure/CHANGE.md), [CAR-L10N-002](project_state/changes/car_l10n_002_system_messages_and_ui/CHANGE.md), [CAR-L10N-003](project_state/changes/car_l10n_003_objects_catalog/CHANGE.md), [CAR-L10N-004](project_state/changes/car_l10n_004_rooms_ch02_ch05/CHANGE.md), [CAR-L10N-005](project_state/changes/car_l10n_005_rooms_ch06_ch11_and_closure/CHANGE.md), [CAR-ART-001](project_state/changes/car_art_001_vector_direction_gate/CHANGE.md), [CAR-ART-002](project_state/changes/car_art_002_vector_drawing_playback_prototype/CHANGE.md), [CAR-ART-003](project_state/changes/car_art_003_runtime_illustration_ui_integration_i/CHANGE.md), [CAR-ART-004](project_state/changes/car_art_004_ch01_vector_illustration_production/CHANGE.md), [CAR-ART-005](project_state/changes/car_art_005_state_aware_illustration_selection_i/CHANGE.md), [CAR-ART-006](project_state/changes/car_art_006_vector_manifest_and_underground_contract/CHANGE.md), [CAR-ART-007](project_state/changes/car_art_007_batch1_entry_central_and_dark/CHANGE.md), [CAR-ART-008](project_state/changes/car_art_008_batch2_maze_alike_and_bedquilt/CHANGE.md), [CAR-ART-009](project_state/changes/car_art_009_batch3_oriental_plover_reservoir_y2/CHANGE.md), [CAR-ART-010](project_state/changes/car_art_010_batch4_witt_different_repository/CHANGE.md) y [CAR-ART-011](project_state/changes/car_art_011_state_variants/CHANGE.md).
 
-El grafo principal permanece visible durante el desarrollo. Siguen pendientes su pulido final y ajustes de la interfaz. `GRATE_OPEN` está aceptada provisionalmente y queda pendiente de pulido artístico final. La preparación medida de las variantes de GRATE es de 4,189–4,243 s en el equipo de captura; es un coste anterior al dibujo y no una garantía para otros equipos. La expansión de la simulación necesaria para CH_02 también está pendiente.
+El grafo principal permanece visible durante el desarrollo. Siguen pendientes el audio, el pulido visual/UI final y la validación humana integral de partida. `GRATE_OPEN` está aceptada provisionalmente y queda pendiente de pulido artístico final. La preparación medida de las variantes de GRATE es de 4,189–4,243 s en el equipo de captura; es un coste anterior al dibujo y no una garantía para otros equipos.
 
 ## Estructura
 
@@ -106,15 +108,22 @@ pruebas independientes y algunas aserciones se repiten entre modos y suites:
 | Scope / Alcance | Resultado registrado |
 | --- | ---: |
 | Baseline público histórico | 400 comprobaciones |
-| Suite principal del juego (`run_tests.gd`) | 1.522 comprobaciones |
+| Suite principal del juego (`run_tests.gd`) | 1.523 comprobaciones |
 | Suites especializadas y oráculos upstream (motor/arte) | 38 suites adicionales registradas en `verify.ps1` |
+| Localización `ES`/`EN` (`test_l10n_infrastructure.gd`, `CAR-L10N-001`–`005`) | 2.439 comprobaciones |
 | Prototipo `LOC_START` | 66 comprobaciones |
 | Integración/fallback | 62 comprobaciones |
 | Lote artístico CAR-ART-004 | 455 headless y 582 gráficas |
 | Variantes GRATE CAR-ART-005 | 150 headless y 180 gráficas |
+| Manifiesto vectorial y resolución de estado (`test_vector_manifest.gd`, `CAR-ART-006`) | 545 comprobaciones |
+| Lote subsuelo 1 (`test_art_batch1.gd`, `CAR-ART-007`) | 682 comprobaciones |
+| Lote subsuelo 2 (`test_art_batch2.gd`, `CAR-ART-008`) | 551 comprobaciones |
+| Lote subsuelo 3 (`test_art_batch3.gd`, `CAR-ART-009`) | 881 comprobaciones |
+| Lote subsuelo 4 + cobertura 162/162 (`test_art_batch4.gd`, `CAR-ART-010`) | 1.097 comprobaciones |
+| Variantes de estado subterráneas (`test_art_variants.gd`, `CAR-ART-011`) | 460 comprobaciones |
 
 Las aceptaciones humanas de las ilustraciones corresponden a sus cortes
-artísticos. La revisión integral de la experiencia gráfica y de juego de CH_01
+artísticos. La revisión integral de la experiencia gráfica y de juego completo
 sigue pendiente; las comprobaciones automatizadas no la sustituyen.
 
 ## Autoría, licencias y procedencia
