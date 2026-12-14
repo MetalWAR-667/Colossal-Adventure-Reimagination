@@ -50,7 +50,7 @@ func _initialize() -> void:
 	check(world.get_locale() == "es", "default locale is es")
 	check(not world.ui_text.is_empty(), "ui.json loaded")
 	check(not world.ui_text_en.is_empty(), "ui_en.json loaded")
-	check(world.l10n_locations.size() == 13, "13 CH_01 location entries loaded")
+	check(world.l10n_locations.size() >= 93, "93+ location entries loaded")
 	check(world.l10n_messages.size() >= 98, "98+ l10n_messages loaded")
 	check(world.l10n_objects.size() >= 8, "8+ l10n_objects loaded")
 	check(not world.l10n_parser_motions.is_empty(), "parser_es motions loaded")
@@ -59,7 +59,7 @@ func _initialize() -> void:
 
 	var legacy_world := WorldData.new()
 	check(legacy_world.load_l10n("res://data/l10n_es.json"), "legacy l10n_es.json redirects cleanly")
-	check(legacy_world.l10n_locations.size() == 13, "legacy redirect loads 13 locations")
+	check(legacy_world.l10n_locations.size() >= 93, "legacy redirect loads 93+ locations")
 	check(legacy_world.l10n_object_words_by_id.size() == 69, "legacy redirect loads 69 objects")
 
 	# 2. Locale switch es <-> en via WorldData & Interpreter
@@ -353,6 +353,38 @@ func _initialize() -> void:
 	tab_play.state.pending_location = "LOC_DARKROOM"
 	var read_tab := tab_play.submit("LEER TABLILLA")
 	check(_output_contains(read_tab, "cuarto oscuro"), "LEER TABLILLA returns Spanish tablet text")
+
+	# 12. CAR-L10N-004 strict coverage of all 80 CH_02..CH_05 locations
+	var ch_targets := ["CH_ENTRY", "CH_CENTRAL", "CH_MAZE_ALIKE", "CH_BEDQUILT"]
+	var covered_count := 0
+	for lid in world.structural_catalog.get_location_ids():
+		var data: Dictionary = world.get_structural_location(lid)
+		if not ch_targets.has(String(data.get("chapter_id", ""))):
+			continue
+		covered_count += 1
+		check(world.l10n_locations.has(lid), "l10n_locations has " + lid)
+		if not world.l10n_locations.has(lid):
+			continue
+		var l_entry: Dictionary = world.l10n_locations[lid]
+		var raw_long: Variant = data.get("long_description")
+		var en_long := "" if raw_long == null else String(raw_long)
+		var raw_short: Variant = data.get("short_description")
+		var en_short := "" if raw_short == null else String(raw_short)
+		if not en_long.is_empty():
+			check(not String(l_entry.get("desc", "")).is_empty(), lid + " desc non-empty")
+			check(world.describe(lid) != en_long, lid + " describe(es) differs from English")
+		if not en_short.is_empty():
+			check(not String(l_entry.get("short", "")).is_empty(), lid + " short non-empty")
+	check(covered_count == 80, "80 CH_02..CH_05 rooms checked")
+	check(world.describe("LOC_DEBRIS").contains("XYZZY"), "LOC_DEBRIS preserves XYZZY")
+	check(world.describe("LOC_GIANTROOM").contains("FEE FIE FOE FOO"), "LOC_GIANTROOM preserves FEE FIE FOE FOO")
+	var alike_1 := world.describe("LOC_ALIKE1")
+	for i in range(2, 15):
+		check(world.describe("LOC_ALIKE%d" % i) == alike_1, "LOC_ALIKE%d matches LOC_ALIKE1" % i)
+	world.set_locale("en")
+	check(world.describe_short("LOC_MISTHALL").contains("Hall of Mists"), "LOC_MISTHALL switches to English")
+	world.set_locale("es")
+	check(world.describe_short("LOC_MISTHALL").contains("Sala de las Nieblas"), "LOC_MISTHALL switches back to Spanish")
 
 	print("Checks: %d, Failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)

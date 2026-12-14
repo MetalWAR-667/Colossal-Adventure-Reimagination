@@ -50,5 +50,325 @@
   "LOC_FOREST": {
     "desc": "Vagueas sin rumbo por el bosque. Los árboles se repiten uno tras otro y el suelo no dice nada.",
     "short": "Sigues vagueando por el bosque."
+  },
+  "LOC_BELOWGRATE": {
+    "desc": "Estás en una pequeña cámara bajo una reja de acero de tres por tres pies que da a la superficie. Un paso bajo y estrecho sobre adoquines se adentra hacia el oeste.",
+    "short": "Sigues bajo la reja."
+  },
+  "LOC_COBBLE": {
+    "desc": "Avanzas a gatas sobre adoquines por un pasadizo bajo. Al extremo este del túnel se distingue una luz tenue.",
+    "short": "Sigues en el paso de adoquines."
+  },
+  "LOC_DEBRIS": {
+    "desc": "Estás en una sala de escombros llena de restos arrastrados desde la superficie. Aquí un pasadizo ancho y bajo con adoquines queda taponado por el barro y los cascotes, pero un cañón incómodo asciende hacia el oeste. En el barro alguien ha garabateado: «PALABRA MÁGICA XYZZY».",
+    "short": "Sigues en la sala de escombros."
+  },
+  "LOC_AWKWARD": {
+    "desc": "Estás en un incómodo cañón inclinado que va de este a oeste.",
+    "short": ""
+  },
+  "LOC_BIRDCHAMBER": {
+    "desc": "Estás en una cámara espléndida de treinta pies de altura. Las paredes son ríos congelados de piedra anaranjada. Un cañón incómodo y un buen pasadizo salen por los lados este y oeste de la cámara.",
+    "short": "Sigues en la cámara del pájaro."
+  },
+  "LOC_PITTOP": {
+    "desc": "A tus pies hay un pequeño pozo que exhala hilos de niebla blanca. Un pasadizo oriental termina aquí, salvo por una estrecha grieta que sigue adelante.",
+    "short": "Sigues al borde del pozo pequeño."
+  },
+  "LOC_MISTHALL": {
+    "desc": "Estás en un extremo de una vasta sala que se pierde de vista hacia el oeste. Hay aberturas a ambos lados. Cerca, una ancha escalinata de piedra desciende. La sala está llena de jirones de niebla blanca que se mecen de un lado a otro casi como si estuvieran vivos. Un viento helado sube por la escalera. Detrás de ti hay un pasadizo en lo alto de una cúpula.",
+    "short": "Sigues en la Sala de las Nieblas."
+  },
+  "LOC_CRACK": {
+    "desc": "La grieta es demasiado estrecha para que puedas seguirla. En su punto más ancho apenas te cabe un pie.",
+    "short": ""
+  },
+  "LOC_EASTBANK": {
+    "desc": "Estás en la orilla este de una fisura que parte la sala de lado a lado. Aquí la niebla es muy espesa y la fisura es demasiado ancha para saltarla.",
+    "short": "Sigues en la orilla este de la fisura."
+  },
+  "LOC_NUGGET": {
+    "desc": "Es una sala baja con una tosca nota en la pared. La nota dice: «No conseguirás subirlo por los escalones».",
+    "short": "Sigues en la sala de la pepita de oro."
+  },
+  "LOC_WESTBANK": {
+    "desc": "Estás en el lado oeste de la fisura en la Sala de las Nieblas.",
+    "short": "Sigues en la orilla oeste de la fisura."
+  },
+  "LOC_FOOF1": {
+    "desc": ">>¡Puf!<<",
+    "short": ">>¡Puf!<<"
+  },
+  "LOC_KINGHALL": {
+    "desc": "Estás en la Sala del Rey de la Montaña, con pasadizos que salen en todas direcciones.",
+    "short": "Sigues en la Sala del Rey de la Montaña."
+  },
+  "LOC_WESTEND": {
+    "desc": "Estás en el extremo oeste de la Sala de los Dos Pozos. Hay un gran agujero en la pared sobre el pozo de este extremo.",
+    "short": "Sigues en el extremo oeste de la Sala de los Dos Pozos."
+  },
+  "LOC_EASTPIT": {
+    "desc": "Estás en el fondo del pozo oriental de la Sala de los Dos Pozos. Hay un pequeño charco de aceite en una esquina del pozo.",
+    "short": "Sigues en el pozo este."
+  },
+  "LOC_WESTPIT": {
+    "desc": "Estás en el fondo del pozo occidental de la Sala de los Dos Pozos. Hay un gran agujero en la pared unos veinticinco pies por encima de ti.",
+    "short": "Sigues en el pozo oeste."
+  },
+  "LOC_CLIMBSTALK": {
+    "desc": "Trepas por la planta y te escabulles por el agujero de arriba.",
+    "short": ""
+  },
+  "LOC_FLOORHOLE": {
+    "desc": "Estás en un pasadizo bajo norte-sur junto a un agujero en el suelo. El agujero baja hasta un pasadizo este-oeste.",
+    "short": "Sigues en el pasadizo N/S sobre el pasadizo E/O."
+  },
+  "LOC_SOUTHSIDE": {
+    "desc": "Estás en la cámara lateral sur.",
+    "short": ""
+  },
+  "LOC_WESTSIDE": {
+    "desc": "Estás en la cámara lateral oeste de la Sala del Rey de la Montaña. Aquí un pasadizo continúa hacia el oeste y hacia arriba.",
+    "short": "Sigues en la cámara lateral oeste."
+  },
+  "LOC_BUILDING1": {
+    "desc": "",
+    "short": ""
+  },
+  "LOC_CROSSOVER": {
+    "desc": "Estás en el cruce de un pasadizo alto norte-sur con otro bajo este-oeste.",
+    "short": ""
+  },
+  "LOC_EASTEND": {
+    "desc": "Estás en el extremo este de la Sala de los Dos Pozos. Aquí el suelo está sembrado de finas losas de roca que facilitan bajar a los pozos. Hay un sendero que rodea los pozos conectando los pasadizos del este y del oeste. Hay agujeros por todas partes, pero el único grande está en la pared justo encima del pozo oeste, donde no alcanzas.",
+    "short": "Sigues en el extremo este de la Sala de los Dos Pozos."
+  },
+  "LOC_NARROW": {
+    "desc": "Estás en un corredor largo y estrecho que se pierde de vista hacia el oeste. En el extremo este hay un agujero por el que asoma una profusión de hojas.",
+    "short": "Sigues en el corredor estrecho."
+  },
+  "LOC_NOCLIMB": {
+    "desc": "Aquí no hay nada que trepar. Usa «arriba» o «salir» para dejar el pozo.",
+    "short": ""
+  },
+  "LOC_PLANTTOP": {
+    "desc": "Has trepado por la planta hasta salir del pozo.",
+    "short": ""
+  },
+  "LOC_GIANTROOM": {
+    "desc": "Estás en la Sala del Gigante. El techo está demasiado alto para que tu lámpara lo alcance. Pasadizos cavernosos conducen al este, al norte y al sur. En la pared oeste hay garabateada una inscripción: «FEE FIE FOE FOO» [sic].",
+    "short": "Sigues en la Sala del Gigante."
+  },
+  "LOC_CAVEIN": {
+    "desc": "El pasadizo está bloqueado aquí por un derrumbe reciente.",
+    "short": ""
+  },
+  "LOC_IMMENSE": {
+    "desc": "Estás en un extremo de un inmenso pasadizo norte-sur.",
+    "short": ""
+  },
+  "LOC_WATERFALL": {
+    "desc": "Estás en una magnífica caverna con un arroyo impetuoso que se precipita por una cascada centelleante hasta un remolino rugiente y desaparece por un agujero en el suelo. Salen pasadizos hacia el sur y el oeste.",
+    "short": "Sigues en la caverna de la cascada."
+  },
+  "LOC_PARALLEL1": {
+    "desc": "Has gateado por un pasadizo muy bajo y ancho, paralelo y al norte de la Sala de las Nieblas.",
+    "short": ""
+  },
+  "LOC_MISTWEST": {
+    "desc": "Estás en el extremo oeste de la Sala de las Nieblas. Un paso bajo y ancho continúa al oeste y otro va al norte. Hacia el sur hay un pequeño pasadizo a seis pies del suelo.",
+    "short": "Sigues en el extremo oeste de la Sala de las Nieblas."
+  },
+  "LOC_PITBRINK": {
+    "desc": "Estás al borde de un pozo de treinta pies con una enorme columna anaranjada bajando por una pared. Podrías descender por aquí, pero no podrías volver a subir. El laberinto continúa a este nivel.",
+    "short": "Sigues al borde del pozo."
+  },
+  "LOC_PARALLEL2": {
+    "desc": "Has gateado por un pasadizo muy bajo y ancho, paralelo y al norte de la Sala de las Nieblas.",
+    "short": ""
+  },
+  "LOC_LONGEAST": {
+    "desc": "Estás en el extremo este de una galería muy larga, aparentemente sin cámaras laterales. Al este, un paso bajo y ancho sube inclinado. Al norte, un agujero redondo de dos pies baja inclinado.",
+    "short": "Sigues en el extremo este de la galería larga."
+  },
+  "LOC_LONGWEST": {
+    "desc": "Estás en el extremo oeste de una galería muy larga y sin rasgos distintivos. La galería enlaza con un estrecho pasadizo norte-sur.",
+    "short": "Sigues en el extremo oeste de la galería larga."
+  },
+  "LOC_TOPSTALACTITE": {
+    "desc": "Una gran estalactita cuelga del techo y casi alcanza el suelo de abajo. Podrías bajar por ella y saltar hasta el suelo, pero una vez abajo no alcanzarías a trepar de vuelta.",
+    "short": "Sigues en lo alto de la estalactita."
+  },
+  "LOC_COMPLEX": {
+    "desc": "Estás en un cruce complejo. Un pasadizo bajo para ir a cuatro patas desde el norte se une con otro paso más alto desde el este formando una galería transitable a pie hacia el oeste. También hay una gran sala arriba. El aire aquí es húmedo.",
+    "short": "Sigues en el cruce complejo."
+  },
+  "LOC_BEDQUILT": {
+    "desc": "Estás en Bedquilt, un largo pasadizo este-oeste lleno de agujeros por todas partes. Para explorar al azar elige norte, sur, arriba o abajo.",
+    "short": "Sigues en Bedquilt."
+  },
+  "LOC_SWISSCHEESE": {
+    "desc": "Estás en una sala cuyas paredes recuerdan a un queso suizo. Pasadizos evidentes salen al oeste, este, noreste y noroeste. Parte de la sala está ocupada por un gran bloque de roca madre.",
+    "short": "Sigues en la Sala del Queso Suizo."
+  },
+  "LOC_SLAB": {
+    "desc": "Estás en una gran cámara circular y baja cuyo suelo es una inmensa losa caída del techo (Sala de la Losa). Al este y al oeste hubo antaño grandes pasadizos, pero ahora están cegados por rocas. Unos pasadizos bajos y estrechos salen al norte y al sur, y el del sur gira enseguida al oeste rodeando los peñascos.",
+    "short": "Sigues en la Sala de la Losa."
+  },
+  "LOC_SECRET1": {
+    "desc": "Estás en un cañón secreto norte-sur por encima de una gran sala.",
+    "short": ""
+  },
+  "LOC_SECRET2": {
+    "desc": "Estás en un cañón secreto norte-sur por encima de un pasadizo considerable.",
+    "short": ""
+  },
+  "LOC_THREEJUNCTION": {
+    "desc": "Estás en un cañón secreto en la confluencia de tres cañones que apuntan al norte, sur y sureste. El del norte es tan alto como los otros dos juntos.",
+    "short": "Sigues en el cruce de los tres cañones secretos."
+  },
+  "LOC_LOWROOM": {
+    "desc": "Estás en una gran sala baja. Salen pasos estrechos al norte, sureste y suroeste.",
+    "short": "Sigues en la gran sala baja."
+  },
+  "LOC_DEADCRAWL": {
+    "desc": "Paso estrecho sin salida.",
+    "short": ""
+  },
+  "LOC_SECRET3": {
+    "desc": "Estás en un cañón secreto que aquí corre de este a oeste. Cruza por encima de un cañón muy angosto quince pies más abajo. Si bajas quizá no puedas volver a subir.",
+    "short": "Sigues en el cañón secreto E/O sobre el cañón angosto."
+  },
+  "LOC_WIDEPLACE": {
+    "desc": "Estás en un ensanchamiento de un cañón norte-sur muy angosto.",
+    "short": ""
+  },
+  "LOC_TIGHTPLACE": {
+    "desc": "El cañón se estrecha aquí demasiado para seguir hacia el sur.",
+    "short": ""
+  },
+  "LOC_TALL": {
+    "desc": "Estás en un alto cañón este-oeste. Un paso bajo y estrecho avanza tres pies hacia el norte y parece abrirse.",
+    "short": ""
+  },
+  "LOC_BOULDERS1": {
+    "desc": "El cañón topa con una masa de peñascos: callejón sin salida.",
+    "short": ""
+  },
+  "LOC_ALIKE1": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE2": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE3": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE4": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE5": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE6": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE7": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE8": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE9": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE10": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE11": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE12": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE13": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_ALIKE14": {
+    "desc": "Estás en un laberinto de pequeños pasajes retorcidos, todos iguales.",
+    "short": ""
+  },
+  "LOC_MAZEEND1": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND2": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND3": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND4": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND5": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND6": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_DEADEND7": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND8": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND9": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND10": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND11": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_MAZEEND12": {
+    "desc": "Callejón sin salida.",
+    "short": ""
+  },
+  "LOC_SECRET4": {
+    "desc": "Estás en un cañón secreto que tiene salida hacia el norte y el este.",
+    "short": ""
+  },
+  "LOC_SECRET5": {
+    "desc": "Estás en un cañón secreto que tiene salida hacia el norte y el este.",
+    "short": ""
+  },
+  "LOC_SECRET6": {
+    "desc": "Estás en un cañón secreto que tiene salida hacia el norte y el este.",
+    "short": ""
   }
 }

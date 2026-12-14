@@ -120,8 +120,8 @@ func _test_navigation_and_grate_frontier() -> void:
 	# 12. Descripción histórica visible (inglés histórico por fallback)
 	var below := world.location("LOC_BELOWGRATE")
 	check(below != null and not below.description_en.is_empty() and
-		world.describe("LOC_BELOWGRATE").contains("steel grate") and
-		world.describe_short("LOC_BELOWGRATE").contains("below the grate"),
+		below.description_en.contains("steel grate") and
+		below.short_en.contains("below the grate"),
 		"12. Descripción histórica en inglés de LOC_BELOWGRATE accesible y fiel")
 
 	# 13. Regreso con reja abierta por OUT
@@ -308,9 +308,9 @@ func _test_integrated_journey() -> void:
 	# Descender a la cueva
 	var enter_open := interpreter.submit("ENTER")
 	check(interpreter.state.current_location == "LOC_BELOWGRATE", "Descenso legítimo a LOC_BELOWGRATE")
-	check("\n".join(enter_open).to_lower().contains("below the grate"), "Visualización de la descripción histórica breve en inglés")
+	check("\n".join(enter_open).contains(world.describe_short("LOC_BELOWGRATE")), "Visualización de la descripción breve de LOC_BELOWGRATE")
 	var look_out := interpreter.submit("LOOK")
-	check("\n".join(look_out).to_lower().contains("steel grate"), "LOOK muestra la descripción histórica completa en inglés")
+	check("\n".join(look_out).contains(world.describe("LOC_BELOWGRATE")), "LOOK muestra la descripción completa de LOC_BELOWGRATE")
 
 	# Regresar con BACK a la superficie inmediatamente (preservando historial sin movimientos fallidos intermedios)
 	var back_out := interpreter.submit("BACK")

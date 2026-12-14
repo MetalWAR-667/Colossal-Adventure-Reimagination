@@ -347,7 +347,7 @@ func _test_darkness_and_lamp() -> void:
 	var lines_light := interpreter.submit("LIGHT LAMP")
 	check(not interpreter._is_dark_here() and
 		interpreter.state.state_of("LAMP") == "LAMP_BRIGHT" and
-		"\n".join(lines_light).contains("debris room"),
+		"\n".join(lines_light).contains(world.describe("LOC_DEBRIS")),
 		"33. Encender la lámpara restaura visibilidad y re-describe LOC_DEBRIS")
 
 	# 34. Consumo de energía de linterna en salas de cueva
@@ -389,13 +389,13 @@ func _test_crack_forced_transition() -> void:
 	var text := "\n".join(lines)
 
 	# 39. Se describe el texto histórico de la grieta
-	check(text.contains("crack is far too small"),
+	check(text.contains(world.describe("LOC_CRACK")),
 		"38. La narración describe el texto histórico de LOC_CRACK")
 
 	# 40. La transición forzada devuelve automáticamente al jugador a LOC_PITTOP
 	check(interpreter.state.current_location == "LOC_PITTOP" and
 		interpreter.state.travel_outcome == GameState.TravelOutcome.ARRIVED and
-		text.contains("top of small pit"),
+		text.contains(world.describe_short("LOC_PITTOP")),
 		"39. La transición forzada devuelve automáticamente al jugador a LOC_PITTOP")
 
 	# 41. Se consume exactamente 1 turno de entrada

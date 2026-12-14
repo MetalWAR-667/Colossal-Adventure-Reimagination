@@ -272,7 +272,7 @@ func _test_magic_words(world: WorldData) -> void:
 	_play(interpreter, ["E"])
 	_equal(interpreter.state.current_location, "LOC_BUILDING", "inside the building")
 	var output := _play(interpreter, ["XYZZY"])
-	_contains(output, ">>Foof!<<", "the magic word triggers foof transition")
+	_contains(output, "Puf", "the magic word triggers foof transition")
 	_equal(interpreter.state.current_location, "LOC_DEBRIS", "XYZZY teleports to LOC_DEBRIS via LOC_FOOF1")
 	output = _play(interpreter, ["XYZZY"])
 	_contains(output, "Puf", "return XYZZY triggers foof transition")
