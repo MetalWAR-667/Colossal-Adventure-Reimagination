@@ -31,7 +31,7 @@ func _initialize() -> void:
 	e.state.current_location = "LOC_COBBLE"
 	e.state.pending_location = "LOC_COBBLE"
 	var cobble_desc := _joined(e.submit("look"))
-	check(cobble_desc.to_lower().contains("wicker cage"),
+	check(cobble_desc.contains(e.world.structural_object_description("CAGE", "")),
 		"LOC_COBBLE describes the structural CAGE object")
 
 	e.state.object_place["LAMP"] = GameState.CARRIED
@@ -39,17 +39,17 @@ func _initialize() -> void:
 	e.state.current_location = "LOC_NUGGET"
 	e.state.pending_location = "LOC_NUGGET"
 	var nugget_desc := _joined(e.submit("look"))
-	check(nugget_desc.to_lower().contains("nugget of gold"),
+	check(nugget_desc.contains(e.world.structural_object_description("NUGGET", "")),
 		"LOC_NUGGET with light describes NUGGET")
 
 	e.state.current_location = "LOC_PITTOP"
 	e.state.pending_location = "LOC_PITTOP"
 	var steps_desc := _joined(e.submit("look"))
-	check(steps_desc.to_lower().contains("steps lead down"),
+	check(steps_desc.contains(e.world.structural_object_description("STEPS", "STEPS_DOWN")),
 		"LOC_PITTOP without NUGGET describes STEPS_DOWN")
 	e.state.object_place["NUGGET"] = GameState.CARRIED
 	var steps_hidden := _joined(e.submit("look"))
-	check(not steps_hidden.to_lower().contains("steps lead down"),
+	check(not steps_hidden.contains(e.world.structural_object_description("STEPS", "STEPS_DOWN")),
 		"LOC_PITTOP while carrying NUGGET hides STEPS")
 
 	# Closed repository hides stashed objects but shows GRATE
@@ -59,7 +59,7 @@ func _initialize() -> void:
 	var sw_desc := _joined(e.submit("look"))
 	check(sw_desc.contains("reja está cerrada"),
 		"closed repository LOC_SW describes GRATE")
-	check(not sw_desc.to_lower().contains("there is a black rod"),
+	check(not sw_desc.contains(e.world.structural_object_description("ROD2", "")),
 		"closed repository hides stashed ROD2 until moved")
 
 	# --- 2. INVENTORY with structural objects and BEAR --------------------
@@ -69,7 +69,7 @@ func _initialize() -> void:
 	e.state.object_place["ROD"] = GameState.CARRIED
 	e.state.object_place["BEAR"] = GameState.CARRIED
 	var inv_out := _joined(e.submit("inventory"))
-	check(inv_out.contains("Wicker cage") and inv_out.contains("Large gold nugget") and inv_out.contains("Black rod"),
+	check(inv_out.contains(e.world.structural_object_inventory_label("CAGE")) and inv_out.contains(e.world.structural_object_inventory_label("NUGGET")) and inv_out.contains(e.world.structural_object_inventory_label("ROD")),
 		"inventory lists carried structural objects")
 	check(inv_out.contains(e.world.message("TAME_BEAR")),
 		"inventory reports TAME_BEAR when carrying BEAR")

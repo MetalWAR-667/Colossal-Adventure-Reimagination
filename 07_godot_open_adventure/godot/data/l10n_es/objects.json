@@ -16,6 +16,137 @@
       "Tu lámpara está encendida."
     ]
   },
+  "GRATE": {
+    "inventory": "Reja de acero",
+    "descriptions": [
+      "La reja está cerrada con llave.",
+      "La reja está abierta."
+    ],
+    "changes": [
+      "La reja está ahora cerrada.",
+      "La reja está ahora abierta."
+    ]
+  },
+  "CAGE": {
+    "inventory": "Jaula de mimbre",
+    "descriptions": [
+      "Hay una pequeña jaula de mimbre tirada por aquí cerca."
+    ]
+  },
+  "ROD": {
+    "inventory": "Vara negra",
+    "descriptions": [
+      "Hay una vara negra de tres pies con una estrella oxidada en un extremo aquí cerca."
+    ]
+  },
+  "ROD2": {
+    "inventory": "Vara negra",
+    "descriptions": [
+      "Hay una vara negra de tres pies con una marca oxidada en un extremo aquí cerca."
+    ]
+  },
+  "STEPS": {
+    "inventory": "*escalones",
+    "descriptions": [
+      "Unos toscos escalones de piedra bajan por el pozo.",
+      "Unos toscos escalones de piedra suben hacia la cúpula."
+    ]
+  },
+  "BIRD": {
+    "inventory": "Pajarillo enjaulado",
+    "descriptions": [
+      "Un pajarillo alegre está posado aquí cantando.",
+      "Hay un pajarillo dentro de la jaula.",
+      "Un pajarillo alegre está posado aquí cantando."
+    ],
+    "sounds": [
+      "El canto del pájaro resulta de lo más melodioso.",
+      "El pájaro no parece muy dispuesto a cantar dentro de la jaula.",
+      "Casi parece que el pájaro intentara decirte algo.",
+      "Para tu sorpresa, entiendes el trino del pájaro: canta sobre las alegrías de su hogar en el bosque.",
+      "El pájaro no parece muy dispuesto a cantar dentro de la jaula.",
+      "El pájaro te canta agradecido por haberlo devuelto a su hogar. A cambio, te revela una palabra mágica que cree que te será útil cerca de la Sala de las Nieblas. La palabra cambia a menudo, pero por ahora el pájaro cree que es «%s». Le das las gracias por la información y sale volando hacia el bosque."
+    ]
+  },
+  "DOOR": {
+    "inventory": "*puerta oxidada",
+    "descriptions": [
+      "El paso hacia el norte está bloqueado por una enorme puerta de hierro oxidada.",
+      "El paso hacia el norte atraviesa una enorme puerta de hierro oxidada."
+    ],
+    "changes": [
+      "Las bisagras están completamente oxidadas y no ceden ni un milímetro.",
+      "El aceite ha soltado las bisagras lo justo para que la puerta pueda moverse, aunque cuesta un buen esfuerzo."
+    ]
+  },
+  "PILLOW": {
+    "inventory": "Almohada de terciopelo",
+    "descriptions": [
+      "Una pequeña almohada de terciopelo descansa en el suelo."
+    ]
+  },
+  "SNAKE": {
+    "inventory": "*serpiente",
+    "descriptions": [
+      "¡Una enorme y feroz serpiente verde te cierra el paso!",
+      ""
+    ],
+    "sounds": [
+      "La serpiente sisea de forma venenosa.",
+      ""
+    ]
+  },
+  "FISSURE": {
+    "inventory": "*fisura",
+    "descriptions": [
+      "",
+      "Un puente de cristal cruza la fisura."
+    ],
+    "changes": [
+      "¡El puente de cristal se ha desvanecido!",
+      "Un puente de cristal cruza ahora la fisura."
+    ]
+  },
+  "OBJ_13": {
+    "inventory": "*tablilla de piedra",
+    "descriptions": [
+      "Una enorme tablilla de piedra incrustada en la pared reza:\n«¡Enhorabuena por traer luz al cuarto oscuro!»"
+    ],
+    "texts": [
+      "«¡Enhorabuena por traer luz al cuarto oscuro!»"
+    ]
+  },
+  "CLAM": {
+    "inventory": "Almeja gigante >¡GRUÑIDO!<",
+    "descriptions": [
+      "Hay aquí una almeja enorme con las valvas apretadas a cal y canto."
+    ],
+    "sounds": [
+      "La almeja está tan callada como una... bueno, como una almeja."
+    ]
+  },
+  "OYSTER": {
+    "inventory": "Ostra gigante >¡GEMIDO!<",
+    "descriptions": [
+      "Hay aquí una ostra enorme con las valvas apretadas a cal y canto.",
+      "Curioso. Parece que hay algo escrito en la cara inferior de la ostra."
+    ],
+    "sounds": [
+      "Aunque sea una ostra, el bicho está tan mudo como una almeja.",
+      "Dice lo mismo que antes. Mmm, ¿será un juego de palabras?"
+    ]
+  },
+  "MAGAZINE": {
+    "inventory": "«Spelunker Today»",
+    "descriptions": [
+      "Hay varios números recientes de la revista «Spelunker Today» por aquí."
+    ],
+    "texts": [
+      "Me temo que la revista está escrita en enano. Pero en una portada ves anotado a lápiz: «Por favor, dejad las revistas en la obra.»"
+    ]
+  },
+  "DWARF": {},
+  "KNIFE": {},
   "FOOD": {
     "inventory": "Comida sabrosa",
     "descriptions": [
@@ -35,15 +166,189 @@
       "Tu botella está llena de aceite."
     ]
   },
-  "GRATE": {
-    "inventory": "Reja de acero",
+  "WATER": {
+    "inventory": "Agua en la botella"
+  },
+  "OIL": {
+    "inventory": "Aceite en la botella"
+  },
+  "MIRROR": {
+    "inventory": "*espejo",
     "descriptions": [
-      "La reja está cerrada con llave.",
-      "La reja está abierta."
+      "",
+      ""
     ],
     "changes": [
-      "La reja está ahora cerrada.",
-      "La reja está ahora abierta."
+      "",
+      "Asestas un golpe resonante al espejo, que estalla al instante en mil fragmentos diminutos."
+    ]
+  },
+  "PLANT": {
+    "inventory": "*planta",
+    "descriptions": [
+      "Hay una plantita diminuta en el pozo murmurando «agua, agua...».",
+      "Un tallo de judías de doce pies se alza desde el pozo bramando «¡¡AGUA!! ¡¡AGUA!!».",
+      "Hay un tallo de judías gigantesco que llega hasta lo alto del agujero."
+    ],
+    "changes": [
+      "¡Has regado demasiado la planta! ¡Se está marchitando! Y ahora...",
+      "La planta pega un estirón furioso durante unos segundos.",
+      "La planta crece de golpe, casi llenando el fondo del pozo."
+    ],
+    "sounds": [
+      "La planta sigue pidiendo agua con voz lastimera.",
+      "La planta sigue exigiendo agua.",
+      "La planta guarda ahora un silencio satisfecho."
+    ]
+  },
+  "PLANT2": {
+    "inventory": "*planta falsa",
+    "descriptions": [
+      "",
+      "La copa de un tallo de judías de doce pies asoma por el pozo oeste.",
+      "Un enorme tallo de judías crece desde el pozo oeste hasta el agujero."
+    ]
+  },
+  "OBJ_26": {
+    "inventory": "*estalactita",
+    "descriptions": [
+      ""
+    ]
+  },
+  "OBJ_27": {
+    "inventory": "*figura sombría o ventana",
+    "descriptions": [
+      "La figura sombría parece intentar llamar tu atención."
+    ]
+  },
+  "AXE": {
+    "inventory": "Hacha del enano",
+    "descriptions": [
+      "Hay una pequeña hacha aquí.",
+      "Hay una pequeña hacha tirada junto al oso."
+    ],
+    "changes": [
+      "",
+      "El hacha falla y cae junto al oso, donde no puedes alcanzarla."
+    ]
+  },
+  "OBJ_29": {
+    "inventory": "*pinturas rupestres"
+  },
+  "OBJ_30": {
+    "inventory": "*pirata/genio"
+  },
+  "DRAGON": {
+    "inventory": "*dragón",
+    "descriptions": [
+      "¡Un enorme y feroz dragón verde te cierra el paso!",
+      "El cuerpo manchado de sangre de un enorme dragón verde muerto yace a un lado.",
+      "El cuerpo de un enorme dragón verde muerto yace a un lado."
+    ],
+    "changes": [
+      "",
+      "¡Enhorabuena! ¡Acabas de vencer a un dragón con tus propias manos desnudas! (Increíble, ¿verdad?)",
+      "La cabeza te zumba de forma extraña durante un momento."
+    ],
+    "sounds": [
+      "El siseo ominoso del dragón no augura nada bueno para ti.",
+      "El dragón está, como cabía esperar, en silencio.",
+      "El dragón está, como cabía esperar, en silencio."
+    ]
+  },
+  "CHASM": {
+    "inventory": "*abismo",
+    "descriptions": [
+      "Un puente colgante desvencijado cruza el abismo y se pierde en la niebla. Un cartel clavado en el puente advierte: «¡Alto! Pague al trol.»",
+      "Al fondo del abismo se distinguen los restos de un puente (y un oso muerto)."
+    ],
+    "changes": [
+      "",
+      "Justo cuando alcanzas el otro lado, el puente cede bajo el peso del oso, que seguía detrás de ti. Buscas apoyo a la desesperada, pero al desplomarse el puente pierdes pie y caes al abismo."
+    ]
+  },
+  "TROLL": {
+    "inventory": "*trol",
+    "descriptions": [
+      "Un trol corpulento aguarda junto al puente e insiste en que le lances un tesoro antes de poder cruzar.",
+      "El trol sale de debajo del puente y te corta el paso.",
+      ""
+    ],
+    "changes": [
+      "",
+      "",
+      "El oso avanza pesado hacia el trol, que suelta un alarido de espanto y sale huyendo a toda prisa. El oso pronto abandona la persecución y vuelve tranquilamente."
+    ],
+    "sounds": [
+      "El trol suena de lo más inflexible en su exigencia de un tesoro.",
+      "El trol suena de lo más inflexible en su exigencia de un tesoro.",
+      ""
+    ]
+  },
+  "TROLL2": {
+    "inventory": "*trol falso",
+    "descriptions": [
+      "No hay ni rastro del trol por aquí."
+    ]
+  },
+  "BEAR": {
+    "descriptions": [
+      "¡Hay un feroz oso de las cavernas observándote desde el otro extremo de la sala!",
+      "Hay un manso oso de las cavernas sentado plácidamente en un rincón.",
+      "Hay un oso de aspecto satisfecho merodeando por aquí cerca.",
+      ""
+    ],
+    "changes": [
+      "",
+      "El oso devora con ansia tu comida, tras lo cual parece calmarse bastante e incluso volverse amistoso.",
+      "",
+      ""
+    ]
+  },
+  "MESSAG": {
+    "inventory": "*mensaje en el segundo laberinto",
+    "descriptions": [
+      "Hay un mensaje garabateado en el polvo con letra florida que dice:\n«Este no es el laberinto donde el pirata esconde su cofre del tesoro.»"
+    ],
+    "texts": [
+      "«Este no es el laberinto donde el pirata esconde su cofre del tesoro.»"
+    ]
+  },
+  "VOLCANO": {
+    "inventory": "*volcán o géiser"
+  },
+  "VEND": {
+    "inventory": "*máquina expendedora",
+    "descriptions": [
+      "Hay aquí una enorme máquina expendedora algo abollada. Las instrucciones dicen: «Introduzca monedas aquí para recibir pilas nuevas.»",
+      "Hay una enorme máquina expendedora girada hacia atrás, dejando al descubierto un pasadizo hacia el sur."
+    ],
+    "changes": [
+      "La máquina expendedora vuelve a girar y bloquea el pasadizo.",
+      "Al golpear la máquina expendedora, gira hacia atrás junto con un tramo de pared, revelando un pasadizo oscuro hacia el sur."
+    ],
+    "texts": [
+      "«Introduzca monedas aquí para recibir pilas nuevas.»",
+      "«Introduzca monedas aquí para recibir pilas nuevas.»"
+    ]
+  },
+  "BATTERY": {
+    "inventory": "Pilas",
+    "descriptions": [
+      "Hay pilas nuevas aquí.",
+      "Unas pilas gastadas yacen tiradas por aquí cerca."
+    ]
+  },
+  "OBJ_40": {
+    "inventory": "*alfombra, musgo o cortinas"
+  },
+  "OGRE": {
+    "inventory": "*ogro",
+    "descriptions": [
+      "Un ogro formidable bloquea la salida norte."
+    ],
+    "sounds": [
+      "El ogro parece ser del tipo fuerte y silencioso."
     ]
   },
   "URN": {
@@ -59,10 +364,187 @@
       "La urna está encendida."
     ]
   },
+  "CAVITY": {
+    "inventory": "*cavidad",
+    "descriptions": [
+      "",
+      "Hay una pequeña cavidad con forma de urna en la roca."
+    ]
+  },
+  "BLOOD": {
+    "inventory": "*sangre",
+    "descriptions": [
+      ""
+    ]
+  },
+  "RESER": {
+    "inventory": "*embalse",
+    "descriptions": [
+      "",
+      "Las aguas se han abierto formando un sendero estrecho a través del embalse."
+    ],
+    "changes": [
+      "Las aguas vuelven a cerrarse con estruendo.",
+      "Las aguas se han abierto formando un sendero estrecho a través del embalse."
+    ]
+  },
   "RABBITFOOT": {
     "inventory": "Apéndice leporino",
     "descriptions": [
       "Tu ojo experto descubre un apéndice leporino cortado en el suelo."
+    ]
+  },
+  "OBJ_47": {
+    "inventory": "*barro",
+    "descriptions": [
+      ""
+    ],
+    "texts": [
+      "«PALABRA MÁGICA XYZZY»"
+    ]
+  },
+  "OBJ_48": {
+    "inventory": "*nota",
+    "descriptions": [
+      ""
+    ],
+    "texts": [
+      "«No conseguirás subirlo por los escalones»"
+    ]
+  },
+  "SIGN": {
+    "inventory": "*letrero",
+    "descriptions": [
+      "",
+      ""
+    ],
+    "texts": [
+      "Cueva en obras más allá de este punto.\n           Pase bajo su propia responsabilidad.\n       [Constructora Witt]",
+      "«Cámara del Tesoro. Llaves en la oficina principal.»"
+    ]
+  },
+  "NUGGET": {
+    "inventory": "Gran pepita de oro",
+    "descriptions": [
+      "¡Hay una gran pepita de oro reluciente aquí!"
+    ]
+  },
+  "OBJ_51": {
+    "inventory": "Varios diamantes",
+    "descriptions": [
+      "¡Hay diamantes aquí!"
+    ]
+  },
+  "OBJ_52": {
+    "inventory": "Lingotes de plata",
+    "descriptions": [
+      "¡Hay lingotes de plata aquí!"
+    ]
+  },
+  "OBJ_53": {
+    "inventory": "Joyas preciosas",
+    "descriptions": [
+      "¡Hay joyas preciosas aquí!"
+    ]
+  },
+  "COINS": {
+    "inventory": "Monedas raras",
+    "descriptions": [
+      "¡Hay muchas monedas aquí!"
+    ]
+  },
+  "CHEST": {
+    "inventory": "Cofre del tesoro",
+    "descriptions": [
+      "¡El cofre del tesoro del pirata está aquí!"
+    ]
+  },
+  "EGGS": {
+    "inventory": "Huevos de oro",
+    "descriptions": [
+      "¡Hay un gran nido aquí, lleno de huevos de oro!",
+      "¡El nido de huevos de oro ha desaparecido!",
+      "¡Hecho!"
+    ]
+  },
+  "TRIDENT": {
+    "inventory": "Tridente con joyas",
+    "descriptions": [
+      "¡Hay un tridente con incrustaciones de joyas aquí!"
+    ]
+  },
+  "VASE": {
+    "inventory": "Jarrón Ming",
+    "descriptions": [
+      "¡Hay un delicado y valioso jarrón Ming aquí!",
+      "El suelo está cubierto de tiestos de cerámica sin valor.",
+      "El suelo está cubierto de tiestos de cerámica sin valor."
+    ],
+    "changes": [
+      "El jarrón descansa ahora, delicadamente, sobre una almohada de terciopelo.",
+      "El jarrón Ming cae con un delicado estrépito.",
+      "Has cogido el jarrón y lo has lanzado delicadamente contra el suelo."
+    ]
+  },
+  "EMERALD": {
+    "inventory": "Esmeralda del tamaño de un huevo",
+    "descriptions": [
+      "¡Hay aquí una esmeralda del tamaño de un huevo de chorlito!",
+      "¡Hay una esmeralda descansando en una pequeña cavidad de la roca!"
+    ]
+  },
+  "PYRAMID": {
+    "inventory": "Pirámide de platino",
+    "descriptions": [
+      "¡Hay una pirámide de platino aquí, de ocho pulgadas de lado!"
+    ]
+  },
+  "PEARL": {
+    "inventory": "Perla reluciente",
+    "descriptions": [
+      "¡A un lado yace una perla reluciente!"
+    ]
+  },
+  "RUG": {
+    "inventory": "Alfombra persa",
+    "descriptions": [
+      "¡Hay una alfombra persa extendida en el suelo!",
+      "¡¡El dragón está despatarrado sobre una alfombra persa!!",
+      "¡Hay una alfombra persa aquí, flotando en el aire!"
+    ]
+  },
+  "OBJ_63": {
+    "inventory": "Especias exóticas",
+    "descriptions": [
+      "¡Hay especias exóticas aquí!"
+    ]
+  },
+  "CHAIN": {
+    "inventory": "Cadena de oro",
+    "descriptions": [
+      "¡Hay una cadena de oro amontonada en el suelo!",
+      "¡El oso está sujeto a la pared con una cadena de oro!",
+      "¡Hay una cadena de oro sujeta a la pared!"
+    ]
+  },
+  "RUBY": {
+    "inventory": "Rubí gigante",
+    "descriptions": [
+      "¡Hay un rubí enorme aquí!",
+      "¡Hay un rubí descansando en una pequeña cavidad de la roca!"
+    ]
+  },
+  "JADE": {
+    "inventory": "Collar de jade",
+    "descriptions": [
+      "¡Han dejado caer aquí un valioso collar de jade!"
+    ]
+  },
+  "AMBER": {
+    "inventory": "Gema de ámbar",
+    "descriptions": [
+      "¡Hay una rara gema de ámbar aquí!",
+      "¡Hay una gema de ámbar descansando en una pequeña cavidad de la roca!"
     ]
   },
   "SAPPH": {
@@ -70,6 +552,12 @@
     "descriptions": [
       "¡Hay un brillante zafiro azul estrella aquí!",
       "¡Hay un zafiro estrella descansando en una pequeña cavidad de la roca!"
+    ]
+  },
+  "OBJ_69": {
+    "inventory": "Estatuilla de ébano",
+    "descriptions": [
+      "¡Hay una estatuilla de ébano ricamente tallada aquí!"
     ]
   }
 }

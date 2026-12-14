@@ -86,7 +86,7 @@ func _initialize() -> void:
 	lines = interpreter.submit("THROW AXE")
 	check(interpreter.state.object_place["AXE"] == "LOC_KINGHALL",
 		"throwing axe at dragon lands the axe")
-	check(_output_has(lines, "dragon") or _output_has(lines, "Dragon"),
+	check(_output_has(lines, "dragon") or _output_has(lines, "Dragon") or _output_has(lines, "dragón"),
 		"throwing axe at dragon emits dragon-related message")
 
 	if failures == 0:

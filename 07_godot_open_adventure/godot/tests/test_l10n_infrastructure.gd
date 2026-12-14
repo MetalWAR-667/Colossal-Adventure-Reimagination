@@ -279,5 +279,80 @@ func _initialize() -> void:
 	var th_en := th_play.submit("LOOK")
 	check(_output_contains(th_en, "350 turns"), "turn threshold 350 switches to English")
 
+	# 10. CAR-L10N-003 strict 100% coverage of all 69 real objects
+	for oid in world.structural_catalog.get_object_ids():
+		if oid == "NO_OBJECT":
+			continue
+		check(world.l10n_objects.has(oid), "l10n_objects has " + oid)
+		if not world.l10n_objects.has(oid):
+			continue
+		var data: Dictionary = world.get_structural_object(oid)
+		var es_entry: Dictionary = world.l10n_objects[oid]
+		if data.get("inventory_label") != null:
+			check(not String(es_entry.get("inventory", "")).is_empty(), "inventory label non-empty for " + oid)
+		for field in ["descriptions", "changes", "texts", "sounds"]:
+			var src_arr: Array = data.get(field, [])
+			var has_non_empty := false
+			for item in src_arr:
+				if not String(item).is_empty():
+					has_non_empty = true
+					break
+			if not has_non_empty:
+				continue
+			var dst_val: Variant = es_entry.get(field, [])
+			check(typeof(dst_val) == TYPE_ARRAY and (dst_val as Array).size() == src_arr.size(), "%s.%s matches source length" % [oid, field])
+			if typeof(dst_val) == TYPE_ARRAY and (dst_val as Array).size() == src_arr.size():
+				var dst_arr: Array = dst_val
+				for idx in range(src_arr.size()):
+					var en_s := String(src_arr[idx])
+					var es_s := String(dst_arr[idx])
+					if en_s.is_empty():
+						check(es_s.is_empty(), "%s.%s[%d] preserves empty slot" % [oid, field, idx])
+					else:
+						check(not es_s.is_empty(), "%s.%s[%d] non-empty in Spanish" % [oid, field, idx])
+						check(_extract_placeholders(en_s) == _extract_placeholders(es_s), "%s.%s[%d] placeholders match" % [oid, field, idx])
+
+	# 11. Live Spanish object gameplay checks
+	var obj_play := Interpreter.new(WorldData.load_default())
+	obj_play.world.enable_structural_location("LOC_COBBLE")
+	obj_play.world.enable_structural_location("LOC_DEBRIS")
+	obj_play.world.enable_structural_location("LOC_DARKROOM")
+	obj_play.state.object_place["LAMP"] = GameState.CARRIED
+	obj_play.state.set_state("LAMP", "LAMP_BRIGHT")
+	obj_play.state.current_location = "LOC_COBBLE"
+	obj_play.state.pending_location = "LOC_COBBLE"
+	obj_play.submit("COGER JAULA")
+	obj_play.state.current_location = "LOC_DEBRIS"
+	obj_play.state.pending_location = "LOC_DEBRIS"
+	obj_play.submit("COGER VARA")
+	var inv_es := obj_play.submit("INVENTARIO")
+	check(_output_contains(inv_es, "Jaula de mimbre") and _output_contains(inv_es, "Vara negra"), "INVENTARIO shows Spanish structural labels")
+	obj_play.world.enable_structural_location("LOC_ANTEROOM")
+	obj_play.state.current_location = "LOC_ANTEROOM"
+	obj_play.state.pending_location = "LOC_ANTEROOM"
+	var read_mag := obj_play.submit("LEER REVISTA")
+	check(_output_contains(read_mag, "enano") and _output_contains(read_mag, "obra"), "LEER REVISTA returns Spanish text")
+	obj_play.world.set_locale("en")
+	var inv_en := obj_play.submit("INVENTORY")
+	check(_output_contains(inv_en, "Wicker cage") and _output_contains(inv_en, "Black rod"), "INVENTORY switches structural labels to English")
+
+	var bird_play := Interpreter.new(WorldData.load_default())
+	bird_play.state.current_location = "LOC_FOREST1"
+	bird_play.state.pending_location = "LOC_FOREST1"
+	bird_play.state.object_place["BIRD"] = "LOC_FOREST1"
+	bird_play.state.set_state("BIRD", "BIRD_FOREST_UNCAGED")
+	bird_play.state.blooded = true
+	var bird_listen := bird_play.submit("ESCUCHAR")
+	check(_output_contains(bird_listen, bird_play.zzword) and _output_contains(bird_listen, "pájaro"), "ESCUCHAR BIRD substitutes zzword in Spanish")
+
+	var tab_play := Interpreter.new(WorldData.load_default())
+	tab_play.world.enable_structural_location("LOC_DARKROOM")
+	tab_play.state.object_place["LAMP"] = GameState.CARRIED
+	tab_play.state.set_state("LAMP", "LAMP_BRIGHT")
+	tab_play.state.current_location = "LOC_DARKROOM"
+	tab_play.state.pending_location = "LOC_DARKROOM"
+	var read_tab := tab_play.submit("LEER TABLILLA")
+	check(_output_contains(read_tab, "cuarto oscuro"), "LEER TABLILLA returns Spanish tablet text")
+
 	print("Checks: %d, Failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
