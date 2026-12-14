@@ -1,0 +1,54 @@
+{
+  "LOC_START": {
+    "desc": "Estás al final de un camino, frente a una casita de ladrillo. Te rodean árboles hasta donde alcanza la vista y un arroyo sale del edificio bajando hacia una barranca.",
+    "short": "Sigues frente a la casita."
+  },
+  "LOC_BUILDING": {
+    "desc": "Dentro de la casita, que en realidad es una caseta de pozo. A la derecha late una fuente que se desborda. Huele a piedra húmeda y a agua fría.",
+    "short": "Sigues dentro de la casita."
+  },
+  "LOC_ROADEND": {
+    "desc": "El camino, que viene del este, se acaba aquí entre los árboles. Solo queda hojarasca, sombra y la impresión de que nadie pasa por aquí desde hace años.",
+    "short": "El camino ha muerto aquí."
+  },
+  "LOC_HILL": {
+    "desc": "Has subido una loma sin salir del bosque. El camino baja por el otro lado y, a lo lejos, se ve la casita con su humo.",
+    "short": "Sigues en la loma del camino."
+  },
+  "LOC_VALLEY": {
+    "desc": "Estás en una vaguada del bosque, junto a un arroyo que salta entre rocas. El agua corre con ganas y el barranco huele a frío.",
+    "short": "Sigues en la vaguada."
+  },
+  "LOC_SLIT": {
+    "desc": "A tus pies, toda el agua del arroyo se pierde en una ranura de dos pulgadas abierta en la roca. Más abajo el lecho es piedra desnuda.",
+    "short": "Sigues junto a la ranura."
+  },
+  "LOC_GRATE": {
+    "desc": "Estás en una depresión de veinte pies, de fondo de tierra pelada. Encajada en la tierra hay una reja de acero macizo montada en hormigón, y un lecho seco de arroyo entra en la depresión.",
+    "short": "Sigues fuera de la reja."
+  },
+  "LOC_CLIFF": {
+    "desc": "El bosque se espesa hasta aquí y deja al descubierto un acantilado vertical. No hay forma de bajar, pero al oeste, al otro lado del precipicio, se ve una cornisa.",
+    "short": "Sigues ante el acantilado."
+  },
+  "LOC_LEDGE": {
+    "desc": "Estás en una cornisa diminuta en la cara de un acantilado. No sale ningún camino de aquí. Al otro lado del precipicio hay un claro rodeado de bosque.",
+    "short": "Sigues en la cornisa."
+  },
+  "LOC_SEWER": {
+    "desc": "El arroyo sale por un par de tuberías de cloaca de un pie de diámetro. El agua corre profunda y helada; más vale no seguirla.",
+    "short": "Sigues en la boca de las tuberías."
+  },
+  "LOC_FOOF2": {
+    "desc": ">>¡Puf!<<",
+    "short": ">>¡Puf!<<"
+  },
+  "LOC_FOOF4": {
+    "desc": ">>¡Puf!<<",
+    "short": ">>¡Puf!<<"
+  },
+  "LOC_FOREST": {
+    "desc": "Vagueas sin rumbo por el bosque. Los árboles se repiten uno tras otro y el suelo no dice nada.",
+    "short": "Sigues vagueando por el bosque."
+  }
+}

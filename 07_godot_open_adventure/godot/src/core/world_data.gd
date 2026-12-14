@@ -8,7 +8,9 @@ class_name WorldData
 extends RefCounted
 
 const DATASET_PATH := "res://data/chapter_01_surface.json"
-const L10N_PATH := "res://data/l10n_es.json"
+const L10N_DIR := "res://data/l10n_es"
+const L10N_PATH := "res://data/l10n_es"
+const UI_EN_PATH := "res://data/ui_en.json"
 const ART_PATH := "res://data/art_ch01.json"
 const STRUCTURAL_DATASET_PATH := "res://data/structural_world.json"
 const AUTHORIZED_ADDITIONAL_LOCATIONS: PackedStringArray = [
@@ -194,10 +196,20 @@ var map_nodes: Array[Dictionary] = []
 var map_edges: Array[Dictionary] = []
 var page_size: Vector2 = Vector2.ZERO
 
+var locale: String = "es"
 var ui_text: Dictionary = {}
+var ui_text_en: Dictionary = {}
+var l10n_meta: Dictionary = {}
 var l10n_locations: Dictionary = {}
 var l10n_messages: Dictionary = {}
 var l10n_objects: Dictionary = {}
+var l10n_hints: Dictionary = {}
+var l10n_obituaries: Array = []
+var l10n_turn_thresholds: Dictionary = {}
+var l10n_parser_motions: Dictionary = {}
+var l10n_parser_actions: Dictionary = {}
+var l10n_object_words: Dictionary = {}
+var l10n_object_words_by_id: Dictionary = {}
 var art: Dictionary = {}
 
 var structural_catalog: StructuralCatalog = null
@@ -207,7 +219,8 @@ var enabled_location_ids: Dictionary = {}
 static func load_default() -> WorldData:
 	var world := WorldData.new()
 	world.load_dataset(DATASET_PATH)
-	world.load_l10n(L10N_PATH)
+	world.load_ui_en(UI_EN_PATH)
+	world.load_l10n(L10N_DIR)
 	world.load_art(ART_PATH)
 	world.load_structural_catalog(STRUCTURAL_DATASET_PATH)
 	for loc_id in AUTHORIZED_ADDITIONAL_LOCATIONS:
@@ -286,7 +299,67 @@ func _resolve_motion_names() -> void:
 				rule.motion_names.append(name)
 
 
+func _read_json_dict(path: String) -> Dictionary:
+	var text := FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("WorldData: %s is not a JSON object" % path)
+		return {}
+	return parsed
+
+
+func load_ui_en(path: String) -> bool:
+	var data := _read_json_dict(path)
+	if data.is_empty():
+		return false
+	ui_text_en = data
+	return true
+
+
 func load_l10n(path: String) -> bool:
+	if FileAccess.file_exists(path.path_join("ui.json")) or FileAccess.file_exists(path.path_join("meta.json")):
+		l10n_meta = _read_json_dict(path.path_join("meta.json"))
+		var loaded_ui := _read_json_dict(path.path_join("ui.json"))
+		if loaded_ui.is_empty():
+			push_warning("WorldData: missing or invalid ui.json in %s" % path)
+			return false
+		ui_text = loaded_ui
+		var msgs_doc := _read_json_dict(path.path_join("messages.json"))
+		l10n_messages = msgs_doc.get("messages", {})
+		l10n_hints = msgs_doc.get("hints", {})
+		var raw_obits: Variant = msgs_doc.get("obituaries", [])
+		l10n_obituaries = raw_obits if typeof(raw_obits) == TYPE_ARRAY else []
+		l10n_turn_thresholds = msgs_doc.get("turn_thresholds", {})
+		l10n_objects = _read_json_dict(path.path_join("objects.json"))
+		l10n_locations = _read_json_dict(path.path_join("locations.json"))
+		var parser_doc := _read_json_dict(path.path_join("parser_es.json"))
+		l10n_parser_motions.clear()
+		for k in parser_doc.get("motions", {}).keys():
+			l10n_parser_motions[CommandParser.stem(String(k))] = String(parser_doc["motions"][k])
+		l10n_parser_actions.clear()
+		for k in parser_doc.get("actions", {}).keys():
+			l10n_parser_actions[CommandParser.stem(String(k))] = String(parser_doc["actions"][k])
+		l10n_object_words.clear()
+		l10n_object_words_by_id.clear()
+		var obj_words: Dictionary = parser_doc.get("objects", {})
+		for oid in obj_words.keys():
+			var object_id := String(oid)
+			var stems := PackedStringArray()
+			for w in obj_words[oid]:
+				var st := CommandParser.stem(String(w))
+				if st.is_empty():
+					continue
+				if not stems.has(st):
+					stems.append(st)
+				var existing: PackedStringArray = l10n_object_words.get(st, PackedStringArray())
+				if not existing.has(object_id):
+					existing.append(object_id)
+					l10n_object_words[st] = existing
+			l10n_object_words_by_id[object_id] = stems
+		return true
+
 	var text := FileAccess.get_file_as_string(path)
 	if text.is_empty():
 		push_warning("WorldData: no Spanish text pack at %s, falling back to English" % path)
@@ -296,11 +369,33 @@ func load_l10n(path: String) -> bool:
 		push_error("WorldData: %s is not a JSON object" % path)
 		return false
 	var data: Dictionary = parsed
+	var meta_dict: Variant = data.get("meta", {})
+	if typeof(meta_dict) == TYPE_DICTIONARY and meta_dict.has("redirect"):
+		var target := String(meta_dict["redirect"])
+		if not target.is_empty() and target != path:
+			return load_l10n(target)
+	l10n_meta = data.get("meta", {})
 	ui_text = data.get("ui", {})
 	l10n_locations = data.get("locations", {})
 	l10n_messages = data.get("messages", {})
 	l10n_objects = data.get("objects", {})
 	return true
+
+
+func set_locale(new_locale: String) -> bool:
+	var normalized := new_locale.strip_edges().to_lower()
+	if normalized in ["es", "en"]:
+		locale = normalized
+		return true
+	return false
+
+
+func get_locale() -> String:
+	return locale
+
+
+func is_localized() -> bool:
+	return locale == "es"
 
 
 func load_art(path: String) -> bool:
@@ -340,15 +435,15 @@ func world_object(object_id: String) -> WorldObject:
 
 
 ## Find all object ids whose vocabulary words match `stem`.  Runtime objects are
-## searched first; then the structural catalog (without duplicates).
+## searched first; then the structural catalog; then Spanish object synonyms.
 func find_object_ids_by_word(stem: String) -> PackedStringArray:
-	var key := stem.to_upper()
+	var key := CommandParser.stem(stem)
 	var result := PackedStringArray()
 	var seen: Dictionary = {}
 	for object_id in objects.keys():
 		var obj: WorldObject = objects[object_id]
 		for word in obj.words:
-			if String(word).to_upper() == key:
+			if CommandParser.stem(String(word)) == key:
 				var oid := String(object_id)
 				if not seen.has(oid):
 					seen[oid] = true
@@ -361,10 +456,16 @@ func find_object_ids_by_word(stem: String) -> PackedStringArray:
 				continue
 			var data: Dictionary = structural_catalog.get_object(object_id)
 			for word in data.get("words", []):
-				if String(word).to_upper() == key:
+				if CommandParser.stem(String(word)) == key:
 					seen[oid] = true
 					result.append(oid)
 					break
+	if l10n_object_words.has(key):
+		for oid in l10n_object_words[key]:
+			var object_id := String(oid)
+			if not seen.has(object_id):
+				seen[object_id] = true
+				result.append(object_id)
 	return result
 
 
@@ -565,6 +666,8 @@ func describe_short(location_id: String) -> String:
 
 
 func _localized_location(location_id: String) -> Dictionary:
+	if not is_localized():
+		return {}
 	if l10n_locations.has(location_id):
 		return l10n_locations[location_id]
 	# All forest cells share one text; the source gives them the same room.
@@ -575,7 +678,7 @@ func _localized_location(location_id: String) -> Dictionary:
 
 ## Arbitrary message from the source, translated when a translation exists.
 func message(message_id: String) -> String:
-	if l10n_messages.has(message_id):
+	if is_localized() and l10n_messages.has(message_id):
 		return String(l10n_messages[message_id])
 	if messages.has(message_id):
 		return String(messages[message_id])
@@ -583,7 +686,7 @@ func message(message_id: String) -> String:
 
 
 func action_message(action: String) -> String:
-	if l10n_messages.has(action):
+	if is_localized() and l10n_messages.has(action):
 		return String(l10n_messages[action])
 	if action_messages.has(action):
 		return String(action_messages[action])
@@ -591,40 +694,198 @@ func action_message(action: String) -> String:
 
 
 func ui(key: String) -> String:
-	return String(ui_text.get(key, ""))
+	if not is_localized() and ui_text_en.has(key):
+		return String(ui_text_en[key])
+	if ui_text.has(key):
+		return String(ui_text[key])
+	return String(ui_text_en.get(key, ""))
 
 
 ## Multi-line interface texts (help, legal notices) kept as an array.
 func ui_lines(key: String) -> PackedStringArray:
 	var lines := PackedStringArray()
-	for line in ui_text.get(key, []):
+	var source: Array = ui_text_en.get(key, []) if (not is_localized() and ui_text_en.has(key)) else ui_text.get(key, ui_text_en.get(key, []))
+	for line in source:
 		lines.append(String(line))
 	return lines
 
 
 func object_description(obj: WorldObject) -> String:
-	var entry: Dictionary = l10n_objects.get(obj.id, {})
-	var descriptions: Array = entry.get("descriptions", [])
-	if descriptions.is_empty():
-		return obj.description_for(obj.initial_state)
-	return String(descriptions[0])
+	if is_localized():
+		var entry: Dictionary = l10n_objects.get(obj.id, {})
+		var descriptions: Array = entry.get("descriptions", [])
+		if not descriptions.is_empty():
+			return String(descriptions[0])
+	return obj.description_for(obj.initial_state)
 
 
 func object_description_for_state(obj: WorldObject, state_name: String) -> String:
-	var entry: Dictionary = l10n_objects.get(obj.id, {})
-	var descriptions: Array = entry.get("descriptions", [])
-	var index := obj.state_index(state_name)
-	if index >= 0 and index < descriptions.size():
-		return String(descriptions[index])
-	if not descriptions.is_empty():
-		return String(descriptions[0])
+	if is_localized():
+		var entry: Dictionary = l10n_objects.get(obj.id, {})
+		var descriptions: Array = entry.get("descriptions", [])
+		var index := obj.state_index(state_name)
+		if index >= 0 and index < descriptions.size():
+			return String(descriptions[index])
+		if not descriptions.is_empty():
+			return String(descriptions[0])
 	return obj.description_for(state_name)
 
 
 func object_change_message(obj: WorldObject, state_name: String) -> String:
-	var entry: Dictionary = l10n_objects.get(obj.id, {})
-	var changes: Array = entry.get("changes", [])
-	var index := obj.state_index(state_name)
-	if index >= 0 and index < changes.size():
+	if is_localized():
+		var entry: Dictionary = l10n_objects.get(obj.id, {})
+		var changes: Array = entry.get("changes", [])
+		var index := obj.state_index(state_name)
+		if index >= 0 and index < changes.size():
+			return String(changes[index])
+	return ""
+
+
+func object_inventory_label(obj: WorldObject) -> String:
+	if is_localized():
+		var entry: Dictionary = l10n_objects.get(obj.id, {})
+		if entry.has("inventory") and not String(entry["inventory"]).is_empty():
+			return String(entry["inventory"])
+	return obj.inventory_label
+
+
+func _structural_state_index(data: Dictionary, state_name: String) -> int:
+	var states: Array = data.get("states", [])
+	var index := states.find(state_name)
+	return 0 if index < 0 else index
+
+
+func _l10n_object_array_item(object_id: String, field: String, index: int) -> String:
+	if not is_localized():
+		return ""
+	var entry: Dictionary = l10n_objects.get(object_id, {})
+	var items: Array = entry.get(field, [])
+	if items.is_empty():
+		return ""
+	if index >= 0 and index < items.size():
+		return String(items[index])
+	return String(items[0])
+
+
+func structural_object_description(object_id: String, state_name: String) -> String:
+	var data: Dictionary = get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	var index := _structural_state_index(data, state_name)
+	var localized := _l10n_object_array_item(object_id, "descriptions", index)
+	if not localized.is_empty():
+		return localized
+	var descriptions: Array = data.get("descriptions", [])
+	if descriptions.is_empty():
+		return ""
+	if index < descriptions.size():
+		return String(descriptions[index])
+	return String(descriptions[0])
+
+
+func structural_object_change_message(object_id: String, state_name: String) -> String:
+	var data: Dictionary = get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	var index := _structural_state_index(data, state_name)
+	var localized := _l10n_object_array_item(object_id, "changes", index)
+	if not localized.is_empty():
+		return localized
+	var changes: Array = data.get("changes", [])
+	if changes.is_empty():
+		return ""
+	if index < changes.size():
 		return String(changes[index])
+	return String(changes[0])
+
+
+func structural_object_text(object_id: String, state_name: String) -> String:
+	var data: Dictionary = get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	var index := _structural_state_index(data, state_name)
+	var localized := _l10n_object_array_item(object_id, "texts", index)
+	if not localized.is_empty():
+		return localized
+	var texts: Array = data.get("texts", [])
+	if texts.is_empty():
+		return ""
+	if index < texts.size():
+		return String(texts[index])
+	return String(texts[0])
+
+
+func structural_object_sound(object_id: String, sound_index: int) -> String:
+	var data: Dictionary = get_structural_object(object_id)
+	if data.is_empty():
+		return ""
+	if is_localized():
+		var entry: Dictionary = l10n_objects.get(object_id, {})
+		var l10n_sounds: Array = entry.get("sounds", [])
+		if sound_index >= 0 and sound_index < l10n_sounds.size():
+			var s := String(l10n_sounds[sound_index])
+			if not s.is_empty():
+				return s
+	var sounds: Array = data.get("sounds", [])
+	if sound_index >= 0 and sound_index < sounds.size():
+		return String(sounds[sound_index])
+	return ""
+
+
+func structural_object_inventory_label(object_id: String) -> String:
+	if is_localized():
+		var entry: Dictionary = l10n_objects.get(object_id, {})
+		if entry.has("inventory") and not String(entry["inventory"]).is_empty():
+			return String(entry["inventory"])
+	var data: Dictionary = get_structural_object(object_id)
+	if data.is_empty():
+		return object_id
+	var label: Variant = data.get("inventory_label")
+	return object_id if label == null else String(label)
+
+
+func hint_question(hint_name: String, fallback_en: String) -> String:
+	if is_localized() and l10n_hints.has(hint_name):
+		var entry: Dictionary = l10n_hints[hint_name]
+		if entry.has("question") and not String(entry["question"]).is_empty():
+			return String(entry["question"])
+	return fallback_en
+
+
+func hint_text(hint_name: String, fallback_en: String) -> String:
+	if is_localized() and l10n_hints.has(hint_name):
+		var entry: Dictionary = l10n_hints[hint_name]
+		if entry.has("hint") and not String(entry["hint"]).is_empty():
+			return String(entry["hint"])
+	return fallback_en
+
+
+func obituary_text(index: int, key: String) -> String:
+	if is_localized() and index >= 0 and index < l10n_obituaries.size():
+		var l_entry: Variant = l10n_obituaries[index]
+		if typeof(l_entry) == TYPE_DICTIONARY and l_entry.has(key) and not String(l_entry[key]).is_empty():
+			return String(l_entry[key])
+	if index < 0 or index >= obituaries.size():
+		return ""
+	return String(obituaries[index].get(key, ""))
+
+
+func turn_threshold_message(threshold: int, fallback_en: String) -> String:
+	if is_localized():
+		var key := str(threshold)
+		if l10n_turn_thresholds.has(key) and not String(l10n_turn_thresholds[key]).is_empty():
+			return String(l10n_turn_thresholds[key])
+	return fallback_en
+
+
+func class_message(threshold: int, fallback_en: String = "") -> String:
+	if is_localized():
+		var key := "CLASS_%d" % threshold
+		if l10n_messages.has(key):
+			return String(l10n_messages[key])
+	if not fallback_en.is_empty():
+		return fallback_en
+	for entry in classes:
+		if int(entry.get("threshold", 0)) == threshold:
+			return String(entry.get("message", ""))
 	return ""

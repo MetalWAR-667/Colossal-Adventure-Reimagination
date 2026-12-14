@@ -158,65 +158,25 @@ func _resolve_object_id(stem: String, prefer_uncarried: bool = false) -> String:
 	return candidates[0]
 
 
-## Return the description text for a structural object state (English fallback).
+## Return the description text for a structural object state (Spanish first, English fallback).
 func _structural_description(object_id: String, state_name: String) -> String:
-	var data: Dictionary = world.get_structural_object(object_id)
-	if data.is_empty():
-		return ""
-	var states: Array = data.get("states", [])
-	var index := states.find(state_name)
-	if index < 0:
-		index = 0
-	var descriptions: Array = data.get("descriptions", [])
-	if descriptions.is_empty():
-		return ""
-	if index < descriptions.size():
-		return String(descriptions[index])
-	return String(descriptions[0])
+	return world.structural_object_description(object_id, state_name)
 
 
 ## Return the change message for a structural object state.
 func _structural_change_message(object_id: String, state_name: String) -> String:
-	var data: Dictionary = world.get_structural_object(object_id)
-	if data.is_empty():
-		return ""
-	var states: Array = data.get("states", [])
-	var index := states.find(state_name)
-	if index < 0:
-		index = 0
-	var changes: Array = data.get("changes", [])
-	if changes.is_empty():
-		return ""
-	if index < changes.size():
-		return String(changes[index])
-	return String(changes[0])
+	return world.structural_object_change_message(object_id, state_name)
 
 
 ## Return the readable text for a structural object state.
 func _structural_text(object_id: String, state_name: String) -> String:
-	var data: Dictionary = world.get_structural_object(object_id)
-	if data.is_empty():
-		return ""
-	var states: Array = data.get("states", [])
-	var index := states.find(state_name)
-	if index < 0:
-		index = 0
-	var texts: Array = data.get("texts", [])
-	if texts.is_empty():
-		return ""
-	if index < texts.size():
-		return String(texts[index])
-	return String(texts[0])
+	return world.structural_object_text(object_id, state_name)
 
 
 ## Inventory label for a structural object (used when the object is outside the
 ## active chapter catalogue).
 func _structural_inventory_label(object_id: String) -> String:
-	var data: Dictionary = world.get_structural_object(object_id)
-	if data.is_empty():
-		return object_id
-	var label: Variant = data.get("inventory_label")
-	return object_id if label == null else String(label)
+	return world.structural_object_inventory_label(object_id)
 
 
 ## Extended "is here" check that also works for structural puzzle objects.
@@ -582,7 +542,7 @@ func _closecheck() -> Array[String]:
 	for threshold in TURN_THRESHOLDS:
 		if state.turn == int(threshold["threshold"]) + 1:
 			state.trnluz += int(threshold["point_loss"])
-			lines.append(String(threshold["message"]))
+			lines.append(world.turn_threshold_message(int(threshold["threshold"]), String(threshold["message"])))
 
 	# Tick clock1 only when well into the cave (and not at Y2).
 	if state.tally == 0 and _is_deep(state.current_location) and state.current_location != "LOC_Y2":
@@ -692,11 +652,14 @@ func submit(line: String) -> Array[String]:
 		return output
 
 	# Interface commands that are not part of the source vocabulary.
-	if command.verb_stem == "LICEN" or command.verb_stem == "ABOUT":
+	if command.verb_stem in ["LICEN", "ABOUT", "ACERC"]:
 		output.append_array(_do_licenses())
 		return output
-	if command.verb_stem == "MAP":
+	if command.verb_stem in ["MAP", "MAPA"]:
 		output.append(world.ui("map_hint"))
+		return output
+	if command.verb_stem in ["LANGU", "LANG", "IDIOM"]:
+		output.append_array(_do_language(command))
 		return output
 
 	if command.kind == Command.Kind.UNKNOWN:
@@ -739,13 +702,35 @@ func _consume_death_pending() -> Array[String]:
 	return [_obituary_text(obituary_index, "query")]
 
 
-func _answer_reincarnation(line: String) -> Array[String]:
-	var obituary_index := state.death_count - 1
+func _parse_yes_no(line: String) -> String:
 	var first_word := line.strip_edges().split(" ", false)
 	if first_word.is_empty():
-		return [world.message("PLEASE_ANSWER"), _obituary_text(obituary_index, "query")]
-	var answer := String(first_word[0]).to_lower()
-	if answer.begins_with("y"):
+		return ""
+	var norm := CommandParser.normalize_word(String(first_word[0]))
+	if norm.begins_with("Y") or norm == "S" or norm == "SI":
+		return "yes"
+	if norm.begins_with("N"):
+		return "no"
+	return ""
+
+
+func _do_language(command: Command) -> Array[String]:
+	if not command.has_noun():
+		return [world.ui("locale_status").replace("{locale}", world.get_locale().to_upper())]
+	var arg := command.noun_stem
+	if arg in ["ES", "ESP", "ESPAN", "SPANI", "CASTE"]:
+		world.set_locale("es")
+		return [world.ui("locale_set_es")]
+	if arg in ["EN", "ENG", "ENGLI", "INGLE"]:
+		world.set_locale("en")
+		return [world.ui("locale_set_en")]
+	return [world.ui("locale_unknown")]
+
+
+func _answer_reincarnation(line: String) -> Array[String]:
+	var obituary_index := state.death_count - 1
+	var yn := _parse_yes_no(line)
+	if yn == "yes":
 		var lines: Array[String] = [_obituary_text(obituary_index, "yes_response")]
 		if state.death_count >= world.num_deaths:
 			lines.append_array(_terminate_endgame())
@@ -753,7 +738,7 @@ func _answer_reincarnation(line: String) -> Array[String]:
 		_reincarnate()
 		lines.append_array(_describe_current(true))
 		return lines
-	if answer.begins_with("n"):
+	if yn == "no":
 		var lines: Array[String] = [world.message("OK_MAN")]
 		lines.append_array(_terminate_endgame())
 		return lines
@@ -761,9 +746,7 @@ func _answer_reincarnation(line: String) -> Array[String]:
 
 
 func _obituary_text(index: int, key: String) -> String:
-	if index < 0 or index >= world.obituaries.size():
-		return ""
-	return String(world.obituaries[index].get(key, ""))
+	return world.obituary_text(index, key)
 
 
 func _finish_after_death() -> void:
@@ -800,14 +783,11 @@ func _reincarnate() -> void:
 ## dragon (actions.c:attack).  Mirrors the silent_yes_or_no() loop: empty or
 ## unrecognised input re-prompts, "n" backs off, "y" completes the kill.
 func _answer_attack(line: String) -> Array[String]:
-	var first_word := line.strip_edges().split(" ", false)
-	if first_word.is_empty():
-		return [world.message("PLEASE_ANSWER")]
-	var answer := String(first_word[0]).to_lower()
-	if answer.begins_with("y"):
+	var yn := _parse_yes_no(line)
+	if yn == "yes":
 		state.attack_pending = ""
 		return _complete_dragon_kill()
-	if answer.begins_with("n"):
+	if yn == "no":
 		state.attack_pending = ""
 		var lines: Array[String] = [world.message("NASTY_DRAGON")]
 		lines.append_array(_describe_current(true))
@@ -2314,15 +2294,12 @@ func _do_lamp(command: Command, lighting: bool) -> Array[String]:
 
 
 func _answer_clshnt(line: String) -> Array[String]:
-	var first_word := line.strip_edges().split(" ", false)
-	if first_word.is_empty():
-		return [world.message("PLEASE_ANSWER"), world.message("CLUE_QUERY")]
-	var answer := String(first_word[0]).to_lower()
-	if answer.begins_with("y"):
+	var yn := _parse_yes_no(line)
+	if yn == "yes":
 		state.clshnt_pending = false
 		state.clshnt = true
 		return [world.message("WAYOUT_CLUE")]
-	if answer.begins_with("n"):
+	if yn == "no":
 		state.clshnt_pending = false
 		return [world.message("OK_MAN")]
 	return [world.message("PLEASE_ANSWER"), world.message("CLUE_QUERY")]
@@ -2596,7 +2573,7 @@ func _do_listen() -> Array[String]:
 			if oid == "BIRD" and state.blooded:
 				mi += 3
 			if mi >= 0 and mi < sounds.size():
-				var stext := String(sounds[mi]).replace("%s", zzword)
+				var stext := world.structural_object_sound(oid, mi).replace("%s", zzword)
 				if not stext.is_empty():
 					lines.append(stext)
 					soundlatch = true
@@ -2802,16 +2779,13 @@ func _do_quit() -> Array[String]:
 
 
 func _answer_quit(line: String) -> Array[String]:
-	var first_word := line.strip_edges().split(" ", false)
-	if first_word.is_empty():
-		return [world.message("PLEASE_ANSWER"), world.message("REALLY_QUIT")]
-	var answer := String(first_word[0]).to_lower()
-	if answer.begins_with("y"):
+	var yn := _parse_yes_no(line)
+	if yn == "yes":
 		state.quit_pending = false
 		var lines: Array[String] = [world.message("OK_MAN")]
 		lines.append_array(_terminate_quit())
 		return lines
-	if answer.begins_with("n"):
+	if yn == "no":
 		state.quit_pending = false
 		return [world.message("OK_MAN")]
 	return [world.message("PLEASE_ANSWER"), world.message("REALLY_QUIT")]
@@ -2964,10 +2938,7 @@ func _class_lines(points: int) -> Array[String]:
 
 
 func _class_message_for_threshold(threshold: int) -> String:
-	var key := "CLASS_%d" % threshold
-	if world.l10n_messages.has(key):
-		return String(world.l10n_messages[key])
-	return ""
+	return world.class_message(threshold)
 
 
 # ---------------------------------------------------------------------------
@@ -2976,8 +2947,7 @@ func _class_message_for_threshold(threshold: int) -> String:
 
 ## Apply the initial "Would you like instructions?" answer (main.c).
 func apply_instructions_answer(line: String) -> Array[String]:
-	var first_word := line.strip_edges().split(" ", false)
-	if not first_word.is_empty() and String(first_word[0]).to_lower().begins_with("y"):
+	if _parse_yes_no(line) == "yes":
 		state.novice = true
 		state.lamp_energy = 1000
 		return [world.action_message("HELP")]
@@ -3067,7 +3037,7 @@ func _check_hints() -> Array[String]:
 			state.hint_lc[hint] = 0
 			state.hint_pending = hint
 			state.hint_stage = 1
-			return [String(HINTS[hint]["question"])]
+			return [world.hint_question(hname, String(HINTS[hint]["question"]))]
 	return []
 
 
@@ -3077,33 +3047,31 @@ func _answer_hint(line: String) -> Array[String]:
 		state.hint_pending = -1
 		state.hint_stage = 0
 		return []
-	var first_word := line.strip_edges().split(" ", false)
-	if first_word.is_empty():
-		var prompt := String(HINTS[idx]["question"]) if state.hint_stage == 1 else world.message("WANT_HINT")
+	var hname := String(HINTS[idx]["name"])
+	var question := world.hint_question(hname, String(HINTS[idx]["question"]))
+	var hint_body := world.hint_text(hname, String(HINTS[idx]["hint"]))
+	var yn := _parse_yes_no(line)
+	if yn.is_empty():
+		var prompt := question if state.hint_stage == 1 else world.message("WANT_HINT")
 		return [world.message("PLEASE_ANSWER"), prompt]
-	var answer := String(first_word[0]).to_lower()
 	var pen := int(HINTS[idx]["penalty"])
 	if state.hint_stage == 1:
-		if answer.begins_with("y"):
+		if yn == "yes":
 			state.hint_stage = 2
 			return [_format_speak(world.message("HINT_COST"), [pen, pen], pen != 1), world.message("WANT_HINT")]
-		if answer.begins_with("n"):
-			state.hint_pending = -1
-			state.hint_stage = 0
-			return [world.message("OK_MAN")]
-		return [world.message("PLEASE_ANSWER"), String(HINTS[idx]["question"])]
-	if answer.begins_with("y"):
+		state.hint_pending = -1
+		state.hint_stage = 0
+		return [world.message("OK_MAN")]
+	if yn == "yes":
 		state.hints_used[idx] = true
 		if state.lamp_energy > WARNTIME:
 			state.lamp_energy += WARNTIME * pen
 		state.hint_pending = -1
 		state.hint_stage = 0
-		return [String(HINTS[idx]["hint"])]
-	if answer.begins_with("n"):
-		state.hint_pending = -1
-		state.hint_stage = 0
-		return [world.message("OK_MAN")]
-	return [world.message("PLEASE_ANSWER"), world.message("WANT_HINT")]
+		return [hint_body]
+	state.hint_pending = -1
+	state.hint_stage = 0
+	return [world.message("OK_MAN")]
 
 
 func _class_for(score: int) -> String:
@@ -3114,10 +3082,7 @@ func _class_for(score: int) -> String:
 		var message := String(entry.get("message", ""))
 		if message.is_empty():
 			continue
-		var key := "CLASS_%d" % threshold
-		if world.l10n_messages.has(key):
-			return String(world.l10n_messages[key])
-		return message
+		return world.class_message(threshold, message)
 	return world.message("OFF_SCALE")
 
 
@@ -3197,22 +3162,20 @@ func _describe_current(force_long: bool) -> Array[String]:
 
 
 func _object_label(obj: WorldObject) -> String:
-	var entry: Dictionary = world.l10n_objects.get(obj.id, {})
-	if entry.has("inventory"):
-		return String(entry["inventory"])
-	return obj.inventory_label
+	return world.object_inventory_label(obj)
 
 
 func _resolve_object(stem: String) -> WorldObject:
 	if stem.is_empty():
 		return null
+	var candidates := world.find_object_ids_by_word(stem)
 	var best: WorldObject = null
-	for object_id in world.objects.keys():
-		var obj: WorldObject = world.objects[object_id]
-		for word in obj.words:
-			if String(word).to_upper() == stem:
-				if state.is_carried(obj.id):
-					return obj
-				if best == null:
-					best = obj
+	for oid in candidates:
+		var obj := world.world_object(oid)
+		if obj == null:
+			continue
+		if state.is_carried(obj.id):
+			return obj
+		if best == null:
+			best = obj
 	return best

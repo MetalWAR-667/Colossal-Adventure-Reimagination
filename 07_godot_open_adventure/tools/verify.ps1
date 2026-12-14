@@ -139,6 +139,8 @@ if ($LASTEXITCODE -ne 0) { Fail "the global objects and basic verbs tests failed
 if ($LASTEXITCODE -ne 0) { Fail "the treasure puzzles and actions tests failed" }
 & $Godot --headless --path $project --script res://tests/test_hints_and_full_endgame428.gd
 if ($LASTEXITCODE -ne 0) { Fail "the hints and full endgame428 replay tests failed" }
+& $Godot --headless --path $project --script res://tests/test_l10n_infrastructure.gd
+if ($LASTEXITCODE -ne 0) { Fail "the l10n infrastructure tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd

@@ -1,0 +1,75 @@
+{
+  "KEYS": {
+    "inventory": "Un manojo de llaves",
+    "descriptions": [
+      "Hay unas llaves en el suelo."
+    ]
+  },
+  "LAMP": {
+    "inventory": "Lámpara de latón",
+    "descriptions": [
+      "Hay una lámpara de latón reluciente cerca.",
+      "Hay una lámpara encendida cerca."
+    ],
+    "changes": [
+      "Tu lámpara está apagada.",
+      "Tu lámpara está encendida."
+    ]
+  },
+  "FOOD": {
+    "inventory": "Comida sabrosa",
+    "descriptions": [
+      "Hay comida aquí."
+    ]
+  },
+  "BOTTLE": {
+    "inventory": "Botella pequeña",
+    "descriptions": [
+      "Hay una botella de agua aquí.",
+      "Hay una botella vacía aquí.",
+      "Hay una botella de aceite aquí."
+    ],
+    "changes": [
+      "Tu botella está llena de agua.",
+      "La botella de agua está vacía.",
+      "Tu botella está llena de aceite."
+    ]
+  },
+  "GRATE": {
+    "inventory": "Reja de acero",
+    "descriptions": [
+      "La reja está cerrada con llave.",
+      "La reja está abierta."
+    ],
+    "changes": [
+      "La reja está ahora cerrada.",
+      "La reja está ahora abierta."
+    ]
+  },
+  "URN": {
+    "inventory": "Urna",
+    "descriptions": [
+      "Una pequeña urna está encastrada en la roca.",
+      "Una pequeña urna llena de aceite está encastrada en la roca.",
+      "Una pequeña llama de aceite sale de una urna encastrada en la roca."
+    ],
+    "changes": [
+      "La urna está vacía y no se enciende.",
+      "La urna está apagada.",
+      "La urna está encendida."
+    ]
+  },
+  "RABBITFOOT": {
+    "inventory": "Apéndice leporino",
+    "descriptions": [
+      "Tu ojo experto descubre un apéndice leporino cortado en el suelo."
+    ]
+  },
+  "SAPPH": {
+    "inventory": "Zafiro estrella",
+    "descriptions": [
+      "¡Hay un brillante zafiro azul estrella aquí!",
+      "¡Hay un zafiro estrella descansando en una pequeña cavidad de la roca!"
+    ]
+  }
+}

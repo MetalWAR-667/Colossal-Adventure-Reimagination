@@ -1,0 +1,215 @@
+# CAR-L10N-001: Modular localization infrastructure, bilingual ES/EN mode,
+# Spanish parser normalization/vocabulary, hooks, and placeholder integrity.
+extends SceneTree
+
+var checks := 0
+var failures := 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		printerr("FAIL: " + label)
+
+
+func _output_contains(output: Array[String], needle: String) -> bool:
+	for line in output:
+		if String(line).contains(needle):
+			return true
+	return false
+
+
+func _extract_placeholders(text: String) -> Array[String]:
+	var found: Array[String] = []
+	var i := 0
+	while i < text.length():
+		if text[i] == "%" and i + 1 < text.length():
+			var code := text[i + 1]
+			if code in ["d", "s", "S", "V"]:
+				found.append("%" + code)
+				i += 2
+				continue
+		elif text[i] == "{":
+			var end_idx := text.find("}", i + 1)
+			if end_idx != -1:
+				found.append(text.substr(i, end_idx - i + 1))
+				i = end_idx + 1
+				continue
+		i += 1
+	found.sort()
+	return found
+
+
+func _initialize() -> void:
+	print("Running CAR-L10N-001: l10n infrastructure & bilingual parser tests")
+
+	var world := WorldData.load_default()
+
+	# 1. Modular load verification
+	check(world.get_locale() == "es", "default locale is es")
+	check(not world.ui_text.is_empty(), "ui.json loaded")
+	check(not world.ui_text_en.is_empty(), "ui_en.json loaded")
+	check(world.l10n_locations.size() == 13, "13 CH_01 location entries loaded")
+	check(world.l10n_messages.size() >= 98, "98+ l10n_messages loaded")
+	check(world.l10n_objects.size() >= 8, "8+ l10n_objects loaded")
+	check(not world.l10n_parser_motions.is_empty(), "parser_es motions loaded")
+	check(not world.l10n_parser_actions.is_empty(), "parser_es actions loaded")
+	check(world.l10n_object_words_by_id.size() == 69, "all 69 real objects mapped in parser_es.json")
+
+	var legacy_world := WorldData.new()
+	check(legacy_world.load_l10n("res://data/l10n_es.json"), "legacy l10n_es.json redirects cleanly")
+	check(legacy_world.l10n_locations.size() == 13, "legacy redirect loads 13 locations")
+	check(legacy_world.l10n_object_words_by_id.size() == 69, "legacy redirect loads 69 objects")
+
+	# 2. Locale switch es <-> en via WorldData & Interpreter
+	var interpreter := Interpreter.new(world)
+	check(world.describe("LOC_START").contains("casita de ladrillo"), "LOC_START in Spanish when locale=es")
+	check(world.message("GRATE_NOWAY").contains("reja"), "GRATE_NOWAY in Spanish when locale=es")
+	check(world.object_inventory_label(world.world_object("KEYS")) == "Un manojo de llaves", "KEYS label in Spanish")
+	check(world.ui("title").contains("Capítulo 01"), "ui title in Spanish")
+	check(world.class_message(45).contains("principiante"), "CLASS_45 in Spanish")
+
+	var res_en := interpreter.submit("IDIOMA EN")
+	check(world.get_locale() == "en", "IDIOMA EN switches locale to en")
+	check(_output_contains(res_en, "English"), "IDIOMA EN confirms switch")
+	check(world.describe("LOC_START").contains("small brick building"), "LOC_START in English when locale=en")
+	check(world.message("GRATE_NOWAY").contains("locked"), "GRATE_NOWAY in English when locale=en")
+	check(world.object_inventory_label(world.world_object("KEYS")) == "Set of keys", "KEYS label in English")
+	check(world.ui("title").contains("Colossal Cave"), "ui title in English")
+	check(world.class_message(45).contains("amateur"), "CLASS_45 in English")
+
+	var res_status := interpreter.submit("IDIOMA")
+	check(_output_contains(res_status, "EN"), "IDIOMA reports current EN status")
+
+	var res_es := interpreter.submit("IDIOMA ES")
+	check(world.get_locale() == "es", "IDIOMA ES switches locale back to es")
+	check(_output_contains(res_es, "español"), "IDIOMA ES confirms switch")
+
+	# 3. Structural/system hooks with synthetic overlay + EN bypass
+	var hook_world := WorldData.load_default()
+	hook_world.l10n_objects["DRAGON"] = {
+		"inventory": "*dragón de prueba",
+		"descriptions": ["Un dragón verde descansa aquí."],
+		"changes": ["¡Has matado al dragón!"],
+		"texts": ["Texto de prueba del dragón."],
+		"sounds": ["El dragón ruge."]
+	}
+	hook_world.l10n_objects["BIRD"] = {
+		"inventory": "Pajarillo enjaulado",
+		"sounds": ["", "", "", "El ave canta: %s"]
+	}
+	hook_world.l10n_hints["CAVE"] = {
+		"question": "¿Intentas entrar en la cueva?",
+		"hint": "Busca las llaves en el edificio."
+	}
+	hook_world.l10n_obituaries = [
+		{"query": "¿Quieres que intente resucitarte?", "yes_response": "Adelante..."}
+	]
+	hook_world.l10n_turn_thresholds["350"] = "350 turnos ya. Pierdes puntos."
+
+	check(hook_world.structural_object_inventory_label("DRAGON") == "*dragón de prueba", "structural inventory hook ES")
+	check(hook_world.structural_object_description("DRAGON", "DRAGON_BARS") == "Un dragón verde descansa aquí.", "structural description hook ES")
+	check(hook_world.structural_object_change_message("DRAGON", "DRAGON_BARS") == "¡Has matado al dragón!", "structural change hook ES")
+	check(hook_world.structural_object_text("DRAGON", "DRAGON_BARS") == "Texto de prueba del dragón.", "structural text hook ES")
+	check(hook_world.structural_object_sound("BIRD", 3).replace("%s", "X'ZZZ") == "El ave canta: X'ZZZ", "structural sound hook ES w/ %s")
+	check(hook_world.hint_question("CAVE", "EN_Q") == "¿Intentas entrar en la cueva?", "hint_question hook ES")
+	check(hook_world.hint_text("CAVE", "EN_H") == "Busca las llaves en el edificio.", "hint_text hook ES")
+	check(hook_world.obituary_text(0, "query") == "¿Quieres que intente resucitarte?", "obituary_text hook ES")
+	check(hook_world.turn_threshold_message(350, "EN_T") == "350 turnos ya. Pierdes puntos.", "turn_threshold hook ES")
+
+	hook_world.set_locale("en")
+	check(hook_world.structural_object_inventory_label("DRAGON") == "*dragon", "structural inventory hook bypasses in EN")
+	check(hook_world.hint_question("CAVE", "EN_Q") == "EN_Q", "hint_question bypasses in EN")
+	check(hook_world.obituary_text(0, "query").contains("reincarnate"), "obituary_text bypasses in EN")
+	check(hook_world.turn_threshold_message(350, "EN_T") == "EN_T", "turn_threshold bypasses in EN")
+
+	# 4. Diacritic normalization & inverted punctuation
+	check(CommandParser.stem("lámpara") == "LAMPA", "stem folds lámpara -> LAMPA")
+	check(CommandParser.stem("dragón") == "DRAGO", "stem folds dragón -> DRAGO")
+	check(CommandParser.stem("cañón") == "CANON", "stem folds cañón -> CANON")
+	check(CommandParser.stem("güisqui") == "GUISQ", "stem folds ü -> U")
+	var tokens_exclam := interpreter.parser.tokenize("¡Mirar!")
+	check(tokens_exclam.size() == 1 and tokens_exclam[0] == "MIRAR", "tokenize strips ¡ and !")
+	var tokens_quest := interpreter.parser.tokenize("¿Ayuda?")
+	check(tokens_quest.size() == 1 and tokens_quest[0] == "AYUDA", "tokenize strips ¿ and ?")
+
+	# 5. Zero collisions & full 69-object parser coverage
+	for k in world.l10n_parser_motions.keys():
+		var stem_key := CommandParser.stem(String(k))
+		var target := String(world.l10n_parser_motions[k])
+		if world.motion_verbs.has(stem_key.to_lower()):
+			check(String(world.motion_verbs[stem_key.to_lower()]) == target, "no motion collision for " + stem_key)
+		check(not world.action_verbs.has(stem_key.to_lower()), "ES motion does not collide with EN action: " + stem_key)
+	for k in world.l10n_parser_actions.keys():
+		var stem_key := CommandParser.stem(String(k))
+		var target := String(world.l10n_parser_actions[k])
+		if world.action_verbs.has(stem_key.to_lower()):
+			check(String(world.action_verbs[stem_key.to_lower()]) == target, "no action collision for " + stem_key)
+		check(not world.motion_verbs.has(stem_key.to_lower()), "ES action does not collide with EN motion: " + stem_key)
+
+	var cmd_no := interpreter.parser.parse("NO")
+	check(cmd_no.is_action() and cmd_no.action == "NO", "NO resolves to ACTION: NO (not NW)")
+	var cmd_entra := interpreter.parser.parse("ENTRA")
+	check(cmd_entra.is_motion() and cmd_entra.motion == "ENTRANCE", "ENTRA keeps MOTION: ENTRANCE")
+
+	for oid in world.structural_catalog.get_object_ids():
+		if oid == "NO_OBJECT":
+			continue
+		check(world.l10n_object_words_by_id.has(oid), "parser_es has object entry for " + oid)
+		var stems: PackedStringArray = world.l10n_object_words_by_id.get(oid, PackedStringArray())
+		check(not stems.is_empty(), "parser_es has >=1 word for " + oid)
+		if not stems.is_empty():
+			var resolved := world.find_object_ids_by_word(stems[0])
+			check(resolved.has(oid), "find_object_ids_by_word('%s') includes %s" % [stems[0], oid])
+
+	# 6. Live Spanish gameplay smoke test (CH_01 -> LOC_BELOWGRATE + SÍ/NO + MAPA/LICENCIAS)
+	var play := Interpreter.new(WorldData.load_default())
+	play.submit("DENTRO")
+	check(play.state.current_location == "LOC_BUILDING", "DENTRO enters LOC_BUILDING")
+	play.submit("COGER LLAVES")
+	play.submit("COGER LÁMPARA")
+	check(play.state.is_carried("KEYS") and play.state.is_carried("LAMP"), "COGER LLAVES & LÁMPARA works")
+	var inv_out := play.submit("INVENTARIO")
+	check(_output_contains(inv_out, "Un manojo de llaves"), "INVENTARIO shows Spanish label")
+	play.submit("ENCENDER LÁMPARA")
+	check(play.state.state_of("LAMP") == "LAMP_BRIGHT", "ENCENDER LÁMPARA lights lamp")
+	play.submit("SALIR")
+	play.submit("SUR")
+	play.submit("SUR")
+	play.submit("SUR")
+	check(play.state.current_location == "LOC_GRATE", "SUR x3 reaches LOC_GRATE")
+	play.submit("ABRIR REJA")
+	check(play.state.state_of("GRATE") == "GRATE_OPEN", "ABRIR REJA opens grate")
+	play.submit("BAJAR")
+	check(play.state.current_location == "LOC_BELOWGRATE", "BAJAR descends to LOC_BELOWGRATE")
+
+	var map_out := play.submit("MAPA")
+	check(_output_contains(map_out, "Mapa"), "MAPA command responds in Spanish")
+	var lic_out := play.submit("LICENCIAS")
+	check(_output_contains(lic_out, "GPL-3.0"), "LICENCIAS command responds")
+
+	play.submit("ABANDONAR")
+	check(play.state.quit_pending, "ABANDONAR enters quit confirmation")
+	play.submit("NO")
+	check(not play.state.quit_pending and not play.state.finished, "NO cancels ABANDONAR")
+	play.submit("ABANDONAR")
+	play.submit("SÍ")
+	check(play.state.finished, "SÍ confirms ABANDONAR and ends game")
+
+	# 7. Placeholder integrity check for all currently localized messages
+	for msg_id in world.l10n_messages.keys():
+		var es_text := String(world.l10n_messages[msg_id])
+		var en_text := ""
+		if world.messages.has(msg_id):
+			en_text = String(world.messages[msg_id])
+		elif world.action_messages.has(msg_id):
+			en_text = String(world.action_messages[msg_id])
+		if en_text.is_empty():
+			continue
+		var ph_en := _extract_placeholders(en_text)
+		var ph_es := _extract_placeholders(es_text)
+		check(ph_en == ph_es, "placeholders match for %s (EN=%s ES=%s)" % [msg_id, str(ph_en), str(ph_es)])
+
+	print("Checks: %d, Failures: %d" % [checks, failures])
+	quit(0 if failures == 0 else 1)

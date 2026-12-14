@@ -149,7 +149,8 @@ func _test_parser(world: WorldData) -> void:
 	_equal(take.noun_stem, "LAMP", "noun stem of TAKE LAMP")
 	var magic := parser.parse("xyzzy")
 	_equal(magic.motion, "XYZZY", "XYZZY is a motion")
-	_equal(parser.parse("ayuda").kind, Command.Kind.UNKNOWN, "AYUDA is not advertised as a parser alias")
+	_equal(parser.parse("ayuda").kind, Command.Kind.ACTION, "AYUDA maps to HELP in Spanish")
+	_equal(parser.parse("ayuda").action, "HELP", "AYUDA action is HELP")
 	var specifically_handled := {
 		"CARRY": true,
 		"DROP": true,

@@ -1,0 +1,502 @@
+{
+  "motions": {
+    "NORTE": "NORTH",
+    "SUR": "SOUTH",
+    "ESTE": "EAST",
+    "OESTE": "WEST",
+    "O": "WEST",
+    "NORES": "NE",
+    "NOROE": "NW",
+    "SURES": "SE",
+    "SUDES": "SE",
+    "SUROE": "SW",
+    "SUDOE": "SW",
+    "ARRIB": "UP",
+    "SUBIR": "UP",
+    "SUBE": "UP",
+    "ABAJO": "DOWN",
+    "BAJAR": "DOWN",
+    "BAJA": "DOWN",
+    "DENTR": "INSIDE",
+    "ADENT": "INSIDE",
+    "METER": "INSIDE",
+    "METE": "INSIDE",
+    "FUERA": "OUTSIDE",
+    "AFUER": "OUTSIDE",
+    "SALIR": "OUTSIDE",
+    "SAL": "OUTSIDE",
+    "INGRE": "ENTER",
+    "PASAR": "ENTER",
+    "VOLVE": "BACK",
+    "VUELV": "BACK",
+    "ATRAS": "BACK",
+    "REGRE": "BACK",
+    "RETRO": "BACK",
+    "MIRAR": "LOOK",
+    "MIRA": "LOOK",
+    "OBSER": "LOOK",
+    "VER": "LOOK",
+    "M": "LOOK",
+    "GATEA": "CRAWL",
+    "ARRAS": "CRAWL",
+    "CRUZA": "CROSS",
+    "ADELA": "FORWARD",
+    "AVANZ": "FORWARD",
+    "SEGUI": "FORWARD",
+    "SIGUE": "FORWARD",
+    "IZQUI": "LEFT",
+    "IZQ": "LEFT",
+    "DEREC": "RIGHT",
+    "DER": "RIGHT",
+    "CUEVA": "CAVE",
+    "ARROY": "STREAM",
+    "RIACH": "STREAM",
+    "EMBAL": "RESERVOIR",
+    "DEPOS": "RESERVOIR",
+    "CONCH": "SHELLROOM",
+    "COLCH": "BEDQUILT",
+    "EDRED": "BEDQUILT",
+    "HONDO": "DEPRESSION",
+    "OFICI": "OFFICE",
+    "CASA": "MOT_12",
+    "EDIFI": "MOT_12",
+    "CASIT": "MOT_12",
+    "COLIN": "MOT_2",
+    "LOMA": "MOT_2",
+    "CAMIN": "MOT_2",
+    "VALLE": "MOT_9",
+    "VAGUA": "MOT_9",
+    "BOSQU": "MOT_6",
+    "ESCAL": "MOT_10",
+    "BARRA": "MOT_13",
+    "BIFUR": "MOT_15",
+    "LECHO": "MOT_16",
+    "ADOQU": "MOT_18",
+    "SUPER": "MOT_20",
+    "OSCUR": "MOT_22",
+    "PASAD": "MOT_23",
+    "TUNEL": "MOT_23",
+    "BAJO": "MOT_24",
+    "CANON": "MOT_25",
+    "GIGAN": "MOT_27",
+    "VISTA": "MOT_28",
+    "POZO": "MOT_31",
+    "SIMA": "MOT_31",
+    "EXTER": "MOT_32",
+    "GRIET": "MOT_33",
+    "HENDI": "MOT_33",
+    "PELDA": "MOT_34",
+    "CUPUL": "MOT_35",
+    "SALON": "MOT_38",
+    "SALA": "MOT_38",
+    "SALTA": "MOT_39",
+    "CORRI": "MOT_4",
+    "ESCOM": "MOT_51",
+    "AGUJE": "MOT_52",
+    "HOYO": "MOT_52",
+    "PARED": "MOT_53",
+    "MURO": "MOT_53",
+    "ROTO": "MOT_54",
+    "TREPA": "MOT_56",
+    "SUELO": "MOT_58",
+    "PISO": "MOT_58",
+    "CUART": "MOT_59",
+    "HABIT": "MOT_59",
+    "RANUR": "MOT_60",
+    "LOSA": "MOT_61",
+    "SECRE": "MOT_66"
+  },
+  "actions": {
+    "COGER": "CARRY",
+    "COGE": "CARRY",
+    "TOMAR": "CARRY",
+    "TOMA": "CARRY",
+    "AGARR": "CARRY",
+    "LLEVA": "CARRY",
+    "RECOG": "CARRY",
+    "SOLTA": "DROP",
+    "SUELT": "DROP",
+    "DEJAR": "DROP",
+    "DEJA": "DROP",
+    "TIRAR": "DROP",
+    "TIRA": "DROP",
+    "ABRIR": "UNLOCK",
+    "ABRE": "UNLOCK",
+    "DESBL": "UNLOCK",
+    "DESTR": "UNLOCK",
+    "CERRA": "LOCK",
+    "CIERR": "LOCK",
+    "BLOQU": "LOCK",
+    "TRABA": "LOCK",
+    "ENCEN": "LIGHT",
+    "ENCIE": "LIGHT",
+    "PREND": "LIGHT",
+    "ILUMI": "LIGHT",
+    "APAGA": "EXTINGUISH",
+    "BEBER": "DRINK",
+    "BEBE": "DRINK",
+    "COMER": "EAT",
+    "COME": "EAT",
+    "LLENA": "FILL",
+    "RELLE": "FILL",
+    "VERTE": "POUR",
+    "VIERT": "POUR",
+    "VACIA": "POUR",
+    "REGAR": "POUR",
+    "RIEGA": "POUR",
+    "ECHAR": "POUR",
+    "ECHA": "POUR",
+    "ATACA": "ATTACK",
+    "MATAR": "ATTACK",
+    "MATA": "ATTACK",
+    "GOLPE": "ATTACK",
+    "LUCHA": "ATTACK",
+    "LANZA": "THROW",
+    "ARROJ": "THROW",
+    "ALIME": "FEED",
+    "DAR": "FEED",
+    "DESPE": "WAKE",
+    "DESPI": "WAKE",
+    "ESCUC": "LISTEN",
+    "OIR": "LISTEN",
+    "OYE": "LISTEN",
+    "FROTA": "RUB",
+    "LIMPI": "RUB",
+    "AGITA": "WAVE",
+    "ONDEA": "WAVE",
+    "BLAND": "WAVE",
+    "ROMPE": "BREAK",
+    "QUEBR": "BREAK",
+    "VOLAR": "FLY",
+    "VUELA": "FLY",
+    "DETON": "BLAST",
+    "DINAM": "BLAST",
+    "LEER": "READ",
+    "LEE": "READ",
+    "DECIR": "SAY",
+    "DI": "SAY",
+    "PRONU": "SAY",
+    "HABLA": "SAY",
+    "CAVAR": "DIG",
+    "CAVA": "DIG",
+    "EXCAV": "DIG",
+    "NADAR": "SWIM",
+    "NADA": "SWIM",
+    "DOMAR": "TAME",
+    "DOMA": "TAME",
+    "AMANS": "TAME",
+    "BUSCA": "FIND",
+    "ENCON": "FIND",
+    "AYUDA": "HELP",
+    "SOCOR": "HELP",
+    "INSTR": "INFO",
+    "INV": "INVENTORY",
+    "PUNTU": "SCORE",
+    "PUNTO": "SCORE",
+    "MARCA": "SCORE",
+    "ABAND": "QUIT",
+    "TERMI": "QUIT",
+    "FIN": "QUIT",
+    "GUARD": "SAVE",
+    "GRABA": "SAVE",
+    "CARGA": "RESUME",
+    "REANU": "RESUME",
+    "RESTA": "RESUME",
+    "BREVE": "BRIEF",
+    "CORTO": "BRIEF",
+    "NOTIC": "NEWS",
+    "NOVED": "NEWS",
+    "SI": "YES",
+    "PARAR": "STOP",
+    "DETEN": "STOP",
+    "ALTO": "STOP",
+    "GRACI": "THANKYOU",
+    "MAGO": "WIZARD",
+    "HECHI": "WIZARD",
+    "ARBOL": "TREE",
+    "NIEBL": "MIST",
+    "BRUMA": "MIST",
+    "PERDI": "LOST",
+    "IR": "GO",
+    "VE": "GO",
+    "ANDAR": "GO",
+    "ANDA": "GO"
+  },
+  "objects": {
+    "KEYS": [
+      "llaves",
+      "llave",
+      "manojo"
+    ],
+    "LAMP": [
+      "lampara",
+      "linterna",
+      "farol"
+    ],
+    "GRATE": [
+      "reja",
+      "verja"
+    ],
+    "CAGE": [
+      "jaula",
+      "mimbre"
+    ],
+    "ROD": [
+      "vara",
+      "bastoncillo"
+    ],
+    "ROD2": [
+      "vara",
+      "bastoncillo"
+    ],
+    "STEPS": [
+      "escalones",
+      "escalon",
+      "gradas"
+    ],
+    "BIRD": [
+      "pajaro",
+      "pajarillo",
+      "ave"
+    ],
+    "DOOR": [
+      "puerta"
+    ],
+    "PILLOW": [
+      "almohada",
+      "cojin",
+      "terciopelo"
+    ],
+    "SNAKE": [
+      "serpiente",
+      "culebra",
+      "vibora"
+    ],
+    "FISSURE": [
+      "fisura"
+    ],
+    "OBJ_13": [
+      "tablilla"
+    ],
+    "CLAM": [
+      "almeja"
+    ],
+    "OYSTER": [
+      "ostra"
+    ],
+    "MAGAZINE": [
+      "revista",
+      "ejemplar",
+      "numero"
+    ],
+    "DWARF": [
+      "enano",
+      "enanos"
+    ],
+    "KNIFE": [
+      "cuchillo",
+      "cuchillos",
+      "daga"
+    ],
+    "FOOD": [
+      "comida",
+      "raciones",
+      "racion",
+      "viveres"
+    ],
+    "BOTTLE": [
+      "botella",
+      "frasco"
+    ],
+    "WATER": [
+      "agua"
+    ],
+    "OIL": [
+      "aceite"
+    ],
+    "MIRROR": [
+      "espejo"
+    ],
+    "PLANT": [
+      "planta",
+      "judias",
+      "habichuelas"
+    ],
+    "PLANT2": [
+      "planta"
+    ],
+    "OBJ_26": [
+      "estalactita"
+    ],
+    "OBJ_27": [
+      "figura",
+      "sombra",
+      "ventana"
+    ],
+    "AXE": [
+      "hacha"
+    ],
+    "OBJ_29": [
+      "dibujos",
+      "pinturas",
+      "grabados"
+    ],
+    "OBJ_30": [
+      "pirata",
+      "genio",
+      "djin"
+    ],
+    "DRAGON": [
+      "dragon"
+    ],
+    "CHASM": [
+      "abismo",
+      "precipicio"
+    ],
+    "TROLL": [
+      "trol"
+    ],
+    "TROLL2": [
+      "trol"
+    ],
+    "BEAR": [
+      "oso"
+    ],
+    "MESSAG": [
+      "mensaje"
+    ],
+    "VOLCANO": [
+      "volcan",
+      "geiser"
+    ],
+    "VEND": [
+      "maquina",
+      "expendedora"
+    ],
+    "BATTERY": [
+      "pilas",
+      "pila",
+      "baterias",
+      "bateria"
+    ],
+    "OBJ_40": [
+      "musgo",
+      "cortinas",
+      "tapiz"
+    ],
+    "OGRE": [
+      "ogro"
+    ],
+    "URN": [
+      "urna"
+    ],
+    "CAVITY": [
+      "cavidad",
+      "hueco"
+    ],
+    "BLOOD": [
+      "sangre"
+    ],
+    "RESER": [
+      "represa"
+    ],
+    "RABBITFOOT": [
+      "apendice",
+      "pata",
+      "conejo"
+    ],
+    "OBJ_47": [
+      "barro",
+      "lodo"
+    ],
+    "OBJ_48": [
+      "nota",
+      "papel"
+    ],
+    "SIGN": [
+      "letrero",
+      "cartel"
+    ],
+    "NUGGET": [
+      "oro",
+      "pepita"
+    ],
+    "OBJ_51": [
+      "diamantes",
+      "diamante"
+    ],
+    "OBJ_52": [
+      "plata",
+      "lingotes",
+      "lingote"
+    ],
+    "OBJ_53": [
+      "joyas",
+      "joya",
+      "alhajas"
+    ],
+    "COINS": [
+      "monedas",
+      "moneda"
+    ],
+    "CHEST": [
+      "cofre",
+      "baul",
+      "tesoro"
+    ],
+    "EGGS": [
+      "huevos",
+      "huevo",
+      "nido"
+    ],
+    "TRIDENT": [
+      "tridente"
+    ],
+    "VASE": [
+      "jarron",
+      "vasija",
+      "tiestos",
+      "ceramica"
+    ],
+    "EMERALD": [
+      "esmeralda"
+    ],
+    "PYRAMID": [
+      "piramide",
+      "platino"
+    ],
+    "PEARL": [
+      "perla"
+    ],
+    "RUG": [
+      "alfombra",
+      "persa",
+      "tapete"
+    ],
+    "OBJ_63": [
+      "especias",
+      "especia"
+    ],
+    "CHAIN": [
+      "cadena"
+    ],
+    "RUBY": [
+      "rubi"
+    ],
+    "JADE": [
+      "jade",
+      "collar"
+    ],
+    "AMBER": [
+      "ambar",
+      "gema"
+    ],
+    "SAPPH": [
+      "zafiro"
+    ],
+    "OBJ_69": [
+      "ebano",
+      "estatuilla"
+    ]
+  }
+}

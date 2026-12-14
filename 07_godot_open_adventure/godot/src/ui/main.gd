@@ -8,6 +8,7 @@ var illustration: IllustrationView
 var map_view: MapView
 var status_label: Label
 var title_label: Label
+var subtitle_label: Label
 
 var debug_mode: bool = false
 var _normal_interface: MarginContainer
@@ -50,11 +51,11 @@ func _build_layout() -> void:
 	title_label.add_theme_color_override("font_color", Color(0.92, 0.85, 0.6))
 	root.add_child(title_label)
 
-	var subtitle := Label.new()
-	subtitle.text = world.ui("subtitle")
-	subtitle.add_theme_font_size_override("font_size", 12)
-	subtitle.add_theme_color_override("font_color", Color(0.65, 0.68, 0.72))
-	root.add_child(subtitle)
+	subtitle_label = Label.new()
+	subtitle_label.text = world.ui("subtitle")
+	subtitle_label.add_theme_font_size_override("font_size", 12)
+	subtitle_label.add_theme_color_override("font_color", Color(0.65, 0.68, 0.72))
+	root.add_child(subtitle_label)
 
 	illustration = IllustrationView.new(world)
 	root.add_child(illustration)
@@ -195,6 +196,7 @@ func _refresh_status() -> void:
 	var location_id := interpreter.state.current_location
 	var where := location_id.replace("LOC_", "")
 	title_label.text = "%s · %s" % [world.ui("title"), where]
+	subtitle_label.text = world.ui("subtitle")
 	status_label.text = "%s · %s · turno %d · %s" % [
 		world.chapter_title,
 		where,

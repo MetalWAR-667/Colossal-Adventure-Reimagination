@@ -14,13 +14,46 @@ var _action_lookup: Dictionary = {}
 
 func _init(world: WorldData) -> void:
 	for word in world.motion_verbs.keys():
-		_motion_lookup[String(word).to_upper()] = String(world.motion_verbs[word])
+		_motion_lookup[normalize_word(String(word))] = String(world.motion_verbs[word])
 	for word in world.action_verbs.keys():
-		_action_lookup[String(word).to_upper()] = String(world.action_verbs[word])
+		_action_lookup[normalize_word(String(word))] = String(world.action_verbs[word])
+	for word in world.l10n_parser_motions.keys():
+		var key := normalize_word(String(word))
+		if not _motion_lookup.has(key):
+			_motion_lookup[key] = String(world.l10n_parser_motions[word])
+	for word in world.l10n_parser_actions.keys():
+		var key := normalize_word(String(word))
+		if not _action_lookup.has(key):
+			_action_lookup[key] = String(world.l10n_parser_actions[word])
+
+
+static func normalize_word(word: String) -> String:
+	var s := word.strip_edges().to_upper()
+	var folded := ""
+	for i in range(s.length()):
+		var ch := s[i]
+		match ch:
+			"Á", "À", "Ä", "Â":
+				folded += "A"
+			"É", "È", "Ë", "Ê":
+				folded += "E"
+			"Í", "Ì", "Ï", "Î":
+				folded += "I"
+			"Ó", "Ò", "Ö", "Ô":
+				folded += "O"
+			"Ú", "Ù", "Ü", "Û":
+				folded += "U"
+			"Ñ":
+				folded += "N"
+			"Ç":
+				folded += "C"
+			_:
+				folded += ch
+	return folded
 
 
 static func stem(word: String) -> String:
-	var trimmed := word.strip_edges().to_upper()
+	var trimmed := normalize_word(word)
 	if trimmed.length() <= STEM_LENGTH:
 		return trimmed
 	return trimmed.substr(0, STEM_LENGTH)
@@ -68,7 +101,7 @@ func has_action_fallback(command: Command) -> bool:
 func tokenize(line: String) -> PackedStringArray:
 	var tokens := PackedStringArray()
 	var cleaned := line.to_upper()
-	for separator in [".", ",", "!", "?", ";", ":", "\"", "'"]:
+	for separator in [".", ",", "!", "?", "¡", "¿", ";", ":", "\"", "'"]:
 		cleaned = cleaned.replace(separator, " ")
 	for token in cleaned.split(" ", false):
 		tokens.append(token)
