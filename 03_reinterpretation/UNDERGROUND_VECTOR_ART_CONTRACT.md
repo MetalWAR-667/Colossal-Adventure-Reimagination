@@ -29,6 +29,7 @@ La base cálida de cuaderno (`#f8efdc`) y la tinta `#333d37` se mantienen como a
 | **Agua subterránea y embalse** | `#9bc9cc`, `#66a8ae`, `#4a858d` | `LOC_WATERFALL`, `LOC_RESERVOIR`, `LOC_RESBOTTOM`, `LOC_SMALLPIT` |
 | **Volcán, lava y azufre** | `#e5a64e`, `#d96b43`, `#9c4333`, `#cfc178` | `LOC_BREATHTAKING`, `LOC_WARMWALLS`, `LOC_BOULDERS2` |
 | **Madera, hierro y salas construidas** | `#92745a`, `#8f5c47`, `#737b78` | `DOOR`, `LOC_NE`, `LOC_SW`, `LOC_ANTEROOM`, puentes y vagonetas |
+| **Oscuridad (`PITCH_DARK`)** | `#242b27`, `#333d37`, `#3e4942`, `#4e5b53` | Escena común cuando el jugador está sin luz |
 
 ---
 
@@ -57,5 +58,7 @@ A partir de `CAR-ART-006`, el runtime no hardcodea rutas ni estados por sala en 
 
 Candidatos naturales para `state_bindings` en producción subterránea: `FISSURE` (`LOC_EASTBANK` / `LOC_WESTBANK`), `PLANT` (`LOC_WESTPIT` / `LOC_WESTEND` / `LOC_EASTEND`), `RESER` (`LOC_RESERVOIR`), `CHASM` (`LOC_SWCHASM` / `LOC_NECHASM`), `VEND` (`LOC_DEADEND13`), `MIRROR` (`LOC_MIRRORCANYON`) y `DOOR` (`LOC_IMMENSE`).
 
-> [!NOTE]
-> La representación visual de oscuridad (`PITCH_DARK` cuando el jugador no lleva luz) queda abierta a decisión humana expresa antes de iniciar la producción en lote; mientras tanto se mantiene la regla de `CH01_VECTOR_ART_CONTRACT.md` (los fondos no implementan la oscuridad del motor).
+Decisiones cerradas para los lotes `CAR-ART-007` a `CAR-ART-011`:
+- **Oscuridad (`PITCH_DARK`):** escena común enlazada mediante `"dark_scene": "PITCH_DARK"` en `vector_manifest.json` cuando `interpreter._is_dark_here()` es verdadero.
+- **`LOC_DIFFERENT1..11`:** 11 variaciones distintas en `CAR-ART-010`.
+- **Variantes de estado ambiental (`FISSURE`, `PLANT`, `DOOR`, `RESER`, `MIRROR`, `CHASM`, `VEND`):** diferidas al corte final de pulido `CAR-ART-011`.

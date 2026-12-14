@@ -203,7 +203,9 @@ func _refresh_status() -> void:
 		interpreter.state.turn,
 		world.ui("turn_line").replace("{turn}", str(interpreter.state.turn)),
 	]
-	var visual_state := illustration.resolve_visual_state(location_id, interpreter.state)
+	var loc := world.location(location_id)
+	var is_dark := interpreter._is_dark_here() and not (loc != null and loc.is_forced())
+	var visual_state := illustration.resolve_visual_state(location_id, interpreter.state, is_dark)
 	illustration.show_room(location_id, visual_state)
 	if debug_mode:
 		illustration.complete_pending()

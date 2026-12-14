@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-ART-006` (data-driven vector manifest & underground art contract on top of `CAR-L10N-005`); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-ART-007` (Batch 1 vector art: 24 CH_ENTRY/CH_CENTRAL rooms + PITCH_DARK); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

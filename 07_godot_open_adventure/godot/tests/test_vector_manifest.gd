@@ -24,7 +24,8 @@ func _initialize() -> void:
 	check(int(manifest.get("schema_version", 0)) == 1, "schema_version == 1")
 
 	var scenes: Dictionary = manifest.get("scenes", {})
-	check(scenes.size() == 12, "12 CH_01 progressive scenes in manifest")
+	check(scenes.size() >= 37, "37+ progressive scenes in manifest")
+	check(String(manifest.get("dark_scene", "")) == "PITCH_DARK", "dark_scene == PITCH_DARK")
 	check(not scenes.has("LOC_GRATE"), "LOC_GRATE is bound by state, not static scene")
 	var bindings: Dictionary = manifest.get("state_bindings", {})
 	check(bindings.has("LOC_GRATE"), "LOC_GRATE present in state_bindings")
@@ -56,6 +57,8 @@ func _initialize() -> void:
 	state.set_state("GRATE", "GRATE_OPEN")
 	check(view.resolve_visual_state("LOC_GRATE", state) == "GRATE_OPEN", "resolve_visual_state LOC_GRATE updated")
 	check(view.resolve_visual_state("LOC_START", state) == "", "resolve_visual_state unbound room is empty")
+	check(view.resolve_visual_state("LOC_DEBRIS", state, true) == "PITCH_DARK", "resolve_visual_state dark room returns PITCH_DARK")
+	check(view.resolve_scene_id("LOC_DEBRIS", "PITCH_DARK") == "PITCH_DARK", "resolve_scene_id PITCH_DARK returns PITCH_DARK")
 
 	# 4. Data-driven extensibility (synthetic alias & state binding in memory)
 	view.progressive_sources["LOC_ALIKE"] = "res://fake/loc_alike.json"

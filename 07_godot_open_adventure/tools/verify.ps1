@@ -163,5 +163,9 @@ if ($LASTEXITCODE -ne 0) { Fail "the GRATE artwork differs from its authored geo
 if ($LASTEXITCODE -ne 0) { Fail "the GRATE state-art tests failed" }
 & $Godot --headless --path $project --script res://tests/test_vector_manifest.gd
 if ($LASTEXITCODE -ne 0) { Fail "the vector manifest tests failed" }
+& $Python (Join-Path $here "build_art_batch1.py") --check
+if ($LASTEXITCODE -ne 0) { Fail "the Batch 1 vector artwork differs from its authored geometry" }
+& $Godot --headless --path $project --script res://tests/test_art_batch1.gd
+if ($LASTEXITCODE -ne 0) { Fail "the Batch 1 vector-art tests failed" }
 
 Write-Host "ALL CHECKS PASSED" -ForegroundColor Green

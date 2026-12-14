@@ -22,6 +22,7 @@ const PROGRESSIVE_SOURCES := {
 var world: WorldData
 var playback: Control
 var progressive_sources: Dictionary = PROGRESSIVE_SOURCES.duplicate()
+var dark_scene_id: String = ""
 var scene_aliases: Dictionary = {}
 var prefix_aliases: Array[Dictionary] = [{"prefix": "LOC_FOREST", "target": "LOC_FOREST"}]
 var state_bindings: Dictionary = {
@@ -58,6 +59,7 @@ func load_manifest(path: String = MANIFEST_PATH) -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parsed
+	dark_scene_id = String(data.get("dark_scene", ""))
 	var scenes_raw: Variant = data.get("scenes", {})
 	if typeof(scenes_raw) == TYPE_DICTIONARY and not (scenes_raw as Dictionary).is_empty():
 		progressive_sources.clear()
@@ -83,7 +85,9 @@ func load_manifest(path: String = MANIFEST_PATH) -> bool:
 	return true
 
 
-func resolve_visual_state(location_id: String, state: GameState) -> String:
+func resolve_visual_state(location_id: String, state: GameState, is_dark: bool = false) -> String:
+	if is_dark and not dark_scene_id.is_empty() and progressive_sources.has(dark_scene_id):
+		return dark_scene_id
 	if state == null or not state_bindings.has(location_id):
 		return ""
 	var binding: Dictionary = state_bindings[location_id]
@@ -94,6 +98,8 @@ func resolve_visual_state(location_id: String, state: GameState) -> String:
 
 
 func resolve_scene_id(location_id: String, visual_state: String = "") -> String:
+	if not dark_scene_id.is_empty() and visual_state == dark_scene_id and progressive_sources.has(dark_scene_id):
+		return dark_scene_id
 	if state_bindings.has(location_id) and not visual_state.is_empty():
 		var binding: Dictionary = state_bindings[location_id]
 		var variants: Variant = binding.get("variants", {})
