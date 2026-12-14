@@ -111,17 +111,17 @@ func _test_dialogue_and_limits() -> void:
 	_kill_by_destination(e)
 	check(e.state.death_count == 3 and not e.state.finished, "third death still asks final obituary question")
 	lines = e.submit("yes")
-	check(e.state.finished and e.state.session_phase == GameState.SessionPhase.FINISHED and lines == [String(e.world.obituaries[2]["yes_response"])], "third affirmative gets final response then ends")
+	check(e.state.finished and e.state.session_phase == GameState.SessionPhase.FINISHED and lines.size() > 1 and lines[0] == String(e.world.obituaries[2]["yes_response"]) and "\n".join(lines).contains("out of a possible"), "third affirmative gets final response then ends with score")
 	var location := e.state.current_location
 	check(e.submit("NORTH").is_empty() and e.state.current_location == location, "finished game rejects further movement")
 	e = fixture(["LOC_PITTOP", "LOC_NECKBROKE"], "LOC_PITTOP")
 	_kill_by_destination(e)
 	lines = e.submit("no")
-	check(e.state.finished and lines == [e.world.message("OK_MAN")], "negative reply ends without reincarnation")
+	check(e.state.finished and lines.size() > 1 and lines[0] == e.world.message("OK_MAN") and "\n".join(lines).contains("out of a possible"), "negative reply ends without reincarnation with score")
 	e = fixture(["LOC_PITTOP", "LOC_NECKBROKE"], "LOC_PITTOP")
 	e.state.cave_closing = true
 	lines = _kill_by_destination(e)
-	check(e.state.finished and e.state.death_count == 1 and lines == [e.world.message("DEATH_CLOSING")], "closing-cave fixture terminates without an obituary question")
+	check(e.state.finished and e.state.death_count == 1 and lines.size() > 1 and lines[0] == e.world.message("DEATH_CLOSING") and "\n".join(lines).contains("out of a possible"), "closing-cave fixture terminates without an obituary question")
 
 
 func _test_reincarnation_objects() -> void:

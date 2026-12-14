@@ -1,12 +1,10 @@
-# 07 — Reconstrucción en Godot 4.7 (Capítulo 01: El Mundo de la Superficie)
+# 07 — Reconstrucción en Godot 4.7 (Open Adventure completo / Arte CH_01)
 
-**Estado:** CAPÍTULO 01 JUGABLE / VERIFICADO EN HEADLESS — revisión humana pendiente.
+**Estado:** MAPA COMPLETO HABILITADO (185 salas, CH_01–CH_11) / VERIFICADO EN HEADLESS — revisión humana integral pendiente.
 **Origen de los datos:** Open Adventure (Eric S. Raymond), BSD-2-Clause.
-**Mapa de referencia:** `06_reconstruccion_drawio/output/Open_Adventure_World_V3.drawio`, página `01 — Surface World` (`CH_SURFACE`).
+**Mapa de referencia:** `06_reconstruccion_drawio/output/Open_Adventure_World_V3.drawio`, página `01 — Surface World` (`CH_SURFACE`) y proyección estructural completa (`structural_world.json`).
 
-Este corte reconstruye en Godot 4.7 el primer capítulo de la aventura, tomando
-como única autoridad de datos el YAML de Open Adventure y como referencia
-visual el diagrama `.io` ya publicado en el repositorio.
+Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure (capítulos CH_01–CH_11) con presentación visual y localización en español para el capítulo 01 («Surface World»), tomando como única autoridad de datos el YAML de Open Adventure y como referencia visual el diagrama `.io` publicado en el repositorio.
 
 ## Qué contiene
 
@@ -105,11 +103,17 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
 
 - El mapa completo (185 salas, capítulos CH_01–CH_11) está habilitado y es
   jugable. El cierre de la cueva (`closecheck`), el endgame (`BLAST`) y la
-  puntuación completa de `score.c` están implementados. Lo que resta fuera del
-  alcance es el sonido y las ilustraciones de los capítulos posteriores al 01.
+  puntuación completa de `score.c` están implementados. Quedan fuera del
+  alcance el sonido y las ilustraciones/l10n de los capítulos posteriores al 01.
+- Puzzles secundarios de tesoros aún sin handler dedicado en `interpreter.gd`:
+  `CLAM`/`OYSTER` (`PEARL`), `RUB URN` (`AMBER`), `WAVE ROD` sobre `BIRD`
+  (`JADE`), `FLY`/`LOC_LEDGE` (`SAPPH`) y `UNLOCK CHAIN` (`CHAIN`).
+- Disparadores de puntuación aún sin conectar en runtime: `hints_used`
+  (sistema de pistas), `novice` (respuesta a instrucciones iniciales) y
+  `clshnt` (lectura de pista endgame).
 - `LOC_LEDGE` no tiene ninguna regla de entrada en el YAML entero, ni dentro
   del capítulo ni fuera de él; el zafiro queda por tanto inaccesible en este
-  corte. Se deja como está en la fuente, sin inventar la regla que falta.
+  corte sin `FLY`. Se deja como está en la fuente, sin inventar la regla que falta.
 - `LOC_SEWER` es un callejón sin salida en el YAML (su única regla es el
   retorno implícito); así se comporta.
 - Las ilustraciones son una primera pasada: 11 escenas en trazo vectorial con
@@ -120,10 +124,3 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
   estado de enanos y pirata, turnos, muertes, puntuación, flags de cierre y
   pistas, y el estado del LCG) y persiste bajo `user://`, de modo que una sesión
   restaurada reproduce la misma secuencia aleatoria. No hay sonido.
-
-## Licencias
-
-- Código de datos y lógica: trabajo original de este repositorio.
-- Datos del dungeon: Open Adventure, BSD-2-Clause (Eric S. Raymond).
-- Ilustraciones y textos en español: originales de este proyecto.
-- Detalle en [PROVENANCE.md](PROVENANCE.md).

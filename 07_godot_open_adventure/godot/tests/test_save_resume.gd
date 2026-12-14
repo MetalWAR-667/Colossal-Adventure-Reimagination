@@ -70,6 +70,7 @@ func _initialize() -> void:
 	check(first.state.is_carried("LAMP") and first.state.is_carried("KEYS"),
 		"resume restores the carried inventory")
 	check(first.state.turn == saved_turn, "resume restores the turn count")
+	check(first.state.saved == 5, "resume preserves the 5-point save penalty")
 	check(first.rng.state == saved_lcg, "resume restores the LCG state")
 	check(not _output_text(resume_output).is_empty(),
 		"resume re-describes the restored location")
@@ -77,6 +78,7 @@ func _initialize() -> void:
 	# --- determinism: a restored session repeats the same random sequence ---
 	var second := _new_interpreter()
 	second.submit("resume " + save_name)
+	check(second.state.saved == 5, "a fresh session resuming the save retains the 5-point save penalty")
 	var third := _new_interpreter()
 	third.submit("resume " + save_name)
 	var identical := true
@@ -118,8 +120,22 @@ func _initialize() -> void:
 	check(fresh.state.turn == before_turn2 + 1,
 		"a rejected malformed resume consumes exactly one input turn")
 
+	# --- mixed-case and dotted filename preservation ---------------------
+	var mixed_name := "Car_Core_009.sav"
+	var mixed_path := "user://car_core_009.sav"
+	if FileAccess.file_exists(mixed_path):
+		DirAccess.remove_absolute(mixed_path)
+	var mixed := _new_interpreter()
+	mixed.submit("in")
+	mixed.submit("save " + mixed_name)
+	check(FileAccess.file_exists(mixed_path), "save preserves dotted filename normalized to lowercase")
+	mixed.submit("out")
+	mixed.submit("resume " + mixed_name)
+	check(mixed.state.current_location == "LOC_BUILDING" and mixed.state.saved == 5,
+		"resume restores dotted mixed-case save and its save penalty")
+
 	# Clean up the temporary saves this test created.
-	for path in [save_path, corrupt_path]:
+	for path in [save_path, corrupt_path, mixed_path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 

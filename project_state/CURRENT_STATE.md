@@ -1,8 +1,8 @@
 # Current State — Colossal Adventure: Reimagination
 
 **Document status:** `CURRENT / REVIEW`
-**Documentation task:** `CAR-DOC-001` — closed and published
-**Observed state at CAR-AUTO-001 preflight (2026-10-25):** local `main` at `176492ab13f418414c18df6775ec28cabaa88122`; four CAR-AUTO-001 commits ahead of local `origin/main` at `b5623864d11e0081096df5e4a61900a5ef4bc4a6`. Remote not queried live.
+**Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
+**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-009-POST` (audit remediation on top of `2dd1a8e`); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
@@ -315,19 +315,21 @@ baseline. See the retrospective
   resolved naturally (LOC_NOMAKE now playable -> death matches death-jump.chk).
   README frontier table replaced with full-map coverage. See the
   [record](changes/car_core_008_ch05_11_full_map/CHANGE.md).
-- CAR-CORE-009: `CLOSED / PASS` on 2026-12-14 — cave closing, endgame, full
-  scoring, croak and save/resume. Ported `closecheck` (clock1/clock2 warning and
-  definitive closure with repository transport) and the `BLAST` endgame
-  (splatter/defeat/victory); extended scoring to 100% of `score.c` (deposited +
-  seen treasures, dflag, closing, blast bonus, death and saved penalties,
-  Witt's End magazine, hint deductions) with the 428-point victory and 430
-  maximum verified; completed croak object loss and reincarnation limits; added
-  full session serialization (including the LCG state) for `SAVE`/`RESUME` under
-  `user://`. Declared divergence: the reconstructed build has
-  `SAVERESUME_DISABLED`, so save/resume is a deliberate project extension. New
-  tests: endgame428 oracle (10) and save/resume round-trip (20). verify.ps1
-  ALL CHECKS PASSED; run_tests.gd 1522 checks. See the
+- CAR-CORE-009: `CLOSED / PASS` (with subsequent `CAR-CORE-009-POST` audit
+  remediation) on 2026-12-14 — cave closing, endgame, full scoring, croak and
+  save/resume. See the
   [record](changes/car_core_009_closecheck_endgame_scoring_save/CHANGE.md).
+- CAR-CORE-009-POST: `CLOSED / PASS` on 2026-12-14 — audit remediation on
+  `2dd1a8e`. Disambiguated `ROD` vs `ROD2` by presence in `_resolve_object_id`,
+  fixed `state.saved` persistence and lowercase save filenames in `SAVE`/`RESUME`,
+  connected treasure discovery (`_mark_found`, `seenbigwords`) in
+  `_describe_current`, added `cave_closing`/`panic` guards, `foobar` turn
+  decay, `VASE_BROKEN` deposit exclusion, and `_terminate_endgame()` on
+  `croak`. Added full playable `closecheck` -> `BLAST` and `SAVE`/`RESUME`
+  regression coverage and registered the 3 previously orphaned Godot suites in
+  `verify.ps1`. Reconciled `README.md`, `07_godot_open_adventure/README.md`, and
+  `CURRENT_STATE.md`. See the
+  [record](changes/car_core_009_post_audit_remediation/CHANGE.md).
 
 ## ACTIVE
 
@@ -337,26 +339,21 @@ No active implementation cut is recorded.
 
 These items are not authorized implementation cuts:
 
-- CAR-CORE-002 / R5C — Magic Transit & Word Connections: `PROPOSED / NOT AUTHORIZED`.
-  (Enabling `LOC_FOOF1`, `LOC_FOOF2` and bidirectional `XYZZY` transport).
-- Human graphical and gameplay-experience review of chapter 01.
+- Human graphical and gameplay-experience review of chapter 01 and full-map play.
 - Final artistic polish of `GRATE_OPEN`, accepted provisionally by the human
   in CAR-ART-005 and reserved for the project's final art review.
+- Sound effects and vector illustrations / Spanish l10n for chapters 02–11.
+- Remaining secondary treasure puzzle handlers (`CLAM`/`OYSTER` `PEARL`,
+  `RUB URN` `AMBER`, `JADE`, `FLY`/`LOC_LEDGE` `SAPPH`, `UNLOCK CHAIN`) and
+  runtime triggers for `hints_used`, `novice`, and `clshnt`.
 - Effective integration of project tests with GUT.
-- Selection of the next playable cut.
-- Expansion beyond chapter 01; chapters 02–11 are not implemented.
 - Further UX improvements beyond the recorded CAR-ART-001 direction, subject
   to existing project evidence and a separately approved scope.
-- CAR-CORE-001 CUT E — `PROPOSED / NOT AUTHORIZED`: historical dwarf and
-  pirate actor state and movement over the isolated simulation graph.
 - Final UI polish/resizing, possible hiding of the main graph after development,
   graph legibility at 1280 × 720 and the approximately 1.571 s initial
   preparation cost remain future work. Acceptance of CAR-ART-003 does not
   authorize these changes or open new cuts.
 - Replay/revisit policy beyond immediate revisits remains a separate decision.
-- CH_02 playable integration remains blocked by the global runtime dependencies
-  identified in CAR-CORE-001. Chapters beyond CH_01 are not implemented or
-  authorized.
 
 CAR-ART-004's **2.084–3.271 s** preparation time for its nine new illustrations
 is a measured limitation from the test machine; it was not optimized in the
@@ -392,25 +389,10 @@ Known style diagnostics, not demonstrated functional regressions:
 
 ## Next Decision Gate
 
-CAR-CORE-002 / R5A is closed with CLOSED / PASS.
-CAR-CORE-002 / R5A-POST is closed with CLOSED / VERIFIED / RECONCILED.
-CAR-CORE-002 / R5B is closed with CLOSED / PASS.
-CAR-CORE-002 / R5B-POST is closed with CLOSED / VERIFIED — R5B METRICS RECONCILED.
-CAR-CORE-002 / R5C — Magic Transit & Word Connections (LOC_FOOF1) is closed with CLOSED / PASS.
-CAR-CORE-002 / R6 — Visual Debug Graph in Godot (MapView) is closed with CLOSED / PASS.
-CAR-CORE-002 / R7 — Full CH_02 Hall of Mists Reconstruction is closed with CLOSED / PASS.
-**CAR-CORE-005 / R1 — CH_03 Central Complex / Hall of the Mountain King Transition: PROPOSED / NOT AUTHORIZED**
-is the next dependency cut; it requires explicit human authorization.
-CAR-ART-005 is closed with documented follow-up: `GRATE_OPEN` polish remains
-pending final artistic review; its accepted state selection and integration are
-closed. CAR-CORE-001 CUT A is closed for the global data contract only.
-CAR-CORE-001 CUT B is closed within its documented travel/dependency boundary.
-CAR-CORE-001 CUT C is closed within its documented darkness/lamp/death-pending
-boundary. CAR-CORE-001 CUT D is closed within its documented historical death,
-reincarnation and survival-score boundary. **CAR-CORE-001 CUT E — PROPOSED /
-NOT AUTHORIZED** is the next dependency cut for actor simulation; it requires
-its own explicit authorization.
-CH_02 remains blocked for
-playable integration until the global travel, forced movement, lighting, death,
-and actor dependencies are implemented and verified in authorized cuts.
+The logical engine and full 185-location map (`CH_01`–`CH_11`) are enabled and
+verified through `CAR-CORE-009-POST`. Pending human decisions cover:
+- Authorizing secondary treasure puzzles (`PEARL`, `AMBER`, `JADE`, `SAPPH`,
+  `CHAIN`) and hint/instruction scoring triggers (`hints_used`, `novice`, `clshnt`).
+- Authorizing sound, post-CH_01 vector art / Spanish localization, and final UI
+  and `GRATE_OPEN` artistic polish.
 

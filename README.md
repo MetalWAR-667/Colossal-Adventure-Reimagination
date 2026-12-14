@@ -2,7 +2,7 @@
 
 Proyecto de investigación de **RPG Archaeology** dedicado a reconstruir, estudiar y reinterpretar *Colossal Cave Adventure* a partir de Open Adventure, manteniendo separadas la fuente histórica, las transformaciones reproducibles y el juego ejecutable.
 
-**Estado:** el capítulo 01, «El Mundo de la Superficie», es jugable en Godot 4.7.2 y cuenta con una presentación visual original integrada. Las ilustraciones de CH_01 tienen aceptación humana; la revisión integral de la experiencia gráfica y de juego sigue pendiente. Los capítulos 02–11 no están implementados.
+**Estado:** el mapa lógico completo de Open Adventure (185 salas, capítulos CH_01–CH_11) es jugable en Godot 4.7.2 en modo headless, con cierre de cueva, endgame `BLAST`, puntuación completa de `score.c` y `SAVE`/`RESUME`. La presentación visual vectorial original (11 escenas) y la localización completa en español cubren el capítulo 01 («El Mundo de la Superficie»); las salas de CH_02–CH_11 usan texto histórico en inglés y siguen pendientes el sonido, el arte posterior a CH_01, algunos puzzles secundarios de tesoros y la revisión humana integral de juego.
 
 ## Objetivos y límites
 
@@ -18,7 +18,7 @@ Este repositorio no intenta completar todo el juego de una vez ni validar autom�
 
 - Reconstrucción cartográfica determinista del mundo de Open Adventure en diagrams.net.
 - Exportador reproducible de YAML a los datos JSON consumidos por Godot.
-- Aplicación independiente en Godot 4.7 con parser, estado e intérprete únicos.
+- Aplicación independiente en Godot 4.7 con parser, estado e intérprete únicos, mapa completo de 185 salas habilitado en runtime (CH_01–CH_11), enanos/pirata con PRNG LCG bit-exacto, cierre de cueva (`closecheck`), endgame `BLAST`, `score.c` completo y extensión `SAVE`/`RESUME`.
 - Overlay de depuración `IF-GODOT-DEBUG-01`: `Tab` alterna juego y grafo conservando el parser operativo, la cámara y la última transición observada.
 - Dirección artística CAR V1: **C — Línea solar**, con ilustraciones vectoriales originales. La reproducción dibuja contornos `LINE` progresivamente y revela los rellenos `FILL` de forma espacial, en aproximadamente 3,5 segundos a velocidad 1×.
 - Once escenas visuales de CH_01 están integradas y aceptadas: `LOC_START`, nueve ilustraciones producidas en CAR-ART-004 y `LOC_GRATE`, que cuenta con las variantes `GRATE_CLOSED` / `GRATE_OPEN`. No equivalen a once localizaciones jugables; varias salas comparten ilustración, como `LOC_FOREST`.
@@ -103,10 +103,11 @@ El verificador necesita localizar Godot 4.7.2. Consulta [el README del corte](07
 Resultados comunicados en los cortes verificados; no representan una suma de
 pruebas independientes y algunas aserciones se repiten entre modos y suites:
 
-| Alcance | Resultado registrado |
+| Scope / Alcance | Resultado registrado |
 | --- | ---: |
 | Baseline público histórico | 400 comprobaciones |
-| Suite actual del juego | 448 comprobaciones |
+| Suite principal del juego (`run_tests.gd`) | 1.522 comprobaciones |
+| Suites especializadas y oráculos upstream (motor) | 27 suites adicionales registradas en `verify.ps1` |
 | Prototipo `LOC_START` | 66 comprobaciones |
 | Integración/fallback | 62 comprobaciones |
 | Lote artístico CAR-ART-004 | 455 headless y 582 gráficas |

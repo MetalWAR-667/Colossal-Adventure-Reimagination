@@ -117,17 +117,29 @@ func _ensure_object_state(object_id: String, place: String, state_name: String) 
 		state.object_state[object_id] = state_name
 
 
-## Resolve a noun stem to an object id, searching the active chapter objects
-## first and then the full structural catalog.
-func _resolve_object_id(stem: String) -> String:
+## Resolve a noun stem to an object id, disambiguating by presence when
+## multiple objects share the same word (e.g. ROD vs ROD2).
+func _resolve_object_id(stem: String, prefer_uncarried: bool = false) -> String:
 	if stem.is_empty():
 		return ""
-	for object_id: Variant in world.objects.keys():
-		var obj: WorldObject = world.objects[object_id]
-		for word: String in obj.words:
-			if word.to_upper() == stem:
-				return obj.id
-	return world.find_object_id_by_word(stem)
+	var candidates := world.find_object_ids_by_word(stem)
+	if candidates.is_empty():
+		return ""
+	if prefer_uncarried:
+		for oid in candidates:
+			if _is_here(oid) and not state.is_carried(oid):
+				return oid
+		for oid in candidates:
+			if state.is_carried(oid):
+				return oid
+	else:
+		for oid in candidates:
+			if state.is_carried(oid):
+				return oid
+		for oid in candidates:
+			if _is_here(oid):
+				return oid
+	return candidates[0]
 
 
 ## Return the description text for a structural object state (English fallback).
@@ -221,6 +233,10 @@ func _structural_flag(location_id: String, flag_name: String) -> bool:
 
 func _is_deep(location_id: String) -> bool:
 	return _structural_flag(location_id, "DEEP")
+
+
+func _is_outside(location_id: String) -> bool:
+	return _structural_flag(location_id, "ABOVE") or _structural_flag(location_id, "FOREST")
 
 
 func _is_forced_structural(location_id: String) -> bool:
@@ -609,6 +625,7 @@ func submit(line: String) -> Array[String]:
 	# closecheck/lampcheck then runs before the parsed command is executed.
 	state.was_dark = _is_dark_here()
 	state.turn += 1
+	state.foobar = -state.foobar if state.foobar > 0 else 0
 	state.travel_outcome = GameState.TravelOutcome.IDLE
 	state.travel_dependency = ""
 	state.pending_location = state.current_location
@@ -668,8 +685,9 @@ func _consume_death_pending() -> Array[String]:
 	state.last_death_location = state.current_location
 	state.death_count += 1
 	if state.cave_closing:
-		_finish_after_death()
-		return [world.message("DEATH_CLOSING")]
+		var lines: Array[String] = [world.message("DEATH_CLOSING")]
+		lines.append_array(_terminate_endgame())
+		return lines
 	state.session_phase = GameState.SessionPhase.REINCARNATION_PENDING
 	return [_obituary_text(obituary_index, "query")]
 
@@ -683,14 +701,15 @@ func _answer_reincarnation(line: String) -> Array[String]:
 	if answer.begins_with("y"):
 		var lines: Array[String] = [_obituary_text(obituary_index, "yes_response")]
 		if state.death_count >= world.num_deaths:
-			_finish_after_death()
+			lines.append_array(_terminate_endgame())
 			return lines
 		_reincarnate()
 		lines.append_array(_describe_current(true))
 		return lines
 	if answer.begins_with("n"):
-		_finish_after_death()
-		return [world.message("OK_MAN")]
+		var lines: Array[String] = [world.message("OK_MAN")]
+		lines.append_array(_terminate_endgame())
+		return lines
 	return [world.message("PLEASE_ANSWER"), _obituary_text(obituary_index, "query")]
 
 
@@ -943,6 +962,15 @@ func _execute_move(rule: TravelRule) -> Dictionary:
 			if candidate.target.begins_with("LOC_FOOF"):
 				lines.append(world.message("MAGIC_FOOF"))
 			lines.append(world.ui("frontier"))
+			return result
+		# Closing cave: cannot leave outside (main.c:do_move ~1202).
+		if state.cave_closing and candidate.target != "LOC_NOWHERE" and _is_outside(candidate.target):
+			state.pending_location = state.current_location
+			state.travel_outcome = GameState.TravelOutcome.REJECTED
+			if not state.panic:
+				state.clock2 = PANICTIME
+			state.panic = true
+			lines.append(world.message("EXIT_CLOSED"))
 			return result
 		# Dwarf exit block: a seen dwarf guarding the destination stops the move.
 		if candidate.target != state.current_location and not _is_forced_structural(state.current_location) and not _is_noarrr(state.current_location):
@@ -1392,7 +1420,7 @@ func _do_wake(_command: Command) -> Array[String]:
 func _do_attack(command: Command) -> Array[String]:
 	if not command.has_noun():
 		return [world.message("NO_TARGET")]
-	var obj_id := _resolve_object_id(command.noun_stem)
+	var obj_id := _resolve_object_id(command.noun_stem, true)
 	if obj_id != "":
 		_ensure_structural_object(obj_id)
 	match obj_id:
@@ -1502,6 +1530,9 @@ func _do_bigword(command: Command) -> Array[String]:
 		var original_place := String(world.get_structural_object("EGGS").get("primary_location", "LOC_GIANTROOM"))
 		if eggs_place == original_place or (state.is_carried("EGGS") and state.current_location == original_place):
 			return [world.message("NOTHING_HAPPENS")]
+		# Bring back the troll if we steal the eggs back from him before crossing.
+		if eggs_place == "LOC_NOWHERE" and String(state.object_place.get("TROLL", "")) == "LOC_NOWHERE" and state.state_of("TROLL") == "TROLL_UNPAID":
+			state.set_state("TROLL", "TROLL_PAIDONCE")
 		var message := ""
 		if _is_here("EGGS"):
 			message = _structural_description("EGGS", "EGGS_VANISHED")
@@ -1630,6 +1661,13 @@ func _deserialize_state(data: Dictionary) -> bool:
 	return true
 
 
+func _raw_filename_arg(command: Command) -> String:
+	var parts := command.raw.strip_edges().replace("\t", " ").split(" ", false)
+	if parts.size() >= 2:
+		return " ".join(parts.slice(1))
+	return ""
+
+
 func _save_path_for(filename: String) -> String:
 	var name := filename.strip_edges()
 	if name.is_empty():
@@ -1642,6 +1680,7 @@ func _save_path_for(filename: String) -> String:
 	for ch in name:
 		if allowed.contains(ch):
 			safe += ch
+	safe = safe.to_lower()
 	# A bare dot sequence cannot name a save file.
 	if safe.is_empty() or safe.replace(".", "").is_empty():
 		safe = "adventure.save"
@@ -1649,13 +1688,13 @@ func _save_path_for(filename: String) -> String:
 
 
 func _do_save(command: Command) -> Array[String]:
-	var path := _save_path_for(command.noun_text)
+	var path := _save_path_for(_raw_filename_arg(command))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return [world.message("BAD_SAVE")]
+	state.saved += 5
 	file.store_string(JSON.stringify(_serialize_state()))
 	file.close()
-	state.saved += 5
 	var help := world.message("RESUME_HELP")
 	if help.is_empty():
 		help = "To resume your Adventure, start a new game and then say \"RESUME\"."
@@ -1663,7 +1702,7 @@ func _do_save(command: Command) -> Array[String]:
 
 
 func _do_resume(command: Command) -> Array[String]:
-	var path := _save_path_for(command.noun_text)
+	var path := _save_path_for(_raw_filename_arg(command))
 	if not FileAccess.file_exists(path):
 		return [world.message("BAD_SAVE")]
 	var text := FileAccess.get_file_as_string(path)
@@ -1727,7 +1766,7 @@ func _do_carry(command: Command) -> Array[String]:
 			state.treasures_taken += 1
 		return lines
 
-	var obj_id := _resolve_object_id(command.noun_stem)
+	var obj_id := _resolve_object_id(command.noun_stem, true)
 	if obj_id == "":
 		return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
 	_ensure_structural_object(obj_id)
@@ -1822,9 +1861,9 @@ func _drop_bird() -> Array[String]:
 		return [world.message("BIRD_BURNT")]
 	if _is_here("SNAKE"):
 		if state.cave_closing:
-			# Upstream terminates the game with DWARVES_AWAKEN; CH_01-CH_04
-			# are never in the closed phase, so this branch is defensive.
-			return [world.message("DWARVES_AWAKEN")]
+			var lines: Array[String] = [world.message("DWARVES_AWAKEN")]
+			lines.append_array(_terminate_endgame())
+			return lines
 		state.object_place["SNAKE"] = "LOC_NOWHERE"
 		state.set_state("SNAKE", "SNAKE_CHASED")
 		_set_bird_freed_state()
@@ -1872,6 +1911,11 @@ func _do_lock(command: Command, unlocking: bool) -> Array[String]:
 		# The source rule: the grate only opens for whoever holds the keys.
 		if not state.is_carried("KEYS") and not state.is_here("KEYS"):
 			return [world.message("NO_KEYS")]
+		if state.cave_closing:
+			if not state.panic:
+				state.clock2 = PANICTIME
+			state.panic = true
+			return [world.message("EXIT_CLOSED")]
 		var target_state := "GRATE_OPEN" if unlocking else "GRATE_CLOSED"
 		state.set_state("GRATE", target_state)
 		return [world.object_change_message(obj, target_state)]
@@ -2023,6 +2067,14 @@ func _do_wave(command: Command) -> Array[String]:
 		return [world.action_message("WAVE")]
 	if not state.is_carried("ROD"):
 		return [world.message("ARENT_CARRYING")]
+	if state.closed and _is_here("BIRD"):
+		var lines: Array[String] = [world.message("CAGE_FLY" if state.state_of("BIRD") == "BIRD_CAGED" else "FREE_FLY"), world.message("DWARVES_AWAKEN")]
+		lines.append_array(_terminate_endgame())
+		return lines
+	if state.cave_closing:
+		if _is_here("BIRD"):
+			return [world.message("CAGE_FLY" if state.state_of("BIRD") == "BIRD_CAGED" else "FREE_FLY")]
+		return [world.action_message("WAVE")]
 	# The fissure spans LOC_EASTBANK and LOC_WESTBANK.
 	if state.current_location in ["LOC_EASTBANK", "LOC_WESTBANK"]:
 		_ensure_structural_object("FISSURE")
@@ -2070,7 +2122,7 @@ func _do_say(command: Command) -> Array[String]:
 func _do_throw(command: Command) -> Array[String]:
 	if not command.has_noun():
 		return [world.message("DROP_WHAT")]
-	var obj_id := _resolve_object_id(command.noun_stem)
+	var obj_id := _resolve_object_id(command.noun_stem, true)
 	if obj_id == "" or not state.is_carried(obj_id):
 		return [world.action_message("THROW")]
 	_ensure_structural_object(obj_id)
@@ -2128,7 +2180,7 @@ func _do_throw(command: Command) -> Array[String]:
 func _do_feed(command: Command) -> Array[String]:
 	if not command.has_noun():
 		return [world.action_message("FEED")]
-	var obj_id := _resolve_object_id(command.noun_stem)
+	var obj_id := _resolve_object_id(command.noun_stem, true)
 	if obj_id != "":
 		_ensure_structural_object(obj_id)
 	match obj_id:
@@ -2249,7 +2301,7 @@ func _score_detail(mode: String) -> Dictionary:
 			k = 16
 		if _object_found(oid):
 			points += 2
-		if String(state.object_place.get(oid, "LOC_NOWHERE")) == "LOC_BUILDING" and _object_found(oid):
+		if String(state.object_place.get(oid, "LOC_NOWHERE")) == "LOC_BUILDING" and _object_found(oid) and not (state.state_of(oid) in ["VASE_BROKEN", "RUG_DRAGON", "CHAINING_BEAR"]):
 			points += k - 2
 		max_points += k
 
@@ -2416,6 +2468,13 @@ func _describe_current(force_long: bool) -> Array[String]:
 	if dark:
 		return lines
 	state.visited[location_id] = true
+	if not state.closed and world.structural_catalog != null:
+		for oid in world.structural_catalog.get_object_ids():
+			if _is_here(oid) and not state.is_carried(oid):
+				if _is_treasure(oid):
+					_mark_found(oid)
+				if oid == "EGGS":
+					state.seenbigwords = true
 	for object_id in state.objects_here():
 		var obj := world.world_object(object_id)
 		if obj == null:

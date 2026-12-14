@@ -339,24 +339,41 @@ func world_object(object_id: String) -> WorldObject:
 	return null
 
 
-## Find an object id whose vocabulary words match `stem`.  Runtime objects are
-## searched first; if no match, the structural catalog (the full YAML-derived
-## object set) is consulted.  Returns "" when nothing matches.
-func find_object_id_by_word(stem: String) -> String:
+## Find all object ids whose vocabulary words match `stem`.  Runtime objects are
+## searched first; then the structural catalog (without duplicates).
+func find_object_ids_by_word(stem: String) -> PackedStringArray:
 	var key := stem.to_upper()
+	var result := PackedStringArray()
+	var seen: Dictionary = {}
 	for object_id in objects.keys():
 		var obj: WorldObject = objects[object_id]
 		for word in obj.words:
 			if String(word).to_upper() == key:
-				return object_id
-	if structural_catalog == null:
-		return ""
-	for object_id in structural_catalog.get_object_ids():
-		var data: Dictionary = structural_catalog.get_object(object_id)
-		for word in data.get("words", []):
-			if String(word).to_upper() == key:
-				return String(object_id)
-	return ""
+				var oid := String(object_id)
+				if not seen.has(oid):
+					seen[oid] = true
+					result.append(oid)
+				break
+	if structural_catalog != null:
+		for object_id in structural_catalog.get_object_ids():
+			var oid := String(object_id)
+			if seen.has(oid):
+				continue
+			var data: Dictionary = structural_catalog.get_object(object_id)
+			for word in data.get("words", []):
+				if String(word).to_upper() == key:
+					seen[oid] = true
+					result.append(oid)
+					break
+	return result
+
+
+## Find an object id whose vocabulary words match `stem`.  Runtime objects are
+## searched first; if no match, the structural catalog (the full YAML-derived
+## object set) is consulted.  Returns "" when nothing matches.
+func find_object_id_by_word(stem: String) -> String:
+	var matches := find_object_ids_by_word(stem)
+	return matches[0] if not matches.is_empty() else ""
 
 
 func is_in_chapter(location_id: String) -> bool:

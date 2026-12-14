@@ -127,6 +127,12 @@ if ($LASTEXITCODE -ne 0) { Fail "the upstream bird/cage oracle tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the upstream endgame blast oracle tests failed" }
 & $Godot --headless --path $project --script res://tests/test_save_resume.gd
 if ($LASTEXITCODE -ne 0) { Fail "the save/resume state round-trip tests failed" }
+& $Godot --headless --path $project --script res://tests/test_action_dispatch.gd
+if ($LASTEXITCODE -ne 0) { Fail "the action dispatch tests failed" }
+& $Godot --headless --path $project --script res://tests/test_preprocess_command.gd
+if ($LASTEXITCODE -ne 0) { Fail "the preprocess_command tests failed" }
+& $Godot --headless --path $project --script res://tests/test_oa_rng_bitexact.gd
+if ($LASTEXITCODE -ne 0) { Fail "the OaRng bit-exact tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd
