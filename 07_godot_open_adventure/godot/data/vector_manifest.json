@@ -121,7 +121,20 @@
     "LOC_BOULDERS2": "res://data/vector_batch4/loc_boulders2.json",
     "LOC_LIMESTONE": "res://data/vector_batch4/loc_limestone.json",
     "LOC_BARRENFRONT": "res://data/vector_batch4/loc_barrenfront.json",
-    "LOC_BARRENROOM": "res://data/vector_batch4/loc_barrenroom.json"
+    "LOC_BARRENROOM": "res://data/vector_batch4/loc_barrenroom.json",
+    "LOC_EASTBANK_BRIDGED": "res://data/vector_variants/loc_eastbank_bridged.json",
+    "LOC_WESTBANK_BRIDGED": "res://data/vector_variants/loc_westbank_bridged.json",
+    "LOC_IMMENSE_OPEN": "res://data/vector_variants/loc_immense_open.json",
+    "LOC_WESTPIT_BELLOWING": "res://data/vector_variants/loc_westpit_bellowing.json",
+    "LOC_WESTPIT_GROWN": "res://data/vector_variants/loc_westpit_grown.json",
+    "LOC_WESTEND_GROWN": "res://data/vector_variants/loc_westend_grown.json",
+    "LOC_EASTEND_GROWN": "res://data/vector_variants/loc_eastend_grown.json",
+    "LOC_RESERVOIR_PARTED": "res://data/vector_variants/loc_reservoir_parted.json",
+    "LOC_MIRRORCANYON_BROKEN": "res://data/vector_variants/loc_mirrorcanyon_broken.json",
+    "LOC_NE_BROKEN": "res://data/vector_variants/loc_ne_broken.json",
+    "LOC_SWCHASM_BRIDGED": "res://data/vector_variants/loc_swchasm_bridged.json",
+    "LOC_NECHASM_BRIDGED": "res://data/vector_variants/loc_nechasm_bridged.json",
+    "LOC_DEADEND13_UNBLOCKED": "res://data/vector_variants/loc_deadend13_unblocked.json"
   },
   "aliases": {
     "LOC_ALIKE2": "LOC_ALIKE1",
@@ -163,6 +176,93 @@
       "variants": {
         "GRATE_CLOSED": "GRATE_CLOSED",
         "GRATE_OPEN": "GRATE_OPEN"
+      }
+    },
+    "LOC_EASTBANK": {
+      "object": "FISSURE",
+      "variants": {
+        "UNBRIDGED": "LOC_EASTBANK",
+        "BRIDGED": "LOC_EASTBANK_BRIDGED"
+      }
+    },
+    "LOC_WESTBANK": {
+      "object": "FISSURE",
+      "variants": {
+        "UNBRIDGED": "LOC_WESTBANK",
+        "BRIDGED": "LOC_WESTBANK_BRIDGED"
+      }
+    },
+    "LOC_IMMENSE": {
+      "object": "DOOR",
+      "variants": {
+        "DOOR_RUSTED": "LOC_IMMENSE",
+        "DOOR_UNRUSTED": "LOC_IMMENSE_OPEN"
+      }
+    },
+    "LOC_WESTPIT": {
+      "object": "PLANT",
+      "variants": {
+        "PLANT_THIRSTY": "LOC_WESTPIT",
+        "PLANT_BELLOWING": "LOC_WESTPIT_BELLOWING",
+        "PLANT_GROWN": "LOC_WESTPIT_GROWN"
+      }
+    },
+    "LOC_WESTEND": {
+      "object": "PLANT",
+      "variants": {
+        "PLANT_THIRSTY": "LOC_WESTEND",
+        "PLANT_BELLOWING": "LOC_WESTEND",
+        "PLANT_GROWN": "LOC_WESTEND_GROWN"
+      }
+    },
+    "LOC_EASTEND": {
+      "object": "PLANT",
+      "variants": {
+        "PLANT_THIRSTY": "LOC_EASTEND",
+        "PLANT_BELLOWING": "LOC_EASTEND",
+        "PLANT_GROWN": "LOC_EASTEND_GROWN"
+      }
+    },
+    "LOC_RESERVOIR": {
+      "object": "RESER",
+      "variants": {
+        "WATERS_UNPARTED": "LOC_RESERVOIR",
+        "WATERS_PARTED": "LOC_RESERVOIR_PARTED"
+      }
+    },
+    "LOC_MIRRORCANYON": {
+      "object": "MIRROR",
+      "variants": {
+        "MIRROR_UNBROKEN": "LOC_MIRRORCANYON",
+        "MIRROR_BROKEN": "LOC_MIRRORCANYON_BROKEN"
+      }
+    },
+    "LOC_NE": {
+      "object": "MIRROR",
+      "variants": {
+        "MIRROR_UNBROKEN": "LOC_NE",
+        "MIRROR_BROKEN": "LOC_NE_BROKEN"
+      }
+    },
+    "LOC_SWCHASM": {
+      "object": "CHASM",
+      "variants": {
+        "TROLL_BRIDGE": "LOC_SWCHASM_BRIDGED",
+        "BRIDGE_WRECKED": "LOC_SWCHASM"
+      }
+    },
+    "LOC_NECHASM": {
+      "object": "CHASM",
+      "variants": {
+        "TROLL_BRIDGE": "LOC_NECHASM_BRIDGED",
+        "BRIDGE_WRECKED": "LOC_NECHASM"
+      }
+    },
+    "LOC_DEADEND13": {
+      "object": "VEND",
+      "variants": {
+        "VEND_BLOCKS": "LOC_DEADEND13",
+        "VEND_UNBLOCKS": "LOC_DEADEND13_UNBLOCKED"
       }
     }
   }

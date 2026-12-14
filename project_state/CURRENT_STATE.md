@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-ART-010` (Batch 4 vector art: 30 scenes covering CH_WITT_DIFFERENT & CH_REPOSITORY; 162/162 standing rooms covered across all 11 chapters); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-ART-011` (13 underground state-variant scenes across FISSURE, DOOR, PLANT, RESER, MIRROR, CHASM, VEND; full `CAR-ART-006`..`011` underground vector art plan complete with 131 scenes and 162/162 standing rooms covered); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

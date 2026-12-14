@@ -94,7 +94,13 @@ func resolve_visual_state(location_id: String, state: GameState, is_dark: bool =
 	var obj_id := String(binding.get("object", ""))
 	if obj_id.is_empty():
 		return ""
-	return state.state_of(obj_id)
+	var obj_state := state.state_of(obj_id)
+	if obj_state.is_empty() and world != null:
+		var odata: Dictionary = world.get_structural_object(obj_id)
+		var raw_init: Variant = odata.get("initial_state")
+		if raw_init != null:
+			obj_state = String(raw_init)
+	return obj_state
 
 
 func resolve_scene_id(location_id: String, visual_state: String = "") -> String:
