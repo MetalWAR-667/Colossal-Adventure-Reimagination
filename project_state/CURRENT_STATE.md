@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-L10N-001` (on top of `CAR-CORE-012`); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-L10N-002` (on top of `CAR-L10N-001`); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

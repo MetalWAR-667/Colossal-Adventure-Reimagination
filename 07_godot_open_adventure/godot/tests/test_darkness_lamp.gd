@@ -19,6 +19,7 @@ func fixture(ids: Array[String], start: String) -> Interpreter:
 	w.locations.clear()
 	w.objects.clear()
 	w.l10n_locations.clear()
+	w.set_locale("en")
 	w.map_nodes.clear()
 	w.map_edges.clear()
 	if lamp != null:

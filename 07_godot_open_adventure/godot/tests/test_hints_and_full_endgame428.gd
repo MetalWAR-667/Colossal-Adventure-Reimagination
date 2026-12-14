@@ -23,6 +23,7 @@ func _initialize() -> void:
 	print("Running CAR-CORE-012 hints, novice, and full endgame428.log replay...")
 
 	var world := WorldData.load_default()
+	world.set_locale("en")
 
 	# --- Part A: checkhints (CAVE hint 0) and novice ----------------------
 	var h := Interpreter.new(world)

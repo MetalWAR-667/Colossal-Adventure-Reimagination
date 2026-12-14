@@ -91,7 +91,7 @@ func _initialize() -> void:
 	lines = interpreter.submit("THROW AXE")
 	check(interpreter.state.dkill == 1,
 		"throwing axe kills the dwarf")
-	check(_output_has(lines, "killed") or _output_has(lines, "smoke"),
+	check(_output_has(lines, "killed") or _output_has(lines, "smoke") or _output_has(lines, "matado") or _output_has(lines, "humo"),
 		"dwarf death emits a kill message")
 
 	# A blocking dwarf should prevent exit.  Clear the snake so the west

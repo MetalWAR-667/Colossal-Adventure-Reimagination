@@ -53,7 +53,8 @@ func _initialize() -> void:
 	var saved_turn := first.state.turn
 	var saved_lcg := first.rng.state
 	check(FileAccess.file_exists(save_path), "save writes a save file under user://")
-	check(_output_text(save_output).to_lower().contains("resume"),
+	var save_txt := _output_text(save_output).to_lower()
+	check(save_txt.contains("resume") or save_txt.contains("reanud"),
 		"save answers with the resume hint")
 	check(first.state.saved == 5, "saving costs the historical five points")
 

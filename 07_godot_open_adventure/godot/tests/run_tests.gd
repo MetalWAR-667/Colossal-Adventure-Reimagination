@@ -323,7 +323,7 @@ func _test_score(world: WorldData) -> void:
 	output = _play(interpreter, ["HELP"])
 	_contains(output, "GPL", "the help carries the licence line")
 	_contains(output, "LICENSES", "the help advertises the implemented licence command")
-	_check(not "\n".join(output).contains("AYUDA"), "the help does not advertise an unsupported alias")
+	_check("\n".join(output).contains("AYUDA"), "the help advertises the Spanish AYUDA command")
 
 	# Survival (3 deaths) plus the rounding points, before any treasure.
 	_equal(interpreter._score(), 32, "score without treasure")

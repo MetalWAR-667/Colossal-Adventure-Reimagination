@@ -32,6 +32,7 @@ func fixture(ids: Array[String], start: String) -> Interpreter:
 		if not w.locations.has(id):
 			w.locations[id] = WorldData.load_default().location(id)
 	w._resolve_motion_names()
+	w.set_locale("en")
 	var e := Interpreter.new(w)
 	e.state.current_location = start
 	e.state.pending_location = start

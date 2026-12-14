@@ -3,7 +3,7 @@
   "status": "reinterpretación original del laboratorio RPG Archaeology",
   "provenance": "Textos en español redactados para este proyecto a partir de las descripciones, funciones y reglas de Open Adventure (BSD-2-Clause). No son la traducción de La Aventura Original ni de ninguna edición comercial existente: son una reescritura con voz propia, conforme a 03_reinterpretation/CREATIVE_BIBLE.md.",
   "voice": "Segunda persona, presente, con humor que nunca tapa una pista.",
-  "source": "07_godot_open_adventure/godot/data/chapter_01_surface.json",
+  "source": "07_godot_open_adventure/godot/data/chapter_01_surface.json + structural_world.json",
   "schema_version": 2,
   "modules": [
     "ui.json",

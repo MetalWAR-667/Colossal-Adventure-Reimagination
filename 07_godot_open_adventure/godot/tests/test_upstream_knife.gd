@@ -49,7 +49,7 @@ func _initialize() -> void:
 
 	# First "take knife": the knife is here but vanishes instead of being picked up.
 	var lines := interpreter.submit("TAKE KNIFE")
-	check(_output_has(lines, "vanish") or _output_has(lines, "Vanish"),
+	check(_output_has(lines, "vanish") or _output_has(lines, "Vanish") or _output_has(lines, "desvanecen"),
 		"taking a thrown knife issues KNIVES_VANISH")
 	check(interpreter.state.knfloc == "LOC_NOWHERE",
 		"knfloc resets after the knife vanishes")
@@ -63,7 +63,7 @@ func _initialize() -> void:
 	interpreter.submit("NORTH")
 	interpreter.state.knfloc = "LOC_KINGHALL"
 	lines = interpreter.submit("TAKE KNIFE")
-	check(_output_has(lines, "vanish") or _output_has(lines, "Vanish"),
+	check(_output_has(lines, "vanish") or _output_has(lines, "Vanish") or _output_has(lines, "desvanecen"),
 		"second take knife also issues KNIVES_VANISH")
 
 	if failures == 0:

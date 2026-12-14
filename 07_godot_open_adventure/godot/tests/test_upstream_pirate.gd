@@ -76,7 +76,7 @@ func _initialize() -> void:
 		"messag is placed at chloc2")
 	check(interpreter.state.object_place["JADE"] == interpreter.state.chloc,
 		"carried treasure is moved into the chest")
-	check(_output_has(lines, "pirate") or _output_has(lines, "Pirate") or _output_has(lines, "PIRATE"),
+	check(_output_has(lines, "pirate") or _output_has(lines, "Pirate") or _output_has(lines, "PIRATE") or _output_has(lines, "pirata"),
 		"pirate spotting emits a pirate message")
 
 	if failures == 0:

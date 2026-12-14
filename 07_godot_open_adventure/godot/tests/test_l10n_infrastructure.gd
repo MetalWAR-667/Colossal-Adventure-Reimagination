@@ -67,7 +67,8 @@ func _initialize() -> void:
 	check(world.describe("LOC_START").contains("casita de ladrillo"), "LOC_START in Spanish when locale=es")
 	check(world.message("GRATE_NOWAY").contains("reja"), "GRATE_NOWAY in Spanish when locale=es")
 	check(world.object_inventory_label(world.world_object("KEYS")) == "Un manojo de llaves", "KEYS label in Spanish")
-	check(world.ui("title").contains("Capítulo 01"), "ui title in Spanish")
+	check(world.ui("title").contains("Reimagination"), "ui title in Spanish")
+	check(world.ui("subtitle").contains("Capítulos 01 a 11"), "ui subtitle covers full game")
 	check(world.class_message(45).contains("principiante"), "CLASS_45 in Spanish")
 
 	var res_en := interpreter.submit("IDIOMA EN")
@@ -210,6 +211,73 @@ func _initialize() -> void:
 		var ph_en := _extract_placeholders(en_text)
 		var ph_es := _extract_placeholders(es_text)
 		check(ph_en == ph_es, "placeholders match for %s (EN=%s ES=%s)" % [msg_id, str(ph_en), str(ph_es)])
+
+	# 8. CAR-L10N-002 strict 100% coverage of system messages, action defaults, hints, obituaries, turn thresholds
+	for msg_id in world.messages.keys():
+		if String(world.messages[msg_id]).is_empty():
+			continue
+		check(world.l10n_messages.has(msg_id) and not String(world.l10n_messages[msg_id]).is_empty(), "l10n_messages has " + String(msg_id))
+	for act_id in world.action_messages.keys():
+		if String(world.action_messages[act_id]).is_empty():
+			continue
+		check(world.l10n_messages.has(act_id) and not String(world.l10n_messages[act_id]).is_empty(), "l10n_messages has action " + String(act_id))
+	for h in Interpreter.HINTS:
+		var hname := String(h["name"])
+		check(world.l10n_hints.has(hname), "l10n_hints has " + hname)
+		if world.l10n_hints.has(hname):
+			var entry: Dictionary = world.l10n_hints[hname]
+			check(not String(entry.get("question", "")).is_empty(), "hint question non-empty for " + hname)
+			check(not String(entry.get("hint", "")).is_empty(), "hint body non-empty for " + hname)
+	check(world.l10n_obituaries.size() == 3, "3 Spanish obituaries")
+	for i in range(world.l10n_obituaries.size()):
+		var ob: Dictionary = world.l10n_obituaries[i]
+		check(not String(ob.get("query", "")).is_empty(), "obituary query non-empty #%d" % i)
+		check(not String(ob.get("yes_response", "")).is_empty(), "obituary yes_response non-empty #%d" % i)
+	for th_key in ["350", "500", "1000", "2500"]:
+		check(world.l10n_turn_thresholds.has(th_key) and not String(world.l10n_turn_thresholds[th_key]).is_empty(), "turn_threshold non-empty for " + th_key)
+
+	# 9. Live Spanish interactive dialogues (hints, obituaries, dragon, turn thresholds)
+	var hint_play := Interpreter.new(WorldData.load_default())
+	hint_play.submit("S")
+	hint_play.submit("S")
+	hint_play.submit("S")
+	hint_play.submit("MIRAR")
+	hint_play.submit("MIRAR")
+	hint_play.submit("MIRAR")
+	var hq := hint_play.submit("MIRAR")
+	check(_output_contains(hq, "¿Intentas entrar en la cueva?"), "CAVE hint asks in Spanish")
+	var hc := hint_play.submit("SÍ")
+	check(_output_contains(hc, "2 puntos"), "CAVE hint cost warns in Spanish")
+	var hb := hint_play.submit("SÍ")
+	check(_output_contains(hb, "reja es muy sólida"), "CAVE hint body delivered in Spanish")
+
+	var obit_play := Interpreter.new(WorldData.load_default())
+	obit_play.state.current_location = "LOC_NECKBROKE"
+	obit_play.state.pending_location = "LOC_NECKBROKE"
+	obit_play.state.travel_outcome = GameState.TravelOutcome.DEATH_PENDING
+	var oq := obit_play._consume_death_pending()
+	check(_output_contains(oq, "resucitarte"), "obituary asks in Spanish")
+	var oy := obit_play.submit("SÍ")
+	check(_output_contains(oy, "humo naranja"), "obituary SÍ responds in Spanish")
+
+	var dragon_play := Interpreter.new(WorldData.load_default())
+	for loc_id in ["LOC_SECRET4", "LOC_SECRET5"]:
+		dragon_play.world.enable_structural_location(loc_id)
+	dragon_play.state.current_location = "LOC_SECRET4"
+	dragon_play.state.pending_location = "LOC_SECRET4"
+	var dq := dragon_play.submit("ATACAR DRAGÓN")
+	check(_output_contains(dq, "manos desnudas"), "ATACAR DRAGÓN asks BARE_HANDS_QUERY in Spanish")
+	var dn := dragon_play.submit("NO")
+	check(_output_contains(dn, "mala pinta"), "NO declines dragon attack in Spanish")
+
+	var th_play := Interpreter.new(WorldData.load_default())
+	th_play.state.turn = 350
+	var th_es := th_play.submit("MIRAR")
+	check(_output_contains(th_es, "Un mago no necesitaría 350 turnos"), "turn threshold 350 in Spanish")
+	th_play.world.set_locale("en")
+	th_play.state.turn = 350
+	var th_en := th_play.submit("LOOK")
+	check(_output_contains(th_en, "350 turns"), "turn threshold 350 switches to English")
 
 	print("Checks: %d, Failures: %d" % [checks, failures])
 	quit(0 if failures == 0 else 1)

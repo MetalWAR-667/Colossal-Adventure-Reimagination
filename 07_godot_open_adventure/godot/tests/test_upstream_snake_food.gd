@@ -83,7 +83,7 @@ func _initialize() -> void:
 		"bird is no longer carried after feed snake")
 	check(interpreter.state.is_carried("KEYS") and interpreter.state.is_carried("LAMP") and interpreter.state.is_carried("CAGE"),
 		"keys, lamp and cage remain carried at the end")
-	check(_output_has(feed_snake_output, "devoured") or _output_has(feed_snake_output, "devorado"),
+	check(_output_has(feed_snake_output, "devoured") or _output_has(feed_snake_output, "devorado") or _output_has(feed_snake_output, "devorar"),
 		"feed snake emits the bird-devoured message")
 
 	var expected_final_inventory := ["CAGE", "KEYS", "LAMP"]

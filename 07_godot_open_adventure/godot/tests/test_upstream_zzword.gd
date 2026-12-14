@@ -37,6 +37,7 @@ func _initialize() -> void:
 	print("Running upstream oracle: illformed.log / Z'ZZZ reservoir word")
 
 	var world := WorldData.load_default()
+	world.set_locale("en")
 	_enable_reservoir(world)
 	var interpreter := Interpreter.new(world)
 	var word: String = interpreter.zzword

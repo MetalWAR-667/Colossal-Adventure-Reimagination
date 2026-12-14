@@ -49,7 +49,7 @@ func _initialize() -> void:
 	check(interpreter.state.attack_pending == "", "declining clears the pending confirmation")
 	check(interpreter.state.current_location == "LOC_SECRET4", "declining keeps the player at LOC_SECRET4")
 	check(interpreter.state.state_of("DRAGON") == "DRAGON_BARS", "declining leaves the dragon alive")
-	check(_output_contains(out, "nasty") or _output_contains(out, "dragon"),
+	check(_output_contains(out, "nasty") or _output_contains(out, "dragon") or _output_contains(out, "dragón"),
 		"declining emits the nasty-dragon message")
 
 	# Accepting kills the dragon and releases the rug into LOC_SECRET5.
@@ -65,7 +65,7 @@ func _initialize() -> void:
 
 	# Attacking the dead dragon reports it is already dead.
 	out = interpreter.submit("kill dragon")
-	check(_output_contains(out, "already dead") or _output_contains(out, "muerto"),
+	check(_output_contains(out, "already dead") or _output_contains(out, "muerto") or _output_contains(out, "muerta"),
 		"dead dragon reports it is already dead")
 
 	if failures == 0:

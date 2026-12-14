@@ -63,7 +63,7 @@ func _initialize() -> void:
 	interpreter.state.object_place["AXE"] = GameState.CARRIED
 	var before_dkill := interpreter.state.dkill
 	var lines := interpreter.submit("THROW AXE")
-	check(interpreter.state.dkill == before_dkill + 1 or _output_has(lines, "dodges"),
+	check(interpreter.state.dkill == before_dkill + 1 or _output_has(lines, "dodges") or _output_has(lines, "esquiva"),
 		"throwing axe at a dwarf kills or is dodged")
 	if interpreter.state.dkill == before_dkill + 1:
 		check(interpreter.state.dwarves[1].loc == "LOC_NOWHERE",

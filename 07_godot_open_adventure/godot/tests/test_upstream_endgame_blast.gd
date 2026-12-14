@@ -111,6 +111,7 @@ func _initialize() -> void:
 
 	# --- closecheck -> panic -> repository -> playable endgame428 flow ----
 	var flow := Interpreter.new(WorldData.load_default())
+	flow.world.set_locale("en")
 	flow.set_seed(1838473132)
 	flow.state.tally = 0
 	flow.state.clock1 = 1
@@ -186,6 +187,7 @@ func _initialize() -> void:
 
 	# --- turn thresholds --------------------------------------------------
 	var th := Interpreter.new(WorldData.load_default())
+	th.world.set_locale("en")
 	th.state.turn = 350
 	var th_out := th.submit("look")
 	check(th.state.trnluz == 2 and _output_contains(th_out, "350 turns"),

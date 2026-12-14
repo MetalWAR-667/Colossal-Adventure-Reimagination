@@ -181,7 +181,7 @@ func _initialize() -> void:
 	var qy := _joined(e.submit("yes"))
 	check(e.state.finished and e.state.session_phase == GameState.SessionPhase.FINISHED,
 		"answering yes finishes the session")
-	check(qy.contains("32 out of a possible 430"),
+	check(qy.contains("32") and qy.contains("430"),
 		"quitgame scores 32 (without +4 endgame bonus)")
 
 	if failures == 0:
