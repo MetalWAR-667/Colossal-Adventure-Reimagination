@@ -315,6 +315,19 @@ baseline. See the retrospective
   resolved naturally (LOC_NOMAKE now playable -> death matches death-jump.chk).
   README frontier table replaced with full-map coverage. See the
   [record](changes/car_core_008_ch05_11_full_map/CHANGE.md).
+- CAR-CORE-009: `CLOSED / PASS` on 2026-12-14 — cave closing, endgame, full
+  scoring, croak and save/resume. Ported `closecheck` (clock1/clock2 warning and
+  definitive closure with repository transport) and the `BLAST` endgame
+  (splatter/defeat/victory); extended scoring to 100% of `score.c` (deposited +
+  seen treasures, dflag, closing, blast bonus, death and saved penalties,
+  Witt's End magazine, hint deductions) with the 428-point victory and 430
+  maximum verified; completed croak object loss and reincarnation limits; added
+  full session serialization (including the LCG state) for `SAVE`/`RESUME` under
+  `user://`. Declared divergence: the reconstructed build has
+  `SAVERESUME_DISABLED`, so save/resume is a deliberate project extension. New
+  tests: endgame428 oracle (10) and save/resume round-trip (20). verify.ps1
+  ALL CHECKS PASSED; run_tests.gd 1522 checks. See the
+  [record](changes/car_core_009_closecheck_endgame_scoring_save/CHANGE.md).
 
 ## ACTIVE
 

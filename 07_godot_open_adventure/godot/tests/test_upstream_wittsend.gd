@@ -34,7 +34,6 @@ func _initialize() -> void:
 	interpreter.set_seed(1635997320)
 
 	# The magazine is initially at LOC_ANTEROOM and scores nothing.
-	var base_score := interpreter._score()
 	check(interpreter.state.object_place.get("MAGAZINE", "") != "LOC_WITTSEND",
 		"the magazine is not at Witt's End before the journey")
 
@@ -53,8 +52,12 @@ func _initialize() -> void:
 		"dropping the magazine leaves it at LOC_WITTSEND")
 	check(not interpreter.state.is_carried("MAGAZINE"), "the magazine is no longer carried")
 
-	# The magazine at Witt's End is worth one bonus point.
-	check(interpreter._score() == base_score + 1,
+	# The magazine at Witt's End is worth one bonus point (score.c).  The move
+	# east into Witt's End also activates the dwarves (dflag -> 25 points), so
+	# isolate the magazine delta from the full score.
+	var with_magazine := interpreter._score()
+	interpreter.state.object_place["MAGAZINE"] = "LOC_NOWHERE"
+	check(with_magazine == interpreter._score() + 1,
 		"leaving the magazine at Witt's End scores one bonus point")
 
 	if failures == 0:

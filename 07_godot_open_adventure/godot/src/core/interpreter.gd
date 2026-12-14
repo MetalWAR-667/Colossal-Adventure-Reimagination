@@ -14,6 +14,29 @@ const LAMP_WARNING_TURNS := 30  ## advent.h:WARNTIME
 const BATTERY_LIFE := 2500  ## advent.h:BATTERYLIFE
 const PIT_KILL_PERCENT := 35  ## advent.h:PIT_KILL_PROB
 
+## advent.h: closing clock.  WARNTIME is the turns from locating the last
+## treasure to the first warning; FLASHTIME from warning to blinding flash.
+const WARNTIME := 30
+const FLASHTIME := 50
+const PANICTIME := 15
+
+## score.c turn thresholds, ported verbatim from the YAML turn_thresholds.
+const TURN_THRESHOLDS: Array[Dictionary] = [
+	{"threshold": 350, "point_loss": 2, "message": "Tsk!  A wizard wouldn't have to take 350 turns.  This is going to cost you a couple of points."},
+	{"threshold": 500, "point_loss": 3, "message": "500 turns?  That's another few points you've lost."},
+	{"threshold": 1000, "point_loss": 5, "message": "Are you still at it?  Five points off for exceeding 1000 turns!"},
+	{"threshold": 2500, "point_loss": 10, "message": "Good grief, don't you *EVER* give up?  Do you realize you've spent over 2500 turns at this?  That's another ten points off, a total of twenty points lost for taking so long."},
+]
+
+## Hint penalties in source order (YAML hints, hints[i].penalty).
+const HINT_PENALTIES: Array[int] = [2, 2, 2, 4, 5, 3, 2, 2, 4, 4]
+
+## score.c scorebonus enum values.
+const BONUS_NONE := 0
+const BONUS_SPLATTER := 1
+const BONUS_DEFEAT := 2
+const BONUS_VICTORY := 3
+
 var world: WorldData
 var state: GameState
 var parser: CommandParser
@@ -39,6 +62,7 @@ func _init(world_data: WorldData) -> void:
 	parser = CommandParser.new(world_data)
 	state = GameState.new()
 	state.reset(world)
+	state.tally = _treasure_count()
 	rng.set_seed(20251020)
 	zzword = _generate_zzword()
 	_build_action_handlers()
@@ -236,6 +260,38 @@ func _is_found(object_id: String) -> bool:
 	return place != "LOC_NOWHERE"
 
 
+## Whether an object has been located (seen).  For treasures this gates the
+## +2 "found" bonus in score.c.  Explicit found_objects tracking overrides the
+## place-based fallback so a treasure resting at its initial structural
+## location stays "not found" until the player actually encounters it.
+func _object_found(object_id: String) -> bool:
+	if state.found_objects.has(object_id):
+		return bool(state.found_objects[object_id])
+	# Carrying implies the object was located; an untouched treasure still
+	# resting at its initial location has not been found yet (score.c's
+	# STATE_NOTFOUND initial state).
+	return state.is_carried(object_id)
+
+
+## Mark an object as located and, for treasures, decrement the closing tally
+## the first time (main.c:listobjects --tally).
+func _mark_found(object_id: String) -> void:
+	if state.found_objects.has(object_id):
+		return
+	state.found_objects[object_id] = true
+	if _is_treasure(object_id) and state.tally > 0:
+		state.tally -= 1
+
+
+## Count the treasures of the source dungeon (structural catalog).
+func _treasure_count() -> int:
+	var n := 0
+	for oid in world.structural_catalog.get_object_ids():
+		if _is_treasure(oid):
+			n += 1
+	return n
+
+
 ## Return the index of the first live dwarf at a location, 0 if none (or
 ## dwarves not active yet), -1 if all five regular dwarves are dead.
 func _atdwrf(where: String) -> int:
@@ -422,6 +478,111 @@ func _dwarfmove() -> Array[String]:
 
 
 # ---------------------------------------------------------------------------
+# cave closing and endgame repository (main.c:closecheck ~935-990)
+# ---------------------------------------------------------------------------
+
+## Ensure a structural object exists and overwrite its runtime place and state
+## (the source put()).
+func _put_object(object_id: String, place: String, state_name: String) -> void:
+	_ensure_structural_object(object_id)
+	state.object_place[object_id] = place
+	state.object_state[object_id] = state_name
+
+
+## Ensure a structural object exists and move it to a place (the source move()).
+func _move_object(object_id: String, place: String) -> void:
+	_ensure_structural_object(object_id)
+	state.object_place[object_id] = place
+
+
+## Set up the final repository (main.c:closecheck clock2==0 branch): place the
+## puzzle objects at LOC_NE/LOC_SW, move the player to LOC_NE and drop every
+## carried object so no disallowed object enters the repository.
+func _setup_repository() -> void:
+	_put_object("BOTTLE", "LOC_NE", "EMPTY_BOTTLE")
+	_put_object("PLANT", "LOC_NE", "PLANT_THIRSTY")
+	_put_object("OYSTER", "LOC_NE", "STATE_FOUND")
+	_put_object("LAMP", "LOC_NE", "LAMP_DARK")
+	_put_object("ROD", "LOC_NE", "STATE_FOUND")
+	_put_object("DWARF", "LOC_NE", "STATE_FOUND")
+	state.current_location = "LOC_NE"
+	state.previous_location = "LOC_NE"
+	state.previous_previous_location = "LOC_NE"
+	state.pending_location = "LOC_NE"
+	state.visited["LOC_NE"] = true
+	_move_object("GRATE", "LOC_SW")
+	_move_object("SIGN", "LOC_SW")
+	state.set_state("SIGN", "ENDGAME_SIGN")
+	_put_object("SNAKE", "LOC_SW", "SNAKE_CHASED")
+	_put_object("BIRD", "LOC_SW", "BIRD_CAGED")
+	_put_object("CAGE", "LOC_SW", "STATE_FOUND")
+	_put_object("ROD2", "LOC_SW", "STATE_FOUND")
+	_put_object("PILLOW", "LOC_SW", "STATE_FOUND")
+	_put_object("MIRROR", "LOC_NE", "MIRROR_UNBROKEN")
+	for object_id in state.carried_objects():
+		state.object_place[object_id] = "LOC_NOWHERE"
+
+
+## Handle the closing of the cave (main.c:closecheck).  Returns the lines the
+## player reads; when the cave definitively closes it also moves the player into
+## the repository and sets state.closed, and the caller must abandon the
+## triggering command (main.c:do_command).
+func _closecheck() -> Array[String]:
+	var lines: Array[String] = []
+
+	# Turn threshold penalties.
+	for threshold in TURN_THRESHOLDS:
+		if state.turn == int(threshold["threshold"]) + 1:
+			state.trnluz += int(threshold["point_loss"])
+			lines.append(String(threshold["message"]))
+
+	# Tick clock1 only when well into the cave (and not at Y2).
+	if state.tally == 0 and _is_deep(state.current_location) and state.current_location != "LOC_Y2":
+		state.clock1 -= 1
+
+	if state.clock1 == 0:
+		# First warning: lock the grate, drop the crystal bridge, kill the
+		# dwarves (and pirate), remove troll and bear (unless dead), free the
+		# chain and axe.
+		_ensure_structural_object("GRATE")
+		state.set_state("GRATE", "GRATE_CLOSED")
+		_ensure_structural_object("FISSURE")
+		state.set_state("FISSURE", "UNBRIDGED")
+		for i in range(1, 7):
+			state.dwarves[i].seen = false
+			state.dwarves[i].loc = "LOC_NOWHERE"
+		_ensure_structural_object("TROLL")
+		_ensure_structural_object("TROLL2")
+		_ensure_structural_object("CHASM")
+		_ensure_structural_object("BEAR")
+		state.object_place["TROLL"] = "LOC_NOWHERE"
+		state.object_place["TROLL2"] = "LOC_NOWHERE"
+		state.set_state("CHASM", "BRIDGE_WRECKED")
+		if state.state_of("BEAR") != "BEAR_DEAD":
+			state.object_place["BEAR"] = "LOC_NOWHERE"
+		_ensure_structural_object("CHAIN")
+		state.set_state("CHAIN", "CHAIN_HEAP")
+		_ensure_structural_object("AXE")
+		state.set_state("AXE", "AXE_HERE")
+		lines.append(world.message("CAVE_CLOSING"))
+		state.clock1 = -1
+		state.cave_closing = true
+		return lines
+	elif state.clock1 < 0:
+		state.clock2 -= 1
+
+	if state.clock2 == 0:
+		# Definitive closure: transport into the final puzzle.
+		_setup_repository()
+		lines.append(world.message("CAVE_CLOSED"))
+		state.closed = true
+		return lines
+
+	lines.append_array(_lamp_check())
+	return lines
+
+
+# ---------------------------------------------------------------------------
 # entry point
 # ---------------------------------------------------------------------------
 
@@ -451,7 +612,15 @@ func submit(line: String) -> Array[String]:
 	state.travel_outcome = GameState.TravelOutcome.IDLE
 	state.travel_dependency = ""
 	state.pending_location = state.current_location
-	output.append_array(_lamp_check())
+	# main.c:do_command runs closecheck (which ends with lampcheck) after the
+	# input is read and preprocessed, before the command is executed.  When the
+	# cave closes here, the triggering command is abandoned and the repository
+	# is described instead.
+	var was_closed := state.closed
+	output.append_array(_closecheck())
+	if state.closed and not was_closed:
+		output.append_array(_describe_current(true))
+		return output
 
 	var command := parser.parse(line)
 
@@ -1168,6 +1337,14 @@ func _build_action_handlers() -> void:
 		"SAY": _do_say,
 		"NOTHING": _do_nothing,
 		"SEED": _do_seed,
+		"BLAST": _do_blast,
+		"SAVE": _do_save,
+		"RESUME": _do_resume,
+		"FEE": _do_bigword,
+		"FIE": _do_bigword,
+		"FOE": _do_bigword,
+		"FOO": _do_bigword,
+		"FUM": _do_bigword,
 	}
 	_recognized_actions.clear()
 	for action_name in world.action_verbs.values():
@@ -1281,6 +1458,223 @@ func _do_seed(command: Command) -> Array[String]:
 	return [msg.replace("%d", str(seedval))]
 
 
+func _do_blast(_command: Command) -> Array[String]:
+	# actions.c:blast — detonate the rod/dynamite in the repository.
+	_ensure_structural_object("ROD2")
+	if not _is_found("ROD2") or not state.closed:
+		return [world.message("REQUIRES_DYNAMITE")]
+	var lines: Array[String] = []
+	if _is_here("ROD2"):
+		state.bonus = BONUS_SPLATTER
+		lines.append(world.message("SPLATTER_MESSAGE"))
+	elif state.current_location == "LOC_NE":
+		state.bonus = BONUS_DEFEAT
+		lines.append(world.message("DEFEAT_MESSAGE"))
+	else:
+		state.bonus = BONUS_VICTORY
+		lines.append(world.message("VICTORY_MESSAGE"))
+	lines.append_array(_terminate_endgame())
+	return lines
+
+
+func _do_bigword(command: Command) -> Array[String]:
+	# actions.c:bigwords — the FEE FIE FOE FOO magic sequence.  On FOO the eggs
+	# are zipped back to the Giant Room.
+	var word := command.action
+	var id := 0
+	match word:
+		"FEE": id = 1
+		"FIE": id = 2
+		"FOE": id = 3
+		"FOO": id = 4
+		"FUM": id = 5
+	var foobar: int = abs(state.foobar)
+	# Only FEE can start the sequence.
+	if foobar == 0 and id != 1:
+		return [world.message("NOTHING_HAPPENS")]
+	if (foobar == 0 and id == 1) or (foobar == 1 and id == 2) or (foobar == 2 and id == 3) or (foobar == 3 and id == 4):
+		state.foobar = id
+		if id != 4:
+			return [world.message("OK_MAN")]
+		state.foobar = 0
+		_ensure_structural_object("EGGS")
+		var eggs_place := String(state.object_place.get("EGGS", "LOC_NOWHERE"))
+		var original_place := String(world.get_structural_object("EGGS").get("primary_location", "LOC_GIANTROOM"))
+		if eggs_place == original_place or (state.is_carried("EGGS") and state.current_location == original_place):
+			return [world.message("NOTHING_HAPPENS")]
+		var message := ""
+		if _is_here("EGGS"):
+			message = _structural_description("EGGS", "EGGS_VANISHED")
+		elif state.current_location == original_place:
+			message = _structural_description("EGGS", "EGGS_HERE")
+		else:
+			message = _structural_description("EGGS", "EGGS_DONE")
+		state.object_place["EGGS"] = original_place
+		if message.is_empty():
+			message = world.message("NOTHING_HAPPENS")
+		return [message]
+	# Sequence broken.
+	state.foobar = 0
+	if state.seenbigwords:
+		return [world.message("START_OVER")]
+	return [world.message("WELL_POINTLESS")]
+
+
+## Serialize the complete interpreter session to a JSON-ready Dictionary.
+func _serialize_state() -> Dictionary:
+	return {
+		"version": 1,
+		"current_location": state.current_location,
+		"previous_location": state.previous_location,
+		"previous_previous_location": state.previous_previous_location,
+		"pending_location": state.pending_location,
+		"travel_outcome": int(state.travel_outcome),
+		"travel_dependency": state.travel_dependency,
+		"visited": state.visited.duplicate(),
+		"object_place": state.object_place.duplicate(),
+		"object_state": state.object_state.duplicate(),
+		"turn": state.turn,
+		"lamp_energy": state.lamp_energy,
+		"lamp_warned": state.lamp_warned,
+		"was_dark": state.was_dark,
+		"treasures_taken": state.treasures_taken,
+		"death_count": state.death_count,
+		"session_phase": int(state.session_phase),
+		"cave_closing": state.cave_closing,
+		"last_death_cause": state.last_death_cause,
+		"last_death_location": state.last_death_location,
+		"finished": state.finished,
+		"attack_pending": state.attack_pending,
+		"dflag": state.dflag,
+		"dtotal": state.dtotal,
+		"dkill": state.dkill,
+		"knfloc": state.knfloc,
+		"chloc": state.chloc,
+		"chloc2": state.chloc2,
+		"dwarves": state.dwarves.duplicate(true),
+		"pirate_seen": state.pirate_seen,
+		"tally": state.tally,
+		"clock1": state.clock1,
+		"clock2": state.clock2,
+		"closed": state.closed,
+		"bonus": state.bonus,
+		"clshnt": state.clshnt,
+		"novice": state.novice,
+		"saved": state.saved,
+		"trnluz": state.trnluz,
+		"panic": state.panic,
+		"foobar": state.foobar,
+		"seenbigwords": state.seenbigwords,
+		"found_objects": state.found_objects.duplicate(),
+		"hints_used": state.hints_used.duplicate(),
+		"lcg_x": rng.state,
+		"zzword": zzword,
+	}
+
+
+## Restore a serialized session.  Returns false when the payload is malformed.
+func _deserialize_state(data: Dictionary) -> bool:
+	if int(data.get("version", 0)) != 1:
+		return false
+	state.current_location = String(data.get("current_location", ""))
+	state.previous_location = String(data.get("previous_location", ""))
+	state.previous_previous_location = String(data.get("previous_previous_location", ""))
+	state.pending_location = String(data.get("pending_location", ""))
+	state.travel_outcome = int(data.get("travel_outcome", 0))
+	state.travel_dependency = String(data.get("travel_dependency", ""))
+	state.visited = (data.get("visited", {}) as Dictionary).duplicate()
+	state.object_place = (data.get("object_place", {}) as Dictionary).duplicate()
+	state.object_state = (data.get("object_state", {}) as Dictionary).duplicate()
+	state.turn = int(data.get("turn", 0))
+	state.lamp_energy = int(data.get("lamp_energy", GameState.INITIAL_LAMP_ENERGY))
+	state.lamp_warned = bool(data.get("lamp_warned", false))
+	state.was_dark = bool(data.get("was_dark", false))
+	state.treasures_taken = int(data.get("treasures_taken", 0))
+	state.death_count = int(data.get("death_count", 0))
+	state.session_phase = int(data.get("session_phase", 0))
+	state.cave_closing = bool(data.get("cave_closing", false))
+	state.last_death_cause = String(data.get("last_death_cause", ""))
+	state.last_death_location = String(data.get("last_death_location", ""))
+	state.finished = bool(data.get("finished", false))
+	state.attack_pending = String(data.get("attack_pending", ""))
+	state.dflag = int(data.get("dflag", 0))
+	state.dtotal = int(data.get("dtotal", 0))
+	state.dkill = int(data.get("dkill", 0))
+	state.knfloc = String(data.get("knfloc", "LOC_NOWHERE"))
+	state.chloc = String(data.get("chloc", "LOC_MAZEEND12"))
+	state.chloc2 = String(data.get("chloc2", "LOC_DEADEND13"))
+	state.dwarves.clear()
+	for entry in data.get("dwarves", []):
+		state.dwarves.append({
+			"loc": String(entry.get("loc", "LOC_NOWHERE")),
+			"oldloc": String(entry.get("oldloc", "LOC_NOWHERE")),
+			"seen": bool(entry.get("seen", false)),
+		})
+	state.pirate_seen = bool(data.get("pirate_seen", false))
+	state.tally = int(data.get("tally", 0))
+	state.clock1 = int(data.get("clock1", GameState.WARNTIME))
+	state.clock2 = int(data.get("clock2", GameState.FLASHTIME))
+	state.closed = bool(data.get("closed", false))
+	state.bonus = int(data.get("bonus", 0))
+	state.clshnt = bool(data.get("clshnt", false))
+	state.novice = bool(data.get("novice", false))
+	state.saved = int(data.get("saved", 0))
+	state.trnluz = int(data.get("trnluz", 0))
+	state.panic = bool(data.get("panic", false))
+	state.foobar = int(data.get("foobar", 0))
+	state.seenbigwords = bool(data.get("seenbigwords", false))
+	state.found_objects = (data.get("found_objects", {}) as Dictionary).duplicate()
+	state.hints_used = (data.get("hints_used", {}) as Dictionary).duplicate()
+	rng.set_state(int(data.get("lcg_x", 0)))
+	zzword = String(data.get("zzword", ""))
+	return true
+
+
+func _save_path_for(filename: String) -> String:
+	var name := filename.strip_edges()
+	if name.is_empty():
+		name = "adventure.save"
+	# Keep only safe filename characters.  A single digit is not a valid
+	# identifier start, so build the whitelist explicitly instead of using
+	# is_valid_identifier() per character.
+	var allowed := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
+	var safe := ""
+	for ch in name:
+		if allowed.contains(ch):
+			safe += ch
+	# A bare dot sequence cannot name a save file.
+	if safe.is_empty() or safe.replace(".", "").is_empty():
+		safe = "adventure.save"
+	return "user://" + safe
+
+
+func _do_save(command: Command) -> Array[String]:
+	var path := _save_path_for(command.noun_text)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return [world.message("BAD_SAVE")]
+	file.store_string(JSON.stringify(_serialize_state()))
+	file.close()
+	state.saved += 5
+	var help := world.message("RESUME_HELP")
+	if help.is_empty():
+		help = "To resume your Adventure, start a new game and then say \"RESUME\"."
+	return [help]
+
+
+func _do_resume(command: Command) -> Array[String]:
+	var path := _save_path_for(command.noun_text)
+	if not FileAccess.file_exists(path):
+		return [world.message("BAD_SAVE")]
+	var text := FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		return [world.message("BAD_SAVE")]
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY or not _deserialize_state(parsed):
+		return [world.message("BAD_SAVE")]
+	return _describe_current(true)
+
+
 func _do_inventory_action(_command: Command) -> Array[String]:
 	return _do_inventory()
 
@@ -1328,6 +1722,7 @@ func _do_carry(command: Command) -> Array[String]:
 		state.object_place[obj.id] = GameState.CARRIED
 		var label := _object_label(obj)
 		var lines: Array[String] = [world.message("TAKEN").replace("{object}", label)]
+		_mark_found(obj.id)
 		if obj.treasure:
 			state.treasures_taken += 1
 		return lines
@@ -1367,6 +1762,7 @@ func _do_carry(command: Command) -> Array[String]:
 	state.object_place[obj_id] = GameState.CARRIED
 	var label := _structural_inventory_label(obj_id)
 	var lines: Array[String] = [world.message("TAKEN").replace("{object}", label)]
+	_mark_found(obj_id)
 	if not data.is_empty() and bool(data.get("treasure", false)):
 		state.treasures_taken += 1
 	return lines
@@ -1833,30 +2229,141 @@ func _do_quit() -> Array[String]:
 # scoring (mirrors score.c)
 # ---------------------------------------------------------------------------
 
-func _score() -> int:
+## Full score.c implementation.  `mode` is "scoregame" (default), "quitgame"
+## or "endgame"; only "endgame" grants the +4 not-quitting bonus.
+func _score_detail(mode: String) -> Dictionary:
 	var points := 0
-	for object_id in world.objects.keys():
-		var obj: WorldObject = world.objects[object_id]
-		if not obj.treasure:
+	var max_points := 0
+
+	# Treasure tally: found treasures score 2, and the full k-2 more when they
+	# are deposited in the building (score.c:52-61).
+	for oid in world.structural_catalog.get_object_ids():
+		if not _is_treasure(oid):
 			continue
-		# The treasure value follows score.c: 12 for the treasures before the
-		# chest, 14 for the chest itself, 16 for the ones after it.
+		var data := world.get_structural_object(oid)
+		var source_index := int(data.get("source_index", -1))
 		var k := 12
-		if obj.id == "CHEST":
+		if oid == "CHEST":
 			k = 14
-		elif obj.source_index > world.chest_index:
+		elif source_index > world.chest_index:
 			k = 16
-		if state.is_carried(obj.id) or state.is_here(obj.id):
+		if _object_found(oid):
 			points += 2
-		if state.is_here(obj.id) and state.current_location == "LOC_BUILDING":
+		if String(state.object_place.get(oid, "LOC_NOWHERE")) == "LOC_BUILDING" and _object_found(oid):
 			points += k - 2
-	# Surviving: (NDEATHS - game.numdie) * 10 (score.c:63-70).
+		max_points += k
+
+	# Surviving: (NDEATHS - numdie) * 10 (score.c:63-70).
 	points += max(world.num_deaths - state.death_count, 0) * 10
-	# Came to Witt's End: leaving the magazine there scores one point (score.c).
-	if state.object_place.get("MAGAZINE", "") == "LOC_WITTSEND":
+	max_points += world.num_deaths * 10
+
+	# Not quitting (only granted when the game actually ends).
+	if mode == "endgame":
+		points += 4
+	max_points += 4
+
+	if state.dflag != 0:
+		points += 25
+	max_points += 25
+
+	if state.cave_closing:
+		points += 25
+	max_points += 25
+
+	if state.closed:
+		match state.bonus:
+			BONUS_NONE:
+				points += 10
+			BONUS_SPLATTER:
+				points += 25
+			BONUS_DEFEAT:
+				points += 30
+			BONUS_VICTORY:
+				points += 45
+	max_points += 45
+
+	# Witt's End magazine bonus.
+	if String(state.object_place.get("MAGAZINE", "")) == "LOC_WITTSEND":
 		points += 1
+	max_points += 1
+
+	# Round it off.
 	points += 2
-	return points
+	max_points += 2
+
+	# Deductions (score.c:114-130).
+	for hint_index in state.hints_used.keys():
+		if bool(state.hints_used[hint_index]):
+			var hi := int(hint_index)
+			if hi >= 0 and hi < HINT_PENALTIES.size():
+				points -= HINT_PENALTIES[hi]
+	if state.novice:
+		points -= 5
+	if state.clshnt:
+		points -= 10
+	points -= state.trnluz
+	points -= state.saved
+
+	return {"points": points, "max_points": max_points}
+
+
+func _score(mode: String = "scoregame") -> int:
+	return int(_score_detail(mode)["points"])
+
+
+## Replace %d placeholders one at a time, then %S with the plural suffix.
+func _format_speak(message: String, args: Array, plural: bool) -> String:
+	var out := message
+	for arg in args:
+		var pos := out.find("%d")
+		if pos == -1:
+			break
+		out = out.substr(0, pos) + str(arg) + out.substr(pos + 2)
+	return out.replace("%S", "s" if plural else "")
+
+
+## score.c:terminate — end of game summary and class ranking.
+func _terminate_endgame() -> Array[String]:
+	var detail := _score_detail("endgame")
+	var points := int(detail["points"])
+	var max_points := int(detail["max_points"])
+	var lines: Array[String] = []
+	if points + state.trnluz + 1 >= max_points and state.trnluz != 0:
+		lines.append(world.message("TOOK_LONG"))
+	if points + state.saved + 1 >= max_points and state.saved != 0:
+		lines.append(world.message("WITHOUT_SUSPENDS"))
+	lines.append(_format_speak(world.message("TOTAL_SCORE"), [points, max_points, state.turn, state.turn], state.turn != 1))
+	lines.append_array(_class_lines(points))
+	state.session_phase = GameState.SessionPhase.FINISHED
+	state.finished = true
+	return lines
+
+
+## The class message plus the next-higher/no-higher remark (score.c:terminate).
+func _class_lines(points: int) -> Array[String]:
+	var classes := world.classes
+	for i in range(1, classes.size()):
+		var threshold := int(classes[i].get("threshold", 0))
+		if threshold < points:
+			continue
+		var lines: Array[String] = []
+		var message := _class_message_for_threshold(threshold)
+		if not message.is_empty():
+			lines.append(message)
+		if i < classes.size() - 1:
+			var nxt := threshold + 1 - points
+			lines.append(_format_speak(world.message("NEXT_HIGHER"), [nxt, nxt], nxt != 1))
+		else:
+			lines.append(world.message("NO_HIGHER"))
+		return lines
+	return [world.message("OFF_SCALE")]
+
+
+func _class_message_for_threshold(threshold: int) -> String:
+	var key := "CLASS_%d" % threshold
+	if world.l10n_messages.has(key):
+		return String(world.l10n_messages[key])
+	return ""
 
 
 func _class_for(score: int) -> String:

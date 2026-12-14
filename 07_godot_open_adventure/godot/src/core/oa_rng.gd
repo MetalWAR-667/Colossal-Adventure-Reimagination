@@ -29,6 +29,13 @@ func set_seed(seedval: int) -> void:
 		_x = LCG_M + _x
 
 
+## Restore the exact LCG state from a saved session (CAR-CORE-009).
+func set_state(value: int) -> void:
+	_x = value % LCG_M
+	if _x < 0:
+		_x = LCG_M + _x
+
+
 func randrange(range_value: int) -> int:
 	if range_value <= 0:
 		return 0

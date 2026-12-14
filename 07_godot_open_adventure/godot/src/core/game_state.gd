@@ -5,6 +5,9 @@ extends RefCounted
 
 const CARRIED := ""  ## sentinel used as "object place" for carried items
 const INITIAL_LAMP_ENERGY := 330  ## advent.h:GAMELIMIT
+const WARNTIME := 30  ## advent.h: turns from last treasure to close warning
+const FLASHTIME := 50  ## advent.h: turns from warning till blinding flash
+const PANICTIME := 15  ## advent.h: time left after closing
 
 enum TravelOutcome { IDLE, ARRIVED, SPOKE, REJECTED, FRONTIER, DEATH_PENDING, DEPENDENCY_PENDING, CYCLE_ERROR }
 enum SessionPhase { PLAYING, REINCARNATION_PENDING, FINISHED }
@@ -41,6 +44,22 @@ var chloc: String = "LOC_MAZEEND12"
 var chloc2: String = "LOC_DEADEND13"
 var dwarves: Array[Dictionary] = []
 var pirate_seen: bool = false
+
+# CAR-CORE-009: closecheck/endgame, full scoring and save/resume state.
+var tally: int = 0  ## historical game.tally: treasures not yet located
+var clock1: int = WARNTIME  ## historical game.clock1
+var clock2: int = FLASHTIME  ## historical game.clock2
+var closed: bool = false  ## historical game.closed (repository phase)
+var bonus: int = 0  ## historical game.bonus (0 none, 1 splatter, 2 defeat, 3 victory)
+var clshnt: bool = false  ## historical game.clshnt (read the endgame clue)
+var novice: bool = false  ## historical game.novice (asked for instructions)
+var saved: int = 0  ## historical game.saved (save point penalty)
+var trnluz: int = 0  ## historical game.trnluz (turn point loss)
+var panic: bool = false  ## historical game.panic (tried to leave while closing)
+var foobar: int = 0  ## historical game.foobar (FEE/FIE/FOE/FOO magic-word progress)
+var seenbigwords: bool = false  ## historical game.seenbigwords
+var found_objects: Dictionary = {}  ## object id -> true once located (drives tally)
+var hints_used: Dictionary = {}  ## hint index -> true
 
 
 func reset(world: WorldData) -> void:
@@ -79,6 +98,20 @@ func reset(world: WorldData) -> void:
 			loc = String(dwarflocs[i - 1])
 		dwarves.append({"loc": loc, "oldloc": loc, "seen": false})
 	pirate_seen = false
+	tally = 0
+	clock1 = WARNTIME
+	clock2 = FLASHTIME
+	closed = false
+	bonus = 0
+	clshnt = false
+	novice = false
+	saved = 0
+	trnluz = 0
+	panic = false
+	foobar = 0
+	seenbigwords = false
+	found_objects = {}
+	hints_used = {}
 	for object_id in world.objects.keys():
 		var obj: WorldObject = world.objects[object_id]
 		object_place[object_id] = obj.locations[0] if obj.locations.size() > 0 else CARRIED

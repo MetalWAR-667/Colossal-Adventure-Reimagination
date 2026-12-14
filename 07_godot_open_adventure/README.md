@@ -63,12 +63,11 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
 - **El texto en español es reinterpretación propia**, separado del archivo
   generado. No es la traducción de *La Aventura Original* ni de ninguna edición
   comercial: es una reescritura con la voz de `03_reinterpretation/CREATIVE_BIBLE.md`.
-- **La puntuación implementada es un subconjunto del `score.c` original**,
-  acotado al Capítulo 1: supervivencia, tesoro entregado a la casita y
-  redondeo; las clases salen de los umbrales del YAML. Quedan fuera de este
-  corte los componentes de progreso de cueva y fin de partida (`dflag`, cierre
-  de la cueva, bonos de fin de partida, punto de Witt's End y penalizaciones
-  por pistas), que pertenecen a capítulos no presentes.
+- **La puntuación reproduce el `score.c` completo**: tesoros (depositados,
+  vistos y llevados), `dflag` por el encuentro con enanos, aviso y cierre de la
+  cueva, bonificación de `BLAST` en el endgame, penalización por muertes y
+  reencarnaciones, bonificación de la revista en Witt's End y descuento por
+  pistas; las clases salen de los umbrales del YAML.
 
 ## Licencias
 
@@ -104,10 +103,10 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
 
 ## Limitaciones conocidas
 
-- Solo el capítulo 01: 34 salas, 8 objetos, 4 mensajes arbitrarios y un puñado
-  de acciones (coger, soltar, inventario, abrir/cerrar, encender/apagar, beber,
-  llenar, verter, escuchar, puntuación, ayuda, salir). El resto del mundo no
-  está exportado.
+- El mapa completo (185 salas, capítulos CH_01–CH_11) está habilitado y es
+  jugable. El cierre de la cueva (`closecheck`), el endgame (`BLAST`) y la
+  puntuación completa de `score.c` están implementados. Lo que resta fuera del
+  alcance es el sonido y las ilustraciones de los capítulos posteriores al 01.
 - `LOC_LEDGE` no tiene ninguna regla de entrada en el YAML entero, ni dentro
   del capítulo ni fuera de él; el zafiro queda por tanto inaccesible en este
   corte. Se deja como está en la fuente, sin inventar la regla que falta.
@@ -115,8 +114,12 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
   retorno implícito); así se comporta.
 - Las ilustraciones son una primera pasada: 11 escenas en trazo vectorial con
   relleno por inundación, no una dirección de arte final.
-- No hay guardado de partida ni sonido: el alcance del corte es la
-  reconstrucción del capítulo y su verificación.
+- El guardado y la reanudación (`SAVE` / `RESUME`) son una **extensión de este
+  proyecto**: el build histórico reconstruido declara `SAVERESUME_DISABLED`. La
+  sesión se serializa completa (ubicación, inventario y estados de objetos,
+  estado de enanos y pirata, turnos, muertes, puntuación, flags de cierre y
+  pistas, y el estado del LCG) y persiste bajo `user://`, de modo que una sesión
+  restaurada reproduce la misma secuencia aleatoria. No hay sonido.
 
 ## Licencias
 
