@@ -64,6 +64,11 @@ var hints_used: Dictionary = {}  ## hint index -> true
 var brief_mode: bool = false  ## actions.c:brief
 var quit_pending: bool = false  ## actions.c:quit confirmation
 var clshnt_pending: bool = false  ## actions.c:read OYSTER clue prompt
+var hint_lc: Dictionary = {}  ## hint index (0..9) -> turns spent eligible
+var hint_pending: int = -1  ## active hint index awaiting yes/no, -1 if none
+var hint_stage: int = 0  ## 0 none, 1 question, 2 WANT_HINT
+var blooded: bool = false  ## actions.c:drink BLOOD
+var old_obj: String = ""  ## last referenced object (drives BIRD hint)
 var stashed_objects: Dictionary = {}  ## repository put() objects hidden until moved
 
 
@@ -101,7 +106,7 @@ func reset(world: WorldData) -> void:
 		var loc := "LOC_NOWHERE"
 		if i > 0 and i <= dwarflocs.size():
 			loc = String(dwarflocs[i - 1])
-		dwarves.append({"loc": loc, "oldloc": loc, "seen": false})
+		dwarves.append({"loc": loc, "oldloc": "LOC_NOWHERE", "seen": false})
 	pirate_seen = false
 	tally = 0
 	clock1 = WARNTIME
@@ -120,6 +125,11 @@ func reset(world: WorldData) -> void:
 	brief_mode = false
 	quit_pending = false
 	clshnt_pending = false
+	hint_lc = {}
+	hint_pending = -1
+	hint_stage = 0
+	blooded = false
+	old_obj = ""
 	stashed_objects = {}
 	for object_id in world.objects.keys():
 		var obj: WorldObject = world.objects[object_id]

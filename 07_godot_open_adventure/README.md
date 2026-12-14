@@ -101,19 +101,14 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
 
 ## Limitaciones conocidas
 
-- El mapa completo (185 salas, capítulos CH_01–CH_11) está habilitado y es
-  jugable. El cierre de la cueva (`closecheck`), el endgame (`BLAST`) y la
-  puntuación completa de `score.c` están implementados. Quedan fuera del
-  alcance el sonido y las ilustraciones/l10n de los capítulos posteriores al 01.
-- Puzzles secundarios de tesoros aún sin handler dedicado en `interpreter.gd`:
-  `CLAM`/`OYSTER` (`PEARL`), `RUB URN` (`AMBER`), `WAVE ROD` sobre `BIRD`
-  (`JADE`), `FLY`/`LOC_LEDGE` (`SAPPH`) y `UNLOCK CHAIN` (`CHAIN`).
-- Disparadores de puntuación aún sin conectar en runtime: `hints_used`
-  (sistema de pistas), `novice` (respuesta a instrucciones iniciales) y
-  `clshnt` (lectura de pista endgame).
-- `LOC_LEDGE` no tiene ninguna regla de entrada en el YAML entero, ni dentro
-  del capítulo ni fuera de él; el zafiro queda por tanto inaccesible en este
-  corte sin `FLY`. Se deja como está en la fuente, sin inventar la regla que falta.
+- El mapa completo (185 salas, capítulos CH_01–CH_11) y la lógica de juego
+  completa (69 objetos reales, puzzles secundarios de tesoros, sistema de
+  pistas, `novice`, cierre de cueva `closecheck`, endgame `BLAST` y `score.c`)
+  están habilitados y verificados en headless (incluyendo replay íntegro de
+  `endgame428.log` con `428/430`). Quedan fuera del alcance el sonido y las
+  ilustraciones/l10n de los capítulos posteriores al 01.
+- `LOC_LEDGE` solo es accesible mediante `FLY` con la alfombra elevada (`RUG_HOVER`),
+  igual que en la fuente original; no tiene regla de entrada convencional en el YAML.
 - `LOC_SEWER` es un callejón sin salida en el YAML (su única regla es el
   retorno implícito); así se comporta.
 - Las ilustraciones son una primera pasada: 11 escenas en trazo vectorial con

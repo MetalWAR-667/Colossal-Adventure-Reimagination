@@ -37,9 +37,11 @@ func _initialize() -> void:
 	check(interpreter.state.object_place.get("MAGAZINE", "") != "LOC_WITTSEND",
 		"the magazine is not at Witt's End before the journey")
 
-	# Take the magazine at LOC_ANTEROOM.
+	# Take the magazine at LOC_ANTEROOM with a lit lamp.
 	interpreter.state.current_location = "LOC_ANTEROOM"
 	interpreter.state.pending_location = "LOC_ANTEROOM"
+	interpreter.state.object_place["LAMP"] = GameState.CARRIED
+	interpreter.state.set_state("LAMP", "LAMP_BRIGHT")
 	var out := interpreter.submit("take magazine")
 	check(interpreter.state.is_carried("MAGAZINE"), "the magazine can be taken at LOC_ANTEROOM")
 

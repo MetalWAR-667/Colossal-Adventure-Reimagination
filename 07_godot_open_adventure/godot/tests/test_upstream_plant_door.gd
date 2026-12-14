@@ -42,6 +42,8 @@ func _initialize() -> void:
 	# ---- plant growth at LOC_WESTPIT ----
 	interpreter.state.current_location = "LOC_WESTPIT"
 	interpreter.state.pending_location = "LOC_WESTPIT"
+	interpreter.state.object_place["LAMP"] = GameState.CARRIED
+	interpreter.state.set_state("LAMP", "LAMP_BRIGHT")
 	interpreter._ensure_structural_object("PLANT")
 	interpreter.state.set_state("PLANT", "PLANT_THIRSTY")
 

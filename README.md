@@ -2,7 +2,7 @@
 
 Proyecto de investigación de **RPG Archaeology** dedicado a reconstruir, estudiar y reinterpretar *Colossal Cave Adventure* a partir de Open Adventure, manteniendo separadas la fuente histórica, las transformaciones reproducibles y el juego ejecutable.
 
-**Estado:** el mapa lógico completo de Open Adventure (185 salas, capítulos CH_01–CH_11) es jugable en Godot 4.7.2 en modo headless, con cierre de cueva, endgame `BLAST`, puntuación completa de `score.c` y `SAVE`/`RESUME`. La presentación visual vectorial original (11 escenas) y la localización completa en español cubren el capítulo 01 («El Mundo de la Superficie»); las salas de CH_02–CH_11 usan texto histórico en inglés y siguen pendientes el sonido, el arte posterior a CH_01, algunos puzzles secundarios de tesoros y la revisión humana integral de juego.
+**Estado:** el mapa lógico y la lógica de juego completos de Open Adventure (185 salas, capítulos CH_01–CH_11, los 69 objetos reales, puzzles secundarios de tesoros, sistema de pistas, `novice`, cierre de cueva, endgame `BLAST`, puntuación completa de `score.c` y `SAVE`/`RESUME`) están reconstruidos y verificados en Godot 4.7.2 en modo headless (incluyendo replay íntegro de `endgame428.log` con `428/430`). La presentación visual vectorial original (11 escenas) y la localización completa en español cubren el capítulo 01 («El Mundo de la Superficie»); las salas de CH_02–CH_11 usan texto histórico en inglés y siguen pendientes la localización de CH_02–CH_11, las ilustraciones posteriores a CH_01, el sonido, el pulido y la revisión humana integral de juego.
 
 ## Objetivos y límites
 
@@ -107,7 +107,7 @@ pruebas independientes y algunas aserciones se repiten entre modos y suites:
 | --- | ---: |
 | Baseline público histórico | 400 comprobaciones |
 | Suite principal del juego (`run_tests.gd`) | 1.522 comprobaciones |
-| Suites especializadas y oráculos upstream (motor) | 27 suites adicionales registradas en `verify.ps1` |
+| Suites especializadas y oráculos upstream (motor/arte) | 38 suites adicionales registradas en `verify.ps1` |
 | Prototipo `LOC_START` | 66 comprobaciones |
 | Integración/fallback | 62 comprobaciones |
 | Lote artístico CAR-ART-004 | 455 headless y 582 gráficas |

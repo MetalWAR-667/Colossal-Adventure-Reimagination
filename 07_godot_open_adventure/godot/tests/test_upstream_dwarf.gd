@@ -55,18 +55,27 @@ func _initialize() -> void:
 	check(interpreter.state.dflag == 1,
 		"first deep room (MISTHALL) activates dflag=1")
 
-	# Move into a room where the upstream seed produces the thrown-axe encounter.
+	# Move into deep rooms until the historical 5% dflag=1->2 axe encounter fires.
 	interpreter.submit("south")
 	check(interpreter.state.current_location == "LOC_NUGGET",
 		"movement into NUGGET succeeds")
+	for _step in range(200):
+		if interpreter.state.dflag >= 2:
+			break
+		interpreter.submit("north" if interpreter.state.current_location == "LOC_NUGGET" else "south")
 	check(interpreter.state.dflag == 2,
-		"second deep encounter raises dflag=2")
+		"deep movement under 5% rule raises dflag=2")
 
 	# Now force a deterministic combat scenario.
+	interpreter.set_seed(seed_value)
 	interpreter.state.current_location = "LOC_KINGHALL"
 	interpreter.state.pending_location = "LOC_KINGHALL"
 	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 	interpreter.state.dflag = 3
+	for i in range(1, 7):
+		interpreter.state.dwarves[i].loc = "LOC_NOWHERE"
+		interpreter.state.dwarves[i].seen = false
+		interpreter.state.dwarves[i].oldloc = "LOC_NOWHERE"
 	interpreter.state.dwarves[1].loc = "LOC_KINGHALL"
 	interpreter.state.dwarves[1].seen = true
 	interpreter.state.dwarves[1].oldloc = "LOC_KINGHALL"

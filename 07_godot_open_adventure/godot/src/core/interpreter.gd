@@ -31,6 +31,20 @@ const TURN_THRESHOLDS: Array[Dictionary] = [
 ## Hint penalties in source order (YAML hints, hints[i].penalty).
 const HINT_PENALTIES: Array[int] = [2, 2, 2, 4, 5, 3, 2, 2, 4, 4]
 
+## All 10 historical hints from adventure.yaml in source order.
+const HINTS: Array[Dictionary] = [
+	{"name": "CAVE", "turns": 4, "penalty": 2, "question": "Are you trying to get into the cave?", "hint": "The grate is very solid and has a hardened steel lock.  You cannot\nenter without a key, and there are no keys nearby.  I would recommend\nlooking elsewhere for the keys."},
+	{"name": "BIRD", "turns": 5, "penalty": 2, "question": "Are you trying to catch the bird?", "hint": "Something about you seems to be frightening the bird.  Perhaps you\nmight figure out what it is."},
+	{"name": "SNAKE", "turns": 8, "penalty": 2, "question": "Are you trying to somehow deal with the snake?", "hint": "You can't kill the snake, or drive it away, or avoid it, or anything\nlike that.  There is a way to get by, but you don't have the necessary\nresources right now."},
+	{"name": "MAZE", "turns": 75, "penalty": 4, "question": "Do you need help getting out of the maze?", "hint": "You can make the passages look less alike by dropping things."},
+	{"name": "DARK", "turns": 25, "penalty": 5, "question": "Are you trying to explore beyond the plover room?", "hint": "There is a way to explore that region without having to worry about\nfalling into a pit.  None of the objects available is immediately\nuseful in discovering the secret."},
+	{"name": "WITT", "turns": 20, "penalty": 3, "question": "Do you need help getting out of here?", "hint": "Don't go west.\n"},
+	{"name": "CLIFF", "turns": 8, "penalty": 2, "question": "Are you wondering what to do here?", "hint": "This section is quite advanced.  Find the cave first.\n"},
+	{"name": "WOODS", "turns": 25, "penalty": 2, "question": "Would you like to be shown out of the forest?", "hint": "Go east ten times.  If that doesn't get you out, then go south, then\nwest twice, then south."},
+	{"name": "OGRE", "turns": 10, "penalty": 4, "question": "Do you need help dealing with the ogre?", "hint": "There is nothing the presence of which will prevent you from defeating\nhim; thus it can't hurt to fetch everything you possibly can."},
+	{"name": "JADE", "turns": 1, "penalty": 4, "question": "You're missing only one other treasure.  Do you need help finding it?", "hint": "Once you've found all the other treasures, it is no longer possible to\nlocate the one you're now missing."},
+]
+
 ## score.c scorebonus enum values.
 const BONUS_NONE := 0
 const BONUS_SPLATTER := 1
@@ -80,10 +94,8 @@ func set_seed(seedval: int) -> void:
 func _generate_zzword() -> String:
 	var chars: Array[String] = []
 	for i in range(5):
-		if i == 1:
-			chars.append("'")
-		else:
-			chars.append(String.chr(65 + rng.randrange(26)))
+		chars.append(String.chr(65 + rng.randrange(26)))
+	chars[1] = "'"
 	return "".join(chars)
 
 
@@ -250,11 +262,13 @@ func _is_outside(location_id: String) -> bool:
 
 
 func _is_forced_structural(location_id: String) -> bool:
-	# Mirrors FORCED(LOC) in advent.h: a non-null location whose first travel
-	# rule is the implicit HERE motion.
+	# Mirrors FORCED(LOC) in advent.h / init.c:47-51: a non-null location with
+	# a long description whose first travel rule is the implicit HERE motion.
 	if location_id == "LOC_NOWHERE":
 		return false
 	var data: Dictionary = world.get_structural_location(location_id)
+	if not bool(data.get("has_long_description", true)):
+		return false
 	var travel: Array = data.get("travel", [])
 	if travel.is_empty():
 		return false
@@ -368,7 +382,7 @@ func _dwarfmove() -> Array[String]:
 		return lines
 
 	if state.dflag == 1:
-		if not _is_deep(state.current_location) or (not rng.pct(95) and (not _is_noback(state.current_location) or not rng.pct(85))):
+		if not _is_deep(state.current_location) or (rng.pct(95) and (not _is_noback(state.current_location) or rng.pct(85))):
 			return lines
 		state.dflag = 2
 		for i in range(2):
@@ -429,7 +443,7 @@ func _dwarfmove() -> Array[String]:
 			continue
 		state.dwarves[i].loc = state.current_location
 		if i == PIRATE:
-			if state.current_location == state.chloc or _is_found("CHEST"):
+			if state.current_location == state.chloc or _object_found("CHEST"):
 				continue
 			var snarfed := 0
 			var movechest := false
@@ -439,7 +453,7 @@ func _dwarfmove() -> Array[String]:
 				var data: Dictionary = world.get_structural_object(oid)
 				if not bool(data.get("treasure", false)):
 					continue
-				if oid == "PYRAMID" and state.current_location in ["LOC_PLOVER", "LOC_ALCOVE"]:
+				if oid == "PYRAMID" and state.current_location in ["LOC_DARKROOM", "LOC_PLOVER"]:
 					continue
 				var here := state.is_here(oid) or state.is_carried(oid)
 				if here:
@@ -447,6 +461,11 @@ func _dwarfmove() -> Array[String]:
 				if state.is_carried(oid):
 					movechest = true
 					robplayer = true
+			if state.tally == 1 and snarfed == 0 and String(state.object_place.get("CHEST", "LOC_NOWHERE")) == "LOC_NOWHERE" and _lamp_here() and state.state_of("LAMP") == "LAMP_BRIGHT":
+				pirate_message = "PIRATE_SPOTTED"
+				movechest = true
+			elif robplayer:
+				pirate_message = "PIRATE_POUNCES"
 			if movechest:
 				_ensure_structural_object("CHEST")
 				_ensure_structural_object("MESSAG")
@@ -455,10 +474,8 @@ func _dwarfmove() -> Array[String]:
 				state.dwarves[PIRATE].loc = state.chloc
 				state.dwarves[PIRATE].oldloc = state.chloc
 				state.dwarves[PIRATE].seen = false
-				pirate_message = "PIRATE_SPOTTED"
 				_move_treasures_to_chest()
 			elif robplayer:
-				pirate_message = "PIRATE_POUNCES"
 				_move_treasures_to_chest()
 			elif state.dwarves[PIRATE].oldloc != state.dwarves[PIRATE].loc and rng.pct(20):
 				pirate_message = "PIRATE_RUSTLES"
@@ -629,6 +646,8 @@ func submit(line: String) -> Array[String]:
 		return _answer_quit(line)
 	if state.clshnt_pending:
 		return _answer_clshnt(line)
+	if state.hint_pending != -1:
+		return _answer_hint(line)
 	if state.travel_outcome in [GameState.TravelOutcome.DEPENDENCY_PENDING, GameState.TravelOutcome.CYCLE_ERROR]:
 		return output
 	# main.c:do_command: the thrown knife disappears if the player leaves the room.
@@ -658,6 +677,11 @@ func submit(line: String) -> Array[String]:
 		output.append_array(_describe_current(true))
 		return output
 
+	if not zzword.is_empty() and line.strip_edges().to_upper() == zzword:
+		output.append_array(_do_reservoir())
+		output.append_array(_consume_death_pending())
+		return output
+
 	var command := parser.parse(line)
 
 	# Historical preprocess_command (main.c ~1098-1185): handle special
@@ -683,10 +707,14 @@ func submit(line: String) -> Array[String]:
 		output.append_array(_handle_motion(command))
 		output.append_array(_check_dark_fall())
 		output.append_array(_consume_death_pending())
+		if not state.finished and not state.closed and state.session_phase == GameState.SessionPhase.PLAYING:
+			output.append_array(_check_hints())
 		return output
 
 	if command.is_action():
 		output.append_array(_handle_action(command))
+		if not state.finished and not state.closed and state.session_phase == GameState.SessionPhase.PLAYING and not state.quit_pending and not state.clshnt_pending and state.attack_pending == "":
+			output.append_array(_check_hints())
 		return output
 
 	return output
@@ -808,6 +836,7 @@ func _complete_dragon_kill() -> Array[String]:
 	if not msg.is_empty():
 		lines.append(msg)
 	lines.append_array(_describe_current(true))
+	lines.append_array(_dwarfmove())
 	return lines
 
 
@@ -819,9 +848,14 @@ func _handle_motion(command: Command) -> Array[String]:
 	match command.motion:
 		"LOOK":
 			# playermove(LOOK) clears wzdark so looking into darkness cannot
-			# immediately trigger the pit-fall check in do_move().
+			# immediately trigger the pit-fall check in do_move(); do_move()
+			# still runs dwarfmove() before describe_location().
 			state.was_dark = false
-			return _describe_current(true)
+			var look_lines := _dwarfmove()
+			if state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING:
+				return look_lines
+			look_lines.append_array(_describe_current(true))
+			return look_lines
 		"BACK":
 			return _go_back()
 		"CAVE":
@@ -848,17 +882,20 @@ func _movement_failure(command: Command) -> Array[String]:
 		"EAST", "WEST", "NORTH", "SOUTH",
 		"NE", "NW", "SE", "SW", "UP", "DOWN",
 	]
+	var msg := world.message("CANT_APPLY")
 	if command.motion in compass:
-		return [world.message("BAD_DIRECTION")]
-	if command.motion in ["FORWARD", "LEFT", "RIGHT"]:
-		return [world.message("UNSURE_FACING")]
-	if command.motion in ["OUTSIDE", "INSIDE"]:
-		return [world.message("NO_INOUT_HERE")]
-	if command.motion in ["XYZZY", "PLUGH"]:
-		return [world.message("NOTHING_HAPPENS")]
-	if command.motion == "CRAWL":
-		return [world.message("WHICH_WAY")]
-	return [world.message("CANT_APPLY")]
+		msg = world.message("BAD_DIRECTION")
+	elif command.motion in ["FORWARD", "LEFT", "RIGHT"]:
+		msg = world.message("UNSURE_FACING")
+	elif command.motion in ["OUTSIDE", "INSIDE"]:
+		msg = world.message("NO_INOUT_HERE")
+	elif command.motion in ["XYZZY", "PLUGH"]:
+		msg = world.message("NOTHING_HAPPENS")
+	elif command.motion == "CRAWL":
+		msg = world.message("WHICH_WAY")
+	var lines: Array[String] = [msg]
+	lines.append_array(_dwarfmove())
+	return lines
 
 
 func _try_move(motion: String) -> Dictionary:
@@ -969,6 +1006,7 @@ func _execute_move(rule: TravelRule) -> Dictionary:
 			state.travel_outcome = GameState.TravelOutcome.SPOKE
 			result["spoke"] = true
 			lines.append(world.message(candidate.target))
+			lines.append_array(_dwarfmove())
 			return result
 		state.pending_location = candidate.target
 		if candidate.target == "LOC_NOWHERE" and loc != null and loc.is_forced():
@@ -1002,18 +1040,23 @@ func _execute_move(rule: TravelRule) -> Dictionary:
 					blocked = true
 					break
 			if blocked:
+				lines.append_array(_dwarfmove())
+				if state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING:
+					return result
+				lines.append_array(_describe_current(false))
 				return result
 		result["moved"] = result["moved"] or candidate.target != state.current_location
 		state.move_to(candidate.target, false)
-		lines.append_array(_describe_current(false))
 		loc = world.location(state.current_location)
 		if not loc.is_forced():
 			var dwarf_lines := _dwarfmove()
 			lines.append_array(dwarf_lines)
 			if state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING:
 				return result
+			lines.append_array(_describe_current(false))
 			state.travel_outcome = GameState.TravelOutcome.ARRIVED
 			return result
+		lines.append_array(_describe_current(false))
 		# do_command describes forced room, calls playermove(HERE), then
 		# next do_move. No new input or turn between these steps.
 		_advance_history()
@@ -1086,9 +1129,10 @@ func _condition_holds(rule: TravelRule) -> bool:
 		"pct":
 			return rng.pct(rule.cond_percent)
 		"no_dwarves":
-			# Upstream treats [nodwarves] as an unconditional goto for the player;
-			# the flag only restricts dwarf movement.
-			return true
+			# make_dungeon.py:519-520 encodes [nodwarves] as cond_goto with
+			# condarg1=100; main.c:721-722 evaluates PCT(100), always true
+			# while consuming one LCG draw.
+			return rng.pct(100)
 		_:
 			_travel_error("unknown travel condition " + rule.cond_type)
 			return false
@@ -1508,15 +1552,13 @@ func _do_fly(command: Command) -> Array[String]:
 	if not _is_here("RUG") or state.state_of("RUG") != "RUG_HOVER":
 		return [world.message("RUG_NOTHING1")]
 	if state.current_location == "LOC_CLIFF":
+		_advance_history()
 		state.move_to("LOC_LEDGE", false)
-		var lines: Array[String] = [world.message("RUG_GOES")]
-		lines.append_array(_describe_current(false))
-		return lines
+		return _finish_go_move([world.message("RUG_GOES")])
 	if state.current_location == "LOC_LEDGE":
+		_advance_history()
 		state.move_to("LOC_CLIFF", false)
-		var lines: Array[String] = [world.message("RUG_RETURNS")]
-		lines.append_array(_describe_current(false))
-		return lines
+		return _finish_go_move([world.message("RUG_RETURNS")])
 	return [world.message("NOTHING_HAPPENS")]
 
 
@@ -1551,6 +1593,21 @@ func _do_attack(command: Command) -> Array[String]:
 				state.attack_pending = "DRAGON"
 				return [world.message("BARE_HANDS_QUERY")]
 			return [world.message("ALREADY_DEAD")]
+		"OGRE":
+			if _is_here("OGRE"):
+				var lines: Array[String] = [world.message("OGRE_DODGE")]
+				if _atdwrf(state.current_location) <= 0:
+					return lines
+				lines.append(world.message("KNIFE_THROWN"))
+				state.object_place["OGRE"] = "LOC_NOWHERE"
+				var dwarves_here := 0
+				for i in range(1, 6):
+					if state.dwarves[i].loc == state.current_location:
+						dwarves_here += 1
+						state.dwarves[i].loc = "LOC_LONGWEST"
+						state.dwarves[i].seen = false
+				lines.append(world.message("OGRE_PANIC1" if dwarves_here > 1 else "OGRE_PANIC2"))
+				return lines
 		"SNAKE":
 			return [world.message("SNAKE_WARNING")]
 		"CLAM", "OYSTER":
@@ -1704,6 +1761,11 @@ func _serialize_state() -> Dictionary:
 		"brief_mode": state.brief_mode,
 		"quit_pending": state.quit_pending,
 		"clshnt_pending": state.clshnt_pending,
+		"hint_lc": state.hint_lc.duplicate(),
+		"hint_pending": state.hint_pending,
+		"hint_stage": state.hint_stage,
+		"blooded": state.blooded,
+		"old_obj": state.old_obj,
 		"stashed_objects": state.stashed_objects.duplicate(),
 		"lcg_x": rng.state,
 		"zzword": zzword,
@@ -1766,6 +1828,11 @@ func _deserialize_state(data: Dictionary) -> bool:
 	state.brief_mode = bool(data.get("brief_mode", false))
 	state.quit_pending = bool(data.get("quit_pending", false))
 	state.clshnt_pending = bool(data.get("clshnt_pending", false))
+	state.hint_lc = (data.get("hint_lc", {}) as Dictionary).duplicate()
+	state.hint_pending = int(data.get("hint_pending", -1))
+	state.hint_stage = int(data.get("hint_stage", 0))
+	state.blooded = bool(data.get("blooded", false))
+	state.old_obj = String(data.get("old_obj", ""))
 	state.stashed_objects = (data.get("stashed_objects", {}) as Dictionary).duplicate()
 	rng.set_state(int(data.get("lcg_x", 0)))
 	zzword = String(data.get("zzword", ""))
@@ -1862,6 +1929,7 @@ func _do_carry(command: Command) -> Array[String]:
 		return [world.message("TAKE_WHAT")]
 	var obj := _resolve_object(command.noun_stem)
 	if obj != null:
+		state.old_obj = obj.id
 		if state.is_carried(obj.id):
 			return [world.message("ALREADY_CARRYING")]
 		if not state.is_here(obj.id):
@@ -1886,11 +1954,24 @@ func _do_carry(command: Command) -> Array[String]:
 	var obj_id := _resolve_object_id(command.noun_stem, true)
 	if obj_id == "":
 		return [world.message("NO_SUCH_THING").replace("{noun}", command.noun_text.to_lower())]
+	state.old_obj = obj_id
 	_ensure_structural_object(obj_id)
 	if obj_id == "MESSAG" and _is_here("MESSAG"):
 		state.object_place["MESSAG"] = "LOC_NOWHERE"
 		return [world.message("REMOVE_MESSAGE")]
 	if obj_id in ["WATER", "OIL"]:
+		var bottle_liquid := "WATER" if state.state_of("BOTTLE") == "WATER_BOTTLE" else ("OIL" if state.state_of("BOTTLE") == "OIL_BOTTLE" else "")
+		if _is_here("BOTTLE") and bottle_liquid == obj_id:
+			if state.is_carried("BOTTLE"):
+				return [world.message("ALREADY_CARRYING")]
+			if state.carried_objects().size() >= GameState.INVLIMIT:
+				return [world.message("CARRY_LIMIT")]
+			state.object_place["BOTTLE"] = GameState.CARRIED
+			state.stashed_objects.erase("BOTTLE")
+			_mark_found("BOTTLE")
+			var bottle_obj := world.world_object("BOTTLE")
+			var bottle_label := _object_label(bottle_obj) if bottle_obj != null else _structural_inventory_label("BOTTLE")
+			return [world.message("TAKEN").replace("{object}", bottle_label)]
 		if not state.is_carried("BOTTLE"):
 			return [world.message("NO_CONTAINER")]
 		if state.state_of("BOTTLE") == "EMPTY_BOTTLE":
@@ -2298,6 +2379,7 @@ func _do_drink(command: Command = null) -> Array[String]:
 		if obj_id == "BLOOD" and _is_here("BLOOD"):
 			state.object_place["BLOOD"] = "LOC_NOWHERE"
 			state.set_state("DRAGON", "DRAGON_BLOODLESS")
+			state.blooded = true
 			return [_structural_change_message("DRAGON", "DRAGON_BLOODLESS")]
 		if obj_id != "WATER":
 			return [world.message("RIDICULOUS_ATTEMPT")]
@@ -2433,7 +2515,13 @@ func _do_pour(command: Command) -> Array[String]:
 			var grow_msg := _structural_change_message("PLANT", next)
 			if not grow_msg.is_empty():
 				lines.append(grow_msg)
+			lines.append_array(_dwarfmove())
+			if state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING:
+				lines.append_array(_consume_death_pending())
+				return lines
 			lines.append_array(_describe_current(false))
+			lines.append_array(_check_dark_fall())
+			lines.append_array(_consume_death_pending())
 			return lines
 		lines.append(world.message("SHAKING_LEAVES"))
 		return lines
@@ -2483,12 +2571,40 @@ func _do_wave(command: Command) -> Array[String]:
 
 
 func _do_listen() -> Array[String]:
+	var lines: Array[String] = []
+	var soundlatch := false
 	var loc := world.location(state.current_location)
 	if loc != null and loc.sound != "":
 		var sound_text := world.message(loc.sound)
 		if not sound_text.is_empty():
-			return [sound_text]
-	return [world.message("ALL_SILENT")]
+			lines.append(sound_text)
+			soundlatch = true
+	if world.structural_catalog != null:
+		for oid in world.structural_catalog.get_object_ids():
+			if oid == "NO_OBJECT":
+				continue
+			if not _is_here(oid) or state.stashed_objects.has(oid):
+				continue
+			var data: Dictionary = world.get_structural_object(oid)
+			var sounds: Array = data.get("sounds", [])
+			if sounds.is_empty():
+				continue
+			var states: Array = data.get("states", [])
+			var mi := states.find(state.state_of(oid))
+			if mi < 0:
+				mi = 0
+			if oid == "BIRD" and state.blooded:
+				mi += 3
+			if mi >= 0 and mi < sounds.size():
+				var stext := String(sounds[mi]).replace("%s", zzword)
+				if not stext.is_empty():
+					lines.append(stext)
+					soundlatch = true
+			if oid == "BIRD" and mi == 5:
+				state.object_place["BIRD"] = "LOC_NOWHERE"
+	if not soundlatch:
+		lines.append(world.message("ALL_SILENT"))
+	return lines
 
 
 func _do_say(command: Command) -> Array[String]:
@@ -2515,6 +2631,17 @@ func _do_say(command: Command) -> Array[String]:
 	if not echo.is_empty():
 		return [echo.replace("%s", spoken if not spoken.is_empty() else command.noun_text)]
 	return [world.message("NOTHING_HAPPENS")]
+
+
+func _finish_go_move(lines: Array[String]) -> Array[String]:
+	lines.append_array(_dwarfmove())
+	if state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING:
+		lines.append_array(_consume_death_pending())
+		return lines
+	lines.append_array(_describe_current(false))
+	lines.append_array(_check_dark_fall())
+	lines.append_array(_consume_death_pending())
+	return lines
 
 
 func _do_throw(command: Command) -> Array[String]:
@@ -2548,13 +2675,13 @@ func _do_throw(command: Command) -> Array[String]:
 	if obj_id == "AXE":
 		if _is_here("DRAGON") and state.state_of("DRAGON") == "DRAGON_BARS":
 			state.object_place["AXE"] = state.current_location
-			return [world.message("DRAGON_SCALES")]
+			return _finish_go_move([world.message("DRAGON_SCALES")])
 		if _is_here("TROLL"):
 			state.object_place["AXE"] = state.current_location
-			return [world.message("TROLL_RETURNS")]
+			return _finish_go_move([world.message("TROLL_RETURNS")])
 		if _is_here("OGRE"):
 			state.object_place["AXE"] = state.current_location
-			return [world.message("OGRE_DODGE")]
+			return _finish_go_move([world.message("OGRE_DODGE")])
 		if _is_here("BEAR") and state.state_of("BEAR") == "UNTAMED_BEAR":
 			state.object_place["AXE"] = state.current_location
 			state.set_state("AXE", "AXE_LOST")
@@ -2562,13 +2689,13 @@ func _do_throw(command: Command) -> Array[String]:
 		var dwarf_index := _atdwrf(state.current_location)
 		if dwarf_index > 0:
 			state.object_place["AXE"] = state.current_location
-			if rng.randrange(6) < state.dflag:
-				return [world.message("DWARF_DODGES")]
+			if rng.randrange(7) < state.dflag:
+				return _finish_go_move([world.message("DWARF_DODGES")])
 			state.dwarves[dwarf_index].seen = false
 			state.dwarves[dwarf_index].loc = "LOC_NOWHERE"
 			state.dkill += 1
 			var msg := "DWARF_SMOKE" if state.dkill == 1 else "KILLED_DWARF"
-			return [world.message(msg)]
+			return _finish_go_move([world.message(msg)])
 		return [world.message("NO_TARGET")]
 
 	# Default: throwing an object is equivalent to dropping it.
@@ -2615,7 +2742,6 @@ func _feed_bear() -> Array[String]:
 		"UNTAMED_BEAR":
 			if state.is_carried("FOOD") or state.is_here("FOOD"):
 				state.object_place["FOOD"] = "LOC_NOWHERE"
-				state.object_place["AXE"] = state.current_location
 				state.set_state("AXE", "AXE_HERE")
 				state.set_state("BEAR", "SITTING_BEAR")
 				return [_structural_change_message("BEAR", "SITTING_BEAR")]
@@ -2842,6 +2968,142 @@ func _class_message_for_threshold(threshold: int) -> String:
 	if world.l10n_messages.has(key):
 		return String(world.l10n_messages[key])
 	return ""
+
+
+# ---------------------------------------------------------------------------
+# hints and novice instructions (main.c:checkhints)
+# ---------------------------------------------------------------------------
+
+## Apply the initial "Would you like instructions?" answer (main.c).
+func apply_instructions_answer(line: String) -> Array[String]:
+	var first_word := line.strip_edges().split(" ", false)
+	if not first_word.is_empty() and String(first_word[0]).to_lower().begins_with("y"):
+		state.novice = true
+		state.lamp_energy = 1000
+		return [world.action_message("HELP")]
+	return []
+
+
+func _room_has_visible_objects(location_id: String) -> bool:
+	if location_id.is_empty() or world.structural_catalog == null:
+		return false
+	for oid in world.structural_catalog.get_object_ids():
+		if oid == "NO_OBJECT":
+			continue
+		if state.object_place.has(oid):
+			if String(state.object_place[oid]) == location_id:
+				return true
+		else:
+			var data: Dictionary = world.get_structural_object(oid)
+			if data.get("all_initial_locations", []).has(location_id):
+				return true
+	return false
+
+
+func _check_hints() -> Array[String]:
+	if world.structural_catalog == null:
+		return []
+	var loc_hints: Array = world.get_structural_location(state.current_location).get("hints", [])
+	for hint in range(HINTS.size()):
+		if bool(state.hints_used.get(hint, false)) or bool(state.hints_used.get(str(hint), false)):
+			continue
+		var hname := String(HINTS[hint]["name"])
+		if not loc_hints.has(hname):
+			state.hint_lc[hint] = -1
+		state.hint_lc[hint] = int(state.hint_lc.get(hint, 0)) + 1
+		if int(state.hint_lc[hint]) < int(HINTS[hint]["turns"]):
+			continue
+		var eligible := false
+		match hint:
+			0: # CAVE
+				eligible = state.state_of("GRATE") == "GRATE_CLOSED" and not _is_here("KEYS")
+				if not eligible:
+					state.hint_lc[0] = 0
+					return []
+			1: # BIRD
+				eligible = String(state.object_place.get("BIRD", "")) == state.current_location and state.is_carried("ROD") and state.old_obj == "BIRD"
+				if not eligible:
+					return []
+			2: # SNAKE
+				eligible = _is_here("SNAKE") and not _is_here("BIRD")
+				if not eligible:
+					state.hint_lc[2] = 0
+					return []
+			3: # MAZE
+				eligible = not _room_has_visible_objects(state.current_location) and not _room_has_visible_objects(state.previous_location) and not _room_has_visible_objects(state.previous_previous_location) and state.carried_objects().size() > 1
+				if not eligible:
+					state.hint_lc[3] = 0
+					return []
+			4: # DARK
+				eligible = _object_found("EMERALD") and not _object_found("PYRAMID")
+				if not eligible:
+					state.hint_lc[4] = 0
+					return []
+			5: # WITT
+				eligible = true
+			6: # CLIFF
+				eligible = state.dflag == 0
+				if not eligible:
+					state.hint_lc[6] = 0
+					return []
+			7: # WOODS
+				eligible = not _room_has_visible_objects(state.current_location) and not _room_has_visible_objects(state.previous_location) and not _room_has_visible_objects(state.previous_previous_location)
+				if not eligible:
+					return []
+			8: # OGRE
+				var d := _atdwrf(state.current_location)
+				if d < 0:
+					state.hint_lc[8] = 0
+					return []
+				eligible = _is_here("OGRE") and d == 0
+				if not eligible:
+					return []
+			9: # JADE
+				eligible = state.tally == 1 and not _object_found("JADE")
+				if not eligible:
+					state.hint_lc[9] = 0
+					return []
+		if eligible:
+			state.hint_lc[hint] = 0
+			state.hint_pending = hint
+			state.hint_stage = 1
+			return [String(HINTS[hint]["question"])]
+	return []
+
+
+func _answer_hint(line: String) -> Array[String]:
+	var idx := state.hint_pending
+	if idx < 0 or idx >= HINTS.size():
+		state.hint_pending = -1
+		state.hint_stage = 0
+		return []
+	var first_word := line.strip_edges().split(" ", false)
+	if first_word.is_empty():
+		var prompt := String(HINTS[idx]["question"]) if state.hint_stage == 1 else world.message("WANT_HINT")
+		return [world.message("PLEASE_ANSWER"), prompt]
+	var answer := String(first_word[0]).to_lower()
+	var pen := int(HINTS[idx]["penalty"])
+	if state.hint_stage == 1:
+		if answer.begins_with("y"):
+			state.hint_stage = 2
+			return [_format_speak(world.message("HINT_COST"), [pen, pen], pen != 1), world.message("WANT_HINT")]
+		if answer.begins_with("n"):
+			state.hint_pending = -1
+			state.hint_stage = 0
+			return [world.message("OK_MAN")]
+		return [world.message("PLEASE_ANSWER"), String(HINTS[idx]["question"])]
+	if answer.begins_with("y"):
+		state.hints_used[idx] = true
+		if state.lamp_energy > WARNTIME:
+			state.lamp_energy += WARNTIME * pen
+		state.hint_pending = -1
+		state.hint_stage = 0
+		return [String(HINTS[idx]["hint"])]
+	if answer.begins_with("n"):
+		state.hint_pending = -1
+		state.hint_stage = 0
+		return [world.message("OK_MAN")]
+	return [world.message("PLEASE_ANSWER"), world.message("WANT_HINT")]
 
 
 func _class_for(score: int) -> String:

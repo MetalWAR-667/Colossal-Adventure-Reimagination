@@ -51,9 +51,15 @@ func _initialize() -> void:
 	interpreter.state.pending_location = "LOC_KINGHALL"
 	interpreter.state.travel_outcome = GameState.TravelOutcome.IDLE
 	interpreter.state.dflag = 3
+	for i in range(1, 7):
+		interpreter.state.dwarves[i].loc = "LOC_NOWHERE"
+		interpreter.state.dwarves[i].seen = false
+		interpreter.state.dwarves[i].oldloc = "LOC_NOWHERE"
 	interpreter.state.dwarves[1].loc = "LOC_KINGHALL"
 	interpreter.state.dwarves[1].seen = true
 	interpreter.state.dwarves[1].oldloc = "LOC_KINGHALL"
+	interpreter.state.object_place["LAMP"] = GameState.CARRIED
+	interpreter.state.set_state("LAMP", "LAMP_BRIGHT")
 	interpreter.state.object_place["AXE"] = GameState.CARRIED
 	var before_dkill := interpreter.state.dkill
 	var lines := interpreter.submit("THROW AXE")

@@ -65,9 +65,10 @@ func _initialize() -> void:
 	# Move south and back north; _dwarfmove runs after each movement.
 	var all_lines: Array[String] = []
 	all_lines.append_array(interpreter.submit("SOUTH"))
+	var pirate_after_south := String(interpreter.state.dwarves[6].loc)
 	all_lines.append_array(interpreter.submit("NORTH"))
 	var lines := all_lines
-	check(interpreter.state.dwarves[6].loc == interpreter.state.chloc,
+	check(pirate_after_south == interpreter.state.chloc,
 		"spotted pirate relocates to chloc")
 	check(interpreter.state.object_place["CHEST"] == interpreter.state.chloc,
 		"chest is placed at chloc")

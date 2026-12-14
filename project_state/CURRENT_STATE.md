@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-011` (audit remediation on top of `2dd1a8e`); remote not queried live.
+**Observed state (2026-12-14):** local `main` updated through `CAR-CORE-012` (audit remediation on top of `2dd1a8e`); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
@@ -345,6 +345,19 @@ baseline. See the retrospective
   (`clshnt`). Added `test_treasure_puzzles.gd` (40 checks) to `verify.ps1`;
   full `verify.ps1` passed. See the
   [record](changes/car_core_011_treasure_puzzles_and_actions/CHANGE.md).
+- CAR-CORE-012: `CLOSED / PASS` on 2026-12-14 — hint system (`checkhints`, 10 YAML
+  hints), `novice` initial instructions (`lamp_energy = 1000`, `-5` pts),
+  bit-exact `zzword` (`H'CFL`), `OGRE` defeat, `BOTTLE` floor liquid carry,
+  `_do_listen` object sounds/`BIRD` secret word, and historical `main.c`/
+  `actions.c`/`init.c` parity fixes (`dflag == 1 -> 2` 5% rule, `nodwarves`
+  `PCT(100)` LCG draw, `GO_MOVE`/`GO_TERMINATE` `_dwarfmove()` on dragon kill /
+  `water plant` / `throw axe` / `fly rug` / `LOOK` / `DWARF_BLOCK` / `SPEAK`,
+  `randrange(7)` axe throw, `LOC_BUILDING1` forced check, `_feed_bear` axe
+  preservation). Added `test_hints_and_full_endgame428.gd` (17 checks, including
+  full 469-command `endgame428.log` replay reaching exact `428/430` and
+  `BONUS_VICTORY`) to `verify.ps1`; full `verify.ps1` passed (`ALL CHECKS PASSED`).
+  See the
+  [record](changes/car_core_012_hints_and_full_endgame428_replay/CHANGE.md).
 
 ## ACTIVE
 
@@ -358,8 +371,6 @@ These items are not authorized implementation cuts:
 - Final artistic polish of `GRATE_OPEN`, accepted provisionally by the human
   in CAR-ART-005 and reserved for the project's final art review.
 - Sound effects and vector illustrations / Spanish l10n for chapters 02–11.
-- Hint system (`hintcheck`, 10 YAML hints) and `novice` runtime trigger, plus
-  full end-to-end `endgame428.log` replay regression.
 - Effective integration of project tests with GUT.
 - Further UX improvements beyond the recorded CAR-ART-001 direction, subject
   to existing project evidence and a separately approved scope.
@@ -403,10 +414,11 @@ Known style diagnostics, not demonstrated functional regressions:
 
 ## Next Decision Gate
 
-The logical engine and full 185-location map (`CH_01`–`CH_11`) are enabled and
-verified through `CAR-CORE-009-POST`. Pending human decisions cover:
-- Authorizing secondary treasure puzzles (`PEARL`, `AMBER`, `JADE`, `SAPPH`,
-  `CHAIN`) and hint/instruction scoring triggers (`hints_used`, `novice`, `clshnt`).
-- Authorizing sound, post-CH_01 vector art / Spanish localization, and final UI
-  and `GRATE_OPEN` artistic polish.
+The logical engine and full 185-location map (`CH_01`–`CH_11`), including all
+secondary treasure puzzles, hints, `novice`, and full 428/430 walkthrough
+replay parity, are enabled and verified through `CAR-CORE-012`. Pending human
+decisions cover:
+- Authorizing Spanish localization for `CH_02`–`CH_11`.
+- Authorizing post-`CH_01` vector art, sound, final UI polish, `GRATE_OPEN`
+  artistic polish, and human gameplay review.
 
