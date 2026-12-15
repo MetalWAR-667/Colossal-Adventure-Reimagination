@@ -255,6 +255,7 @@ func _show_intro() -> void:
 
 func _on_command(command: String) -> void:
 	terminal.append_echo(command)
+	var locale_before := world.get_locale()
 	var audio_before := audio.capture_snapshot(interpreter.state, world)
 	audio.play_sfx("command")
 	var location_before := interpreter.state.current_location
@@ -264,6 +265,10 @@ func _on_command(command: String) -> void:
 		map_view.set_observed_transition(location_before, location_after, command)
 	if not lines.is_empty():
 		terminal.append_lines(lines)
+	if world.get_locale() != locale_before:
+		terminal.set_locale_ui(world.is_localized())
+		map_view.refresh_locale()
+		_update_quick_bar_labels()
 	_refresh_status()
 	audio.observe_turn(audio_before, interpreter.state, world)
 	terminal.focus_input_deferred()
@@ -315,11 +320,55 @@ func toggle_map_panel() -> void:
 	terminal.focus_input_deferred()
 
 
+func _describe_current_room_preview() -> Array[String]:
+	var lines: Array[String] = []
+	var location_id := interpreter.state.current_location
+	var loc := world.location(location_id)
+	var dark := interpreter._is_dark_here() and not (loc != null and loc.is_forced())
+	if dark:
+		var dark_msg := world.message("PITCH_DARK")
+		if not dark_msg.is_empty():
+			lines.append(dark_msg)
+		return lines
+	var desc := world.describe(location_id)
+	if not desc.is_empty():
+		lines.append(desc)
+	var listed: Dictionary = {}
+	for object_id in interpreter.state.objects_here():
+		var obj := world.world_object(object_id)
+		if obj == null:
+			continue
+		listed[object_id] = true
+		var obj_desc := world.object_description_for_state(obj, interpreter.state.state_of(object_id))
+		if not obj_desc.is_empty():
+			lines.append(obj_desc)
+	if world.structural_catalog != null:
+		for oid in world.structural_catalog.get_object_ids():
+			if oid == "NO_OBJECT" or listed.has(oid):
+				continue
+			if interpreter.state.is_carried(oid):
+				continue
+			if String(interpreter.state.object_place.get(oid, "")) == location_id:
+				var sdesc := world.structural_object_description(oid, interpreter.state.state_of(oid))
+				if not sdesc.is_empty():
+					lines.append(sdesc)
+	return lines
+
+
 func toggle_locale() -> void:
 	world.set_locale("en" if world.is_localized() else "es")
-	terminal.set_locale_ui(world.is_localized())
+	var is_es := world.is_localized()
+	terminal.set_locale_ui(is_es)
+	map_view.refresh_locale()
 	_update_quick_bar_labels()
 	_refresh_status()
+	var note := world.ui("locale_set_es" if is_es else "locale_set_en")
+	if note.is_empty():
+		note = "Idioma cambiado a español." if is_es else "Language switched to English."
+	terminal.append_note(note)
+	var preview := _describe_current_room_preview()
+	if not preview.is_empty():
+		terminal.append_lines(preview)
 	terminal.focus_input_deferred()
 
 
@@ -369,7 +418,8 @@ func _refresh_status() -> void:
 	var is_es := world.is_localized()
 
 	title_label.text = world.ui("title")
-	subtitle_label.text = "%s  ·  %s" % [room_name, world.chapter_title]
+	var chapter_label := world.chapter_title if is_es else "Open Adventure (Chapters 01–11)"
+	subtitle_label.text = "%s  ·  %s" % [room_name, chapter_label]
 	_hud_label.text = (
 		"Puntos: %d/430  ·  Turno: %d  ·  Lámpara: %s" % [score, interpreter.state.turn, _lamp_status_label()]
 		if is_es

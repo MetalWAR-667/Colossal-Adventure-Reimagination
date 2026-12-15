@@ -92,16 +92,31 @@ func _run() -> void:
 	await settle()
 	check(main.map_panel_visible and main.map_view.is_visible_in_tree(), "toggle_map_panel restores left map sidebar")
 
-	# 4. Locale switch (ES -> EN -> ES) without consuming a turn
+	# 4. Locale switch (ES -> EN -> ES) without consuming a turn, syncing narrative + map + UI
 	var turns_before: int = main.interpreter.state.turn
 	main.toggle_locale()
 	await settle()
 	check(not main.world.is_localized(), "toggle_locale switches to EN")
 	check(main.interpreter.state.turn == turns_before, "toggle_locale consumes zero turns")
 	check(main._btn_lang.text == "ES", "language button flips to ES in English mode")
+	check(not main.subtitle_label.text.contains("Capítulo"), "subtitle updates out of Spanish chapter title in EN")
+	check(main.map_view._center_button.text == "🎯 Center", "map center button translates to EN")
+	check(main.map_view._guide_header.text.contains("EXITS"), "map guide header translates to EN")
+	check(main.terminal.output.get_parsed_text().contains("standing at the end of a road"), "toggle_locale prints English room description in terminal")
 	main.toggle_locale()
 	await settle()
 	check(main.world.is_localized(), "toggle_locale switches back to ES")
+	check(main.map_view._center_button.text == "🎯 Centrar", "map center button restores ES")
+	check(main.terminal.output.get_parsed_text().contains("carretera") or main.terminal.output.get_parsed_text().contains("ladrillo"), "toggle_locale prints Spanish room description in terminal")
+
+	# 4b. Typed LANG EN / IDIOMA ES commands also synchronize UI and map buttons
+	main._on_command("LANG EN")
+	await settle()
+	check(not main.world.is_localized() and main._btn_lang.text == "ES" and main._btn_audio.text == "Audio", "LANG EN updates UI buttons")
+	check(main.map_view._center_button.text == "🎯 Center", "LANG EN updates map buttons")
+	main._on_command("IDIOMA ES")
+	await settle()
+	check(main.world.is_localized() and main._btn_lang.text == "EN" and main._btn_audio.text == "Sonido", "IDIOMA ES restores UI buttons")
 
 	# 5. Quick bar button triggers command cleanly and keeps focus
 	var turns_pre_btn: int = main.interpreter.state.turn

@@ -103,14 +103,50 @@ func set_location(location_id: String, visited_locations: Dictionary, state: Gam
 	queue_redraw()
 
 
+func _is_es() -> bool:
+	return world == null or world.is_localized()
+
+
+func refresh_locale() -> void:
+	var is_es := _is_es()
+	if _mode_button != null:
+		if view_mode == ViewMode.GLOBAL:
+			_mode_button.text = "🌐 Mapa Global" if is_es else "🌐 Full Map"
+		else:
+			_mode_button.text = "🔍 Vista Guía" if is_es else "🔍 Guide View"
+		_mode_button.tooltip_text = (
+			"Alternar entre Vista Guía (Local) y Mapa Completo (Global)"
+			if is_es
+			else "Toggle between Guide View (Local) and Full Map (Global)"
+		)
+	if _center_button != null:
+		_center_button.text = "🎯 Centrar" if is_es else "🎯 Center"
+		_center_button.tooltip_text = (
+			"Restablecer zoom y centrado en la sala actual"
+			if is_es
+			else "Reset zoom and center on current room"
+		)
+	set_navigation_enabled(navigation_enabled)
+	_update_header()
+	_update_observed_label()
+	_rebuild_guide_buttons()
+
+
 func set_navigation_enabled(enabled: bool) -> void:
 	navigation_enabled = enabled
 	if _guide_header != null:
-		_guide_header.text = (
-			"🧭 SALIDAS Y RECORRIDO (haz clic para moverte):"
-			if navigation_enabled
-			else "🧭 SALIDAS Y RECORRIDO (solo lectura en modo debug):"
-		)
+		if _is_es():
+			_guide_header.text = (
+				"🧭 SALIDAS Y RECORRIDO (haz clic para moverte):"
+				if navigation_enabled
+				else "🧭 SALIDAS Y RECORRIDO (solo lectura en modo debug):"
+			)
+		else:
+			_guide_header.text = (
+				"🧭 EXITS & WALKTHROUGH (click to move):"
+				if navigation_enabled
+				else "🧭 EXITS & WALKTHROUGH (read-only in debug mode):"
+			)
 	if _exit_buttons_flow == null:
 		return
 	for child in _exit_buttons_flow.get_children():
@@ -199,15 +235,17 @@ func _build_ui() -> void:
 	_exit_buttons_flow.add_theme_constant_override("h_separation", 6)
 	_exit_buttons_flow.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(_exit_buttons_flow)
+	refresh_locale()
 
 
 func _on_mode_toggled() -> void:
+	var is_es := _is_es()
 	if view_mode == ViewMode.LOCAL:
 		view_mode = ViewMode.GLOBAL
-		_mode_button.text = "🌐 Mapa Global"
+		_mode_button.text = "🌐 Mapa Global" if is_es else "🌐 Full Map"
 	else:
 		view_mode = ViewMode.LOCAL
-		_mode_button.text = "🔍 Vista Guía"
+		_mode_button.text = "🔍 Vista Guía" if is_es else "🔍 Guide View"
 	_reset_view()
 	if _canvas != null:
 		_canvas.queue_redraw()
@@ -223,16 +261,18 @@ func _reset_view() -> void:
 func _update_header() -> void:
 	if _loc_title_label != null:
 		var name := current_location.replace("LOC_", "")
-		_loc_title_label.text = "Sala: %s" % name
+		_loc_title_label.text = ("Sala: %s" if _is_es() else "Room: %s") % name
 
 
 func _update_observed_label() -> void:
 	if _observed_label == null:
 		return
+	var prefix := "Última transición observada:" if _is_es() else "Last observed transition:"
 	if observed_from.is_empty() or observed_to.is_empty():
-		_observed_label.text = "Última transición observada: —"
+		_observed_label.text = "%s —" % prefix
 		return
-	_observed_label.text = "Última transición observada: %s → %s · %s" % [
+	_observed_label.text = "%s %s → %s · %s" % [
+		prefix,
 		observed_from.replace("LOC_", ""),
 		observed_to.replace("LOC_", ""),
 		observed_command,
@@ -245,10 +285,11 @@ func _rebuild_guide_buttons() -> void:
 	for child in _exit_buttons_flow.get_children():
 		child.queue_free()
 
+	var is_es := _is_es()
 	var exits := _get_exits_for(current_location)
 	if exits.is_empty():
 		var lbl := Label.new()
-		lbl.text = "(Sin salidas conocidas)"
+		lbl.text = "(Sin salidas conocidas)" if is_es else "(No known exits)"
 		lbl.add_theme_font_size_override("font_size", 11)
 		lbl.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
 		_exit_buttons_flow.add_child(lbl)
@@ -266,13 +307,15 @@ func _rebuild_guide_buttons() -> void:
 		btn.text = label_text
 		btn.add_theme_font_size_override("font_size", 11)
 
-		var tooltip := "Comandos: %s\nDestino: %s (%s)" % [
+		var tooltip := ("%s: %s\n%s: %s (%s)" % [
+			"Comandos" if is_es else "Commands",
 			", ".join(exit.verbs),
+			"Destino" if is_es else "Destination",
 			exit.target.replace("LOC_", ""),
 			exit.target_name,
-		]
+		])
 		if not exit.cond_msg.is_empty():
-			tooltip += "\nCondición: %s" % exit.cond_msg
+			tooltip += "\n%s: %s" % ["Condición" if is_es else "Condition", exit.cond_msg]
 		btn.tooltip_text = tooltip
 
 		var verb_to_send: String = exit.best_verb
