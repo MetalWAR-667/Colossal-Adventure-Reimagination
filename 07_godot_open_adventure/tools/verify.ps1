@@ -143,6 +143,8 @@ if ($LASTEXITCODE -ne 0) { Fail "the hints and full endgame428 replay tests fail
 if ($LASTEXITCODE -ne 0) { Fail "the l10n infrastructure tests failed" }
 & $Godot --headless --path $project --script res://tests/test_frustration_responses.gd
 if ($LASTEXITCODE -ne 0) { Fail "the frustration-responsive parser tests failed" }
+& $Godot --headless --path $project --script res://tests/test_playtest_ch01.gd
+if ($LASTEXITCODE -ne 0) { Fail "the CH_01 Spanish playtest tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd
