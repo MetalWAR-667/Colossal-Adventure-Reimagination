@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-15):** local `main` updated through `CAR-QA-007-FIX` (CH_07 Spanish `DECIR`/`DI`/`PRONUNCIAR <zzword>` apostrophe fix; 87/87 checks, 0 P0 / 0 P1 open / 1 P2); remote not queried live.
+**Observed state (2026-12-15):** local `main` updated through `CAR-QA-008` (Spanish playtest QA for CH_09 Witt's End & Maze All-Different, 75/75 checks, 0 P0 / 1 P1 / 0 P2 logged); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
