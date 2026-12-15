@@ -51,6 +51,11 @@ const BONUS_SPLATTER := 1
 const BONUS_DEFEAT := 2
 const BONUS_VICTORY := 3
 
+const _SPANISH_FILLERS: PackedStringArray = [
+	"EL", "LA", "LOS", "LAS", "UN", "UNA", "UNOS", "UNAS",
+	"AL", "DEL", "A", "DE", "EN", "POR",
+]
+
 var world: WorldData
 var state: GameState
 var parser: CommandParser
@@ -618,6 +623,15 @@ func submit(line: String) -> Array[String]:
 	var input_words := line.strip_edges().replace("\t", " ").split(" ", false)
 	if input_words.is_empty():
 		return output
+	if input_words.size() > 2 and world.is_localized():
+		var compact := PackedStringArray([input_words[0]])
+		for i in range(1, input_words.size()):
+			var norm_w := CommandParser.normalize_word(String(input_words[i]))
+			if not _SPANISH_FILLERS.has(norm_w):
+				compact.append(input_words[i])
+		if compact.size() <= 2:
+			input_words = compact
+			line = " ".join(compact)
 	if input_words.size() > 2:
 		var multi_quip := FrustrationResponses.match_response(line, world.is_localized(), _frustration_count)
 		if not multi_quip.is_empty():
@@ -1329,7 +1343,28 @@ func _preprocess_command(command: Command) -> Array[String]:
 			command.noun_text = "bird"
 		return []
 
+	# Contextual fallback for ENTRAR ("ENTRANCE") in rooms without an ENTRANCE
+	# rule (e.g. LOC_START -> INSIDE / HOUSE), preserving historical ENTRANCE
+	# where it exists (e.g. LOC_GRATE).
+	if command.kind == Command.Kind.MOTION and command.motion == "ENTRANCE" and not _room_has_motion(state.current_location, "ENTRANCE"):
+		if words.size() == 2 and not String(words[1].get("motion", "")).is_empty():
+			command.motion = String(words[1].get("motion", ""))
+		elif _room_has_motion(state.current_location, "INSIDE"):
+			command.motion = "INSIDE"
+		elif _room_has_motion(state.current_location, "ENTER"):
+			command.motion = "ENTER"
+
 	return []
+
+
+func _room_has_motion(location_id: String, motion_name: String) -> bool:
+	var loc := world.location(location_id)
+	if loc == null:
+		return false
+	for rule in loc.travel:
+		if rule.motion_names.has(motion_name):
+			return true
+	return false
 
 
 func _classify_word(stem: String) -> Dictionary:
@@ -2461,6 +2496,13 @@ func _do_pour(command: Command) -> Array[String]:
 	var liquid := ""
 	if command.has_noun():
 		liquid = _resolve_object_id(command.noun_stem)
+		if liquid == "BOTTLE":
+			if state.state_of("BOTTLE") == "WATER_BOTTLE":
+				liquid = "WATER"
+			elif state.state_of("BOTTLE") == "OIL_BOTTLE":
+				liquid = "OIL"
+			else:
+				return [world.action_message("POUR")]
 	else:
 		if state.state_of("BOTTLE") == "WATER_BOTTLE":
 			liquid = "WATER"

@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `66626f2a480be4544774fa29804df6600133b847`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch01.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch01.gd) (`85 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch01.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch01.gd) (`95 checks, 0 failures` tras `CAR-QA-001-FIX`)
 
 ---
 
@@ -55,9 +55,9 @@
 
 | ID | Severidad | Descripción | Recomendación (para `CAR-QA-001-FIX` o backlog) |
 | :--- | :---: | :--- | :--- |
-| `QA-01-01` | **`P1`** | `VACIAR BOTELLA` devuelve `"No puedes llenar eso."` cuando `BOTTLE` tiene agua (`POUR` solo acepta `WATER`/`AGUA`). | En `_do_pour` o `parser_es`: aceptar `VACIAR BOTELLA` si contiene líquido o devolver mensaje específico de «vaciar». |
-| `QA-01-02` | **`P1`** | `ENTRAR` y `ENTRAR CASA` en `LOC_START` devuelven `"No sé aplicar esa palabra aquí."` porque `ENTRA` mapea solo a `ENTRANCE`. | Añadir `ENTRA`/`ENTRAR` como alias contextual hacia `LOC_BUILDING` desde `LOC_START` o fallback a `INSIDE` en `_preprocess_command`. |
-| `QA-01-03` | **`P1`** | Órdenes cotidianas con artículos (`ABRIR LA REJA`, `COGER LAS LLAVES`) son rechazadas por `input_words.size() > 2`. | Opcional UX: filtrar artículos españoles (`EL`, `LA`, `LOS`, `LAS`, `AL`, `DEL`) antes de aplicar el límite de 2 palabras (protegiendo oracles históricos). |
+| `QA-01-01` | **`P1` (RESUELTO en `CAR-QA-001-FIX`)** | `VACIAR BOTELLA` devolvía `"No puedes llenar eso."` cuando `BOTTLE` tenía agua. | `_do_pour()` resuelve ahora `BOTTLE` al líquido contenido (`WATER`/`OIL`) o al mensaje de vacío `POUR`. |
+| `QA-01-02` | **`P1` (RESUELTO en `CAR-QA-001-FIX`)** | `ENTRAR` / `ENTRAR CASA` en `LOC_START` devolvían `"No sé aplicar esa palabra aquí."`. | `_preprocess_command()` añade fallback contextual desde `ENTRANCE` a `INSIDE`/`ENTER` o al destino explícito cuando la sala no tiene regla `ENTRANCE`. |
+| `QA-01-03` | **`P1` (RESUELTO en `CAR-QA-001-FIX`)** | Órdenes cotidianas con artículos (`ABRIR LA REJA`, `COGER LAS LLAVES`, `ENTRAR A LA CASA`) chocaban con `TWO_WORDS`. | `submit()` compacta artículos/preposiciones españoles (`_SPANISH_FILLERS`) en modo `es` sin alterar entradas inglesas ni órdenes reales de >2 palabras. |
 | `QA-01-04` | **`P2`** | Pleonasmo `SALIR AFUERA` en exterior devuelve aviso genérico de interior/exterior. | Comportamiento heredado de `main.c`; aceptable salvo que se quiera suavizar. |
 
-**Resumen numérico `CH_01`:** `0 P0` · `3 P1` · `1 P2`.
+**Resumen numérico `CH_01` (actualizado tras `CAR-QA-001-FIX`):** `0 P0` · `0 P1 abiertos` (3 resueltos) · `1 P2`.
