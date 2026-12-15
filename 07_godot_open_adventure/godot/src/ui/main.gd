@@ -6,6 +6,7 @@ var interpreter: Interpreter
 var terminal: Terminal
 var illustration: IllustrationView
 var map_view: MapView
+var audio: AudioController
 var status_label: Label
 var title_label: Label
 var subtitle_label: Label
@@ -33,12 +34,15 @@ var _btn_inv: Button
 var _btn_save: Button
 var _btn_load: Button
 var _btn_skip: Button
+var _btn_audio: Button
 var _btn_lang: Button
 
 
 func _ready() -> void:
 	world = WorldData.load_default()
 	interpreter = Interpreter.new(world)
+	audio = AudioController.new()
+	add_child(audio)
 	theme = UiTheme.build_theme()
 	_build_layout()
 	_show_intro()
@@ -122,8 +126,9 @@ func _build_layout() -> void:
 		illustration.complete_pending()
 		terminal.focus_input_deferred()
 	)
+	_btn_audio = _make_quick_button(toggle_mute)
 	_btn_lang = _make_quick_button(toggle_locale)
-	for btn in [_btn_map, _btn_look, _btn_inv, _btn_save, _btn_load, _btn_skip, _btn_lang]:
+	for btn in [_btn_map, _btn_look, _btn_inv, _btn_save, _btn_load, _btn_skip, _btn_audio, _btn_lang]:
 		_quick_bar.add_child(btn)
 
 	# Main two-column split: left map sidebar (~31%) + right illustration & terminal
@@ -244,11 +249,14 @@ func _show_intro() -> void:
 	var description := world.describe(interpreter.state.current_location)
 	if not description.is_empty():
 		terminal.append_lines([description])
+	audio.sync_biome(interpreter.state.current_location, world)
 	_refresh_status()
 
 
 func _on_command(command: String) -> void:
 	terminal.append_echo(command)
+	var audio_before := audio.capture_snapshot(interpreter.state, world)
+	audio.play_sfx("command")
 	var location_before := interpreter.state.current_location
 	var lines := interpreter.submit(command)
 	var location_after := interpreter.state.current_location
@@ -257,6 +265,7 @@ func _on_command(command: String) -> void:
 	if not lines.is_empty():
 		terminal.append_lines(lines)
 	_refresh_status()
+	audio.observe_turn(audio_before, interpreter.state, world)
 	terminal.focus_input_deferred()
 
 
@@ -314,6 +323,12 @@ func toggle_locale() -> void:
 	terminal.focus_input_deferred()
 
 
+func toggle_mute() -> void:
+	audio.toggle_mute()
+	_update_quick_bar_labels()
+	terminal.focus_input_deferred()
+
+
 func _update_quick_bar_labels() -> void:
 	if _btn_map == null:
 		return
@@ -324,6 +339,9 @@ func _update_quick_bar_labels() -> void:
 	_btn_save.text = "Guardar" if is_es else "Save"
 	_btn_load.text = "Cargar" if is_es else "Load"
 	_btn_skip.text = "Omitir" if is_es else "Skip"
+	if audio != null:
+		_btn_audio.text = ("Silenciado" if audio.muted else "Sonido") if is_es else ("Muted" if audio.muted else "Audio")
+		_btn_audio.tooltip_text = ("Activar sonido" if audio.muted else "Silenciar sonido") if is_es else ("Unmute audio" if audio.muted else "Mute audio")
 	_btn_lang.text = "EN" if is_es else "ES"
 	_btn_lang.tooltip_text = "Switch language to English" if is_es else "Cambiar idioma a español"
 

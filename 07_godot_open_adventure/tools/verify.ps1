@@ -151,6 +151,8 @@ Write-Host "== 5/7 runtime illustration integration ==" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { Fail "the runtime illustration integration tests failed" }
 & $Godot --headless --path $project --script res://tests/test_ui_ux.gd
 if ($LASTEXITCODE -ne 0) { Fail "the UI/UX regression tests failed" }
+& $Godot --headless --path $project --script res://tests/test_audio.gd
+if ($LASTEXITCODE -ne 0) { Fail "the procedural audio tests failed" }
 
 Write-Host "== 6/7 CH_01 vector art ==" -ForegroundColor Cyan
 & $Python (Join-Path $here "build_ch01_vector_art.py") --check
