@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-15):** local `main` updated through `CAR-QA-005` (Spanish playtest QA for CH_05 Bedquilt & Secret Canyons, 87/87 checks, 0 P0 / 0 P1 / 1 P2 logged); remote not queried live.
+**Observed state (2026-12-15):** local `main` updated through `CAR-QA-006` (Spanish playtest QA for CH_06 Oriental & Plover, 59/59 checks, 1 P0 logged in `Special 2` `PLOVER`+`EMERALD` / 0 P1 / 0 P2); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
