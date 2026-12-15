@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `57f8e0d84c48cfa50ed8021069ef42cdbb8945d2`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch08_11.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch08_11.gd) (`81 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch08_11.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch08_11.gd) (`85 checks, 0 failures`, actualizado en `CAR-QA-009-FIX`)
 
 ---
 
@@ -46,7 +46,14 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-09-01` | **`P0`** | **El trol sin pagar no bloquea `NORESTE` en `LOC_SWCHASM` ni `SUROESTE` en `LOC_NECHASM`** porque `interpreter.gd:1133` usa `state.is_here(...)` en lugar de `_is_here(...)` para condiciones `"with"`, ignorando objetos multi-localidad (`TROLL`). | Cambiar `state.is_here(rule.cond_object)` por `_is_here(rule.cond_object)` en `_condition_holds()` (`interpreter.gd:1133`). |
-| `QA-09-02` | **`P2`** | `COGER AL OSO` imprime `"Cogido: BEAR."` al faltar cadena de inventario localizada para `BEAR` en `l10n_es/objects.json`. | Pulido menor opcional (`"inventory": "Oso manso"`). |
+| `QA-09-01` | **`P0` (`RESOLVED CAR-QA-009-FIX`)** | **El trol sin pagar no bloquea `NORESTE` en `LOC_SWCHASM` ni `SUROESTE` en `LOC_NECHASM`** porque `interpreter.gd:1133` usa `state.is_here(...)` en lugar de `_is_here(...)` para condiciones `"with"`, ignorando objetos multi-localidad (`TROLL`). | Resuelto en `_condition_holds()` (`interpreter.gd:1133`): `"with"` evalúa `_is_here(rule.cond_object)`, bloqueando ambas orillas con *«El trol se niega a dejarte cruzar.»* hasta que sea pagado o ahuyentado. |
+| `QA-09-02` | **`P2`** | `COGER AL OSO` imprime `"Cogido: BEAR."` al faltar cadena de inventario localizada para `BEAR` en `l10n_es/objects.json`. | Pulido menor opcional (se preserva la semántica histórica `inventory: null` de `BEAR`). |
 
-**Resumen numérico `CH_08` + `CH_11`:** `1 P0` · `0 P1` · `1 P2`.
+**Resumen numérico `CH_08` + `CH_11`:** `0 P0` abiertos (`1 P0` resuelto en `CAR-QA-009-FIX`) · `0 P1` · `1 P2`.
+
+---
+
+## 5. Resolución (`CAR-QA-009-FIX`)
+
+- `interpreter.gd` (`_condition_holds()` línea 1133): cambiado `state.is_here(rule.cond_object) or state.is_carried(rule.cond_object)` por `_is_here(rule.cond_object)` para soportar objetos multi-localidad (`TROLL`).
+- `test_playtest_ch08_11.gd`: promovido el bloqueo del trol sin pagar en ambos extremos (`LOC_SWCHASM` y `LOC_NECHASM`) a aserciones reales (`85 checks, 0 failures`).

@@ -1130,7 +1130,7 @@ func _condition_holds(rule: TravelRule) -> bool:
 		"carry":
 			return state.is_carried(rule.cond_object)
 		"with":
-			return state.is_here(rule.cond_object) or state.is_carried(rule.cond_object)
+			return _is_here(rule.cond_object)
 		"pct":
 			return rng.pct(rule.cond_percent)
 		"no_dwarves":

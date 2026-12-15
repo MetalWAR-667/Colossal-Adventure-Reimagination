@@ -64,14 +64,19 @@ func _run() -> void:
 	check(interp.state.current_location == "LOC_SWCHASM", "SUBIR from LOC_WINDING reaches LOC_SWCHASM")
 	check(illu.resolve_scene_id("LOC_SWCHASM", illu.resolve_visual_state("LOC_SWCHASM", interp.state)) == "LOC_SWCHASM_BRIDGED", "TROLL_BRIDGE resolves LOC_SWCHASM_BRIDGED")
 
-	# PROBE: unpaid troll should block NORESTE at LOC_SWCHASM (multi-location TROLL check)
-	var troll_probe := Interpreter.new(world)
-	troll_probe.state.current_location = "LOC_SWCHASM"
-	troll_probe.state.pending_location = "LOC_SWCHASM"
-	troll_probe.state.object_place["LAMP"] = GameState.CARRIED
-	troll_probe.state.set_state("LAMP", "LAMP_BRIGHT")
-	var troll_out := troll_probe.submit("NORESTE")
-	print("PROBE [troll_unpaid_noreste] 'NORESTE' (unpaid troll) -> loc=%s out=%s" % [troll_probe.state.current_location, " | ".join(troll_out).replace("\n", " ")])
+	# Regression checks (CAR-QA-009-FIX): unpaid multi-location TROLL blocks crossing on both sides
+	var troll_block_sw := step("NORESTE")
+	check(interp.state.current_location == "LOC_SWCHASM", "unpaid troll blocks NORESTE at LOC_SWCHASM")
+	check(troll_block_sw.to_lower().contains("trol"), "TROLL_BLOCKS at LOC_SWCHASM emits Spanish troll message")
+
+	var pt_ne := Interpreter.new(world)
+	pt_ne.state.current_location = "LOC_NECHASM"
+	pt_ne.state.pending_location = "LOC_NECHASM"
+	pt_ne.state.object_place["LAMP"] = GameState.CARRIED
+	pt_ne.state.set_state("LAMP", "LAMP_BRIGHT")
+	var troll_block_ne := "\n".join(pt_ne.submit("SUROESTE"))
+	check(pt_ne.state.current_location == "LOC_NECHASM", "unpaid troll blocks SUROESTE at LOC_NECHASM")
+	check(troll_block_ne.to_lower().contains("trol"), "TROLL_BLOCKS at LOC_NECHASM emits Spanish troll message")
 
 	step("LANZAR EL ORO")
 	check(not interp.state.is_carried("NUGGET"), "LANZAR EL ORO pays the troll")
