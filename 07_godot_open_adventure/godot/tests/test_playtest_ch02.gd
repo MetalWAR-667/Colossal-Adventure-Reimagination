@@ -161,12 +161,20 @@ func _run() -> void:
 		check(illu.progressive_sources.has(sc), "CH_ENTRY standing room covered: " + lid)
 	check(ch_entry_standing == 10, "CH_ENTRY has 10 standing rooms (got %d)" % ch_entry_standing)
 
-	# 8. Observational Spanish phrasing probes (for QA report)
+	# 8. Resolved P1 Spanish parser ergonomics (QA-02-01: ENJAULAR/ATRAPAR PAJARO)
 	var p_bird := Interpreter.new(world)
-	p_bird.submit("ENTRAR"); p_bird.submit("COGER JAULA"); p_bird.submit("SALIR"); p_bird.submit("SUR"); p_bird.submit("SUR"); p_bird.submit("SUR")
-	p_bird.submit("ABRIR REJA"); p_bird.submit("BAJAR"); p_bird.submit("GATEAR"); p_bird.submit("OESTE"); p_bird.submit("SUBIR"); p_bird.submit("OESTE")
-	p_bird.state.hint_pending = -1
-	print("PROBE [enjaular_pajaro] 'ENJAULAR PAJARO' -> %s | carried=%s" % [" | ".join(p_bird.submit("ENJAULAR PAJARO")).replace("\n", " "), str(p_bird.state.is_carried("BIRD"))])
+	p_bird.state.current_location = "LOC_BIRDCHAMBER"
+	p_bird.state.object_place["CAGE"] = GameState.CARRIED
+	p_bird.state.object_place["BIRD"] = "LOC_BIRDCHAMBER"
+	p_bird.submit("ENJAULAR AL PAJARO")
+	check(p_bird.state.is_carried("BIRD") and p_bird.state.state_of("BIRD") == "BIRD_CAGED", "QA-02-01: ENJAULAR AL PAJARO cages bird")
+
+	var p_bird2 := Interpreter.new(world)
+	p_bird2.state.current_location = "LOC_BIRDCHAMBER"
+	p_bird2.state.object_place["CAGE"] = GameState.CARRIED
+	p_bird2.state.object_place["BIRD"] = "LOC_BIRDCHAMBER"
+	p_bird2.submit("ATRAPAR AL PAJARO")
+	check(p_bird2.state.is_carried("BIRD") and p_bird2.state.state_of("BIRD") == "BIRD_CAGED", "QA-02-01: ATRAPAR AL PAJARO cages bird")
 
 	var p_gold := Interpreter.new(world)
 	p_gold.state.current_location = "LOC_NUGGET"

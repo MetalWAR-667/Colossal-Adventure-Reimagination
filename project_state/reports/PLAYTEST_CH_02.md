@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `afe00bcab0b58078b42fa023609cf41cca49041e`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch02.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch02.gd) (`54 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch02.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch02.gd) (`56 checks, 0 failures` tras `CAR-QA-002-FIX`)
 
 ---
 
@@ -53,7 +53,7 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-02-01` | **`P1`** | `ENJAULAR PAJARO` devuelve `"No sé aplicar esa palabra aquí."` (falta el sinónimo español del patrón histórico `CAGE BIRD`). | Añadir stem `ENJAU` al helper `_word_is_cage()` de `interpreter.gd` (micro-corte `CAR-QA-002-FIX` o lote conjunto). |
+| `QA-02-01` | **`P1` (RESUELTO en `CAR-QA-002-FIX`)** | `ENJAULAR PAJARO` devolvía `"No sé aplicar esa palabra aquí."`. | `_preprocess_command()` acepta ahora los stems `ENJAU` y `ATRAP` junto a `_word_is_cage()` para `BIRD` cuando `CAGE` está presente. |
 | `QA-02-02` | **`P2`** | `OESTE` desde `LOC_PITTOP` rebota en `LOC_CRACK` y repite la descripción corta de `LOC_PITTOP`. | Comportamiento fiel al `adventure.yaml` original (`LOC_CRACK` forzado). |
 
-**Resumen numérico `CH_02`:** `0 P0` · `1 P1` · `1 P2`.
+**Resumen numérico `CH_02` (actualizado tras `CAR-QA-002-FIX`):** `0 P0` · `0 P1 abiertos` (1 resuelto) · `1 P2`.

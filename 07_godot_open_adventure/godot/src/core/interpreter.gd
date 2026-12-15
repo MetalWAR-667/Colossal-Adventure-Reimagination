@@ -1333,8 +1333,8 @@ func _preprocess_command(command: Command) -> Array[String]:
 			command.noun_text = String(tokens[0]).to_lower()
 		return []
 
-	# "cage bird" -> "carry bird" only when both cage and bird are present.
-	if words.size() == 2 and _word_is_cage(words[0]) and _word_has_object(words[1], "BIRD"):
+	# "cage bird" / "enjaular pajaro" / "atrapar pajaro" -> "carry bird" only when both cage and bird are present.
+	if words.size() == 2 and (_word_is_cage(words[0]) or stems[0] in ["ENJAU", "ATRAP"]) and _word_has_object(words[1], "BIRD"):
 		if _is_object_here("CAGE") and _is_object_here("BIRD"):
 			command.kind = Command.Kind.ACTION
 			command.action = "CARRY"
