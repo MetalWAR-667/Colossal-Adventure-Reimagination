@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `30559c6f4488c332616b51c928840fc505e3c15f`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch09.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch09.gd) (`75 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch09.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch09.gd) (`83 checks, 0 failures`, actualizado en `CAR-QA-008-FIX`)
 
 ---
 
@@ -48,6 +48,14 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-08-01` | **`P1`** | El cartel en español invita a *«Introduzca monedas aquí»*, pero `INSERTAR LAS MONEDAS`, `INTRODUCIR LAS MONEDAS`, `METER LAS MONEDAS` y `ECHAR LAS MONEDAS` fallan frente a la expendedora (`LOC_DEADEND13`). | Añadir `"INSER": "DROP"` / `"INTRO": "DROP"` (o reescribir en `_preprocess_command()` `INSER`/`INTRO`/`METER`/`ECHAR` + `COINS` cuando `_is_here("VEND")` y `is_carried("COINS")` a `DROP COINS`). |
+| `QA-08-01` | **`P1` (`RESOLVED CAR-QA-008-FIX`)** | El cartel en español invita a *«Introduzca monedas aquí»*, pero `INSERTAR LAS MONEDAS`, `INTRODUCIR LAS MONEDAS`, `METER LAS MONEDAS` y `ECHAR LAS MONEDAS` fallan frente a la expendedora (`LOC_DEADEND13`). | Añadidos `"INSER"`, `"INTRO"`, `"PONER"` y `"PON"` a `DROP` en `l10n_es/parser_es.json`, más reescritura contextual en `_preprocess_command()` para `METER`/`METE`/`ECHAR`/`ECHA` + `COINS` cuando `_is_here("VEND")`. |
 
-**Resumen numérico `CH_09`:** `0 P0` · `1 P1` · `0 P2`.
+**Resumen numérico `CH_09`:** `0 P0` · `0 P1` abiertos (`1 P1` resuelto en `CAR-QA-008-FIX`) · `0 P2`.
+
+---
+
+## 5. Resolución (`CAR-QA-008-FIX`)
+
+- `parser_es.json`: añadidos `"INSER"`, `"INTRO"`, `"PONER"` y `"PON"` como sinónimos de `DROP`.
+- `interpreter.gd` (`_preprocess_command()`): reescritura contextual de `METER`/`METE`/`ECHAR`/`ECHA` + `COINS` a `DROP COINS` cuando `_is_here("VEND")` es verdadero, manteniendo `INSIDE` y `POUR` intactos fuera de la expendedora.
+- `test_playtest_ch09.gd`: promovidos `METER LAS MONEDAS`, `ECHAR LAS MONEDAS`, `INSERTAR LAS MONEDAS` e `INTRODUCIR LAS MONEDAS` a aserciones reales (`83 checks, 0 failures`).

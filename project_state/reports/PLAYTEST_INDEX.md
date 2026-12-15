@@ -11,5 +11,5 @@ Historial vivo de depuración y validación en español sobre el runtime real de
 | **`CAR-QA-005`** | `CH_05` (`CH_BEDQUILT`, 17 estables) | `DONE` | 0 | 0 | 1 | [PLAYTEST_CH_05.md](PLAYTEST_CH_05.md) | `test_playtest_ch05.gd` (`87 checks`) |
 | **`CAR-QA-006`** | `CH_06` (`CH_ORIENTAL_PLOVER`, 11 estables) | `DONE (+FIX)` | 0 | 0 | 0 | [PLAYTEST_CH_06.md](PLAYTEST_CH_06.md) | `test_playtest_ch06.gd` (`65 checks`) |
 | **`CAR-QA-007`** | `CH_07` + `CH_10` (`CH_RESERVOIR` + `CH_Y2_WINDOWS`, 18 estables) | `DONE (+FIX)` | 0 | 0 | 1 | [PLAYTEST_CH_07_10.md](PLAYTEST_CH_07_10.md) | `test_playtest_ch07_10.gd` (`87 checks`) |
-| **`CAR-QA-008`** | `CH_09` (`CH_WITT_DIFFERENT`, 17 estables) | `DONE` | 0 | 1 | 0 | [PLAYTEST_CH_09.md](PLAYTEST_CH_09.md) | `test_playtest_ch09.gd` (`75 checks`) |
+| **`CAR-QA-008`** | `CH_09` (`CH_WITT_DIFFERENT`, 17 estables) | `DONE (+FIX)` | 0 | 0 | 0 | [PLAYTEST_CH_09.md](PLAYTEST_CH_09.md) | `test_playtest_ch09.gd` (`83 checks`) |
 | **`CAR-QA-009`** | `CH_08` + `CH_11` (`CH_REPOSITORY` + `CH_SPECIAL`, 13 estables + 7 esp.) | `PENDING` | — | — | — | — | — |

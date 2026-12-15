@@ -192,12 +192,13 @@ func _run() -> void:
 	pv.state.set_state("LAMP", "LAMP_BRIGHT")
 	pv.state.dflag = 0
 
-	pv.state.object_place["COINS"] = GameState.CARRIED
-	print("PROBE [meter_monedas] 'METER LAS MONEDAS' -> %s | battery=%s" % [" | ".join(pv.submit("METER LAS MONEDAS")).replace("\n", " "), String(pv.state.object_place.get("BATTERY", ""))])
-	pv.state.object_place["COINS"] = GameState.CARRIED
-	print("PROBE [echar_monedas] 'ECHAR LAS MONEDAS' -> %s | battery=%s" % [" | ".join(pv.submit("ECHAR LAS MONEDAS")).replace("\n", " "), String(pv.state.object_place.get("BATTERY", ""))])
-	pv.state.object_place["COINS"] = GameState.CARRIED
-	print("PROBE [insertar_monedas] 'INSERTAR LAS MONEDAS' -> %s | battery=%s" % [" | ".join(pv.submit("INSERTAR LAS MONEDAS")).replace("\n", " "), String(pv.state.object_place.get("BATTERY", ""))])
+	for coin_cmd in ["METER LAS MONEDAS", "ECHAR LAS MONEDAS", "INSERTAR LAS MONEDAS", "INTRODUCIR LAS MONEDAS"]:
+		pv.state.object_place["COINS"] = GameState.CARRIED
+		pv.state.object_place["BATTERY"] = "LOC_NOWHERE"
+		pv.state.set_state("BATTERY", "FRESH_BATTERIES")
+		pv.submit(coin_cmd)
+		check(not pv.state.is_carried("COINS"), "%s consumes COINS at vending machine" % coin_cmd)
+		check(String(pv.state.object_place.get("BATTERY", "")) == "LOC_DEADEND13", "%s dispenses BATTERY in LOC_DEADEND13" % coin_cmd)
 
 	print("PROBE [leer_maquina] 'LEER LA MAQUINA' -> %s" % [" | ".join(pv.submit("LEER LA MAQUINA")).replace("\n", " ")])
 	print("PROBE [golpear_maquina] 'GOLPEAR LA MAQUINA' -> %s | vend=%s" % [" | ".join(pv.submit("GOLPEAR LA MAQUINA")).replace("\n", " "), pv.state.state_of("VEND")])

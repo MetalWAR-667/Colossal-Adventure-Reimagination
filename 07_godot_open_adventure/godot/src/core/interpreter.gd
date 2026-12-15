@@ -1370,6 +1370,15 @@ func _preprocess_command(command: Command) -> Array[String]:
 			command.noun_text = String(tokens[1]).to_lower()
 			return []
 
+	# "meter/echar monedas" -> "drop coins" when the vending machine is present.
+	if words.size() == 2 and stems[0] in ["METER", "METE", "ECHAR", "ECHA"] and _word_has_object(words[1], "COINS") and _is_here("VEND"):
+		command.kind = Command.Kind.ACTION
+		command.action = "DROP"
+		command.verb_stem = "DROP"
+		command.noun_stem = "COINS"
+		command.noun_text = String(tokens[1]).to_lower()
+		return []
+
 	# Contextual fallback for ENTRAR ("ENTRANCE") in rooms without an ENTRANCE
 	# rule (e.g. LOC_START -> INSIDE / HOUSE), preserving historical ENTRANCE
 	# where it exists (e.g. LOC_GRATE).
