@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-15):** local `main` updated through `CAR-QA-001-FIX` (all 3 CH_01 Spanish parser P1s resolved: VACIAR BOTELLA, ENTRAR, Spanish articles; 95/95 CH_01 playtest checks); remote not queried live.
+**Observed state (2026-12-15):** local `main` updated through `CAR-QA-002` (Spanish playtest QA for CH_02 Cave Entry, 54/54 checks, 0 P0 / 1 P1 / 1 P2 logged); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
