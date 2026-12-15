@@ -1,4 +1,4 @@
-# Main scene: builds the window layout and connects the terminal to the engine.
+# Main scene: builds the two-column Field Notebook layout and connects UI to the engine.
 extends Control
 
 var world: WorldData
@@ -11,27 +11,51 @@ var title_label: Label
 var subtitle_label: Label
 
 var debug_mode: bool = false
+var map_panel_visible: bool = true
+
 var _normal_interface: MarginContainer
 var _debug_interface: MarginContainer
+var _workspace_split: HSplitContainer
+var _normal_map_panel: PanelContainer
+var _illustration_panel: PanelContainer
+var _terminal_panel: PanelContainer
 var _normal_terminal_host: VBoxContainer
 var _normal_map_host: VBoxContainer
 var _debug_terminal_host: VBoxContainer
 var _debug_map_host: VBoxContainer
 var _terminal_output_minimum: Vector2
 
+var _hud_label: Label
+var _quick_bar: HBoxContainer
+var _btn_map: Button
+var _btn_look: Button
+var _btn_inv: Button
+var _btn_save: Button
+var _btn_load: Button
+var _btn_skip: Button
+var _btn_lang: Button
+
 
 func _ready() -> void:
 	world = WorldData.load_default()
 	interpreter = Interpreter.new(world)
+	theme = UiTheme.build_theme()
 	_build_layout()
 	_show_intro()
 	terminal.focus_input_deferred()
 
 
+func _make_quick_button(on_press: Callable) -> Button:
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(on_press)
+	return btn
+
+
 func _build_layout() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
-	background.color = Color(0.05, 0.06, 0.09)
+	background.color = UiTheme.BG_OUTER
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -42,66 +66,148 @@ func _build_layout() -> void:
 	add_child(_normal_interface)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 8)
+	root.add_theme_constant_override("separation", 10)
 	_normal_interface.add_child(root)
+
+	# Header card: title, readable room subtitle, live HUD, and quick actions
+	var header_panel := PanelContainer.new()
+	header_panel.add_theme_stylebox_override(
+		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 8, 1, 14, 10)
+	)
+	root.add_child(header_panel)
+
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 12)
+	header_panel.add_child(header_row)
+
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", 2)
+	header_row.add_child(title_box)
 
 	title_label = Label.new()
 	title_label.text = world.ui("title")
-	title_label.add_theme_font_size_override("font_size", 20)
-	title_label.add_theme_color_override("font_color", Color(0.92, 0.85, 0.6))
-	root.add_child(title_label)
+	title_label.add_theme_font_size_override("font_size", 18)
+	title_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
+	title_box.add_child(title_label)
 
 	subtitle_label = Label.new()
 	subtitle_label.text = world.ui("subtitle")
-	subtitle_label.add_theme_font_size_override("font_size", 12)
-	subtitle_label.add_theme_color_override("font_color", Color(0.65, 0.68, 0.72))
-	root.add_child(subtitle_label)
+	subtitle_label.add_theme_font_size_override("font_size", 13)
+	subtitle_label.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
+	title_box.add_child(subtitle_label)
+
+	var hud_box := VBoxContainer.new()
+	hud_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	hud_box.add_theme_constant_override("separation", 6)
+	header_row.add_child(hud_box)
+
+	_hud_label = Label.new()
+	_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hud_label.add_theme_font_size_override("font_size", 13)
+	_hud_label.add_theme_color_override("font_color", UiTheme.TEXT_PRIMARY)
+	hud_box.add_child(_hud_label)
+
+	_quick_bar = HBoxContainer.new()
+	_quick_bar.alignment = BoxContainer.ALIGNMENT_END
+	_quick_bar.add_theme_constant_override("separation", 6)
+	hud_box.add_child(_quick_bar)
+
+	_btn_map = _make_quick_button(toggle_map_panel)
+	_btn_look = _make_quick_button(func() -> void: _on_command("MIRAR" if world.is_localized() else "LOOK"))
+	_btn_inv = _make_quick_button(func() -> void: _on_command("INVENTARIO" if world.is_localized() else "INVENTORY"))
+	_btn_save = _make_quick_button(func() -> void: _on_command("GUARDAR" if world.is_localized() else "SAVE"))
+	_btn_load = _make_quick_button(func() -> void: _on_command("CARGAR" if world.is_localized() else "RESUME"))
+	_btn_skip = _make_quick_button(func() -> void:
+		illustration.complete_pending()
+		terminal.focus_input_deferred()
+	)
+	_btn_lang = _make_quick_button(toggle_locale)
+	for btn in [_btn_map, _btn_look, _btn_inv, _btn_save, _btn_load, _btn_skip, _btn_lang]:
+		_quick_bar.add_child(btn)
+
+	# Main two-column split: left map sidebar (~31%) + right illustration & terminal
+	_workspace_split = HSplitContainer.new()
+	_workspace_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_workspace_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(_workspace_split)
+
+	_normal_map_panel = PanelContainer.new()
+	_normal_map_panel.custom_minimum_size = Vector2(280, 0)
+	_normal_map_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_normal_map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_normal_map_panel.size_flags_stretch_ratio = 0.45
+	_normal_map_panel.add_theme_stylebox_override(
+		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 8, 1, 10, 10)
+	)
+	_workspace_split.add_child(_normal_map_panel)
+
+	_normal_map_host = VBoxContainer.new()
+	_normal_map_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_normal_map_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_normal_map_host.add_theme_constant_override("separation", 8)
+	_normal_map_panel.add_child(_normal_map_host)
+
+	map_view = MapView.new(world)
+	map_view.exit_requested.connect(_on_command)
+	map_view.custom_minimum_size = Vector2(260, 240)
+	map_view._canvas.custom_minimum_size.y = 120
+	_normal_map_host.add_child(map_view)
+
+	var right_column := VBoxContainer.new()
+	right_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_column.size_flags_stretch_ratio = 1.0
+	right_column.add_theme_constant_override("separation", 10)
+	_workspace_split.add_child(right_column)
+
+	_illustration_panel = PanelContainer.new()
+	_illustration_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_illustration_panel.add_theme_stylebox_override(
+		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 8, 1, 8, 8)
+	)
+	right_column.add_child(_illustration_panel)
 
 	illustration = IllustrationView.new(world)
-	root.add_child(illustration)
+	_illustration_panel.add_child(illustration)
 	resized.connect(_resize_illustration)
 	_resize_illustration()
 
+	_terminal_panel = PanelContainer.new()
+	_terminal_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_terminal_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_terminal_panel.add_theme_stylebox_override(
+		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 8, 1, 10, 10)
+	)
+	right_column.add_child(_terminal_panel)
+
 	_normal_terminal_host = VBoxContainer.new()
+	_normal_terminal_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_normal_terminal_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_normal_terminal_host.add_theme_constant_override("separation", 14)
-	root.add_child(_normal_terminal_host)
+	_terminal_panel.add_child(_normal_terminal_host)
 
 	terminal = Terminal.new()
 	terminal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	terminal.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	terminal.command_entered.connect(_on_command)
 	_normal_terminal_host.add_child(terminal)
-	terminal.output.custom_minimum_size = Vector2(0, 80)
-	terminal.output.size_flags_stretch_ratio = 0.5
+	terminal.output.custom_minimum_size = Vector2(0, 140)
+	terminal.output.size_flags_stretch_ratio = 1.0
 	_terminal_output_minimum = terminal.output.custom_minimum_size
-
-	_normal_map_host = VBoxContainer.new()
-	_normal_map_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_normal_map_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_normal_map_host.size_flags_stretch_ratio = 1.5
-	_normal_map_host.add_theme_constant_override("separation", 8)
-	terminal.add_child(_normal_map_host)
-	terminal.move_child(_normal_map_host, 1)
-
-	map_view = MapView.new(world)
-	map_view.exit_requested.connect(_on_command)
-	_normal_map_host.add_child(map_view)
-	map_view.custom_minimum_size.y = 240
-	map_view._canvas.custom_minimum_size.y = 120
 
 	status_label = Label.new()
 	status_label.add_theme_font_size_override("font_size", 12)
-	status_label.add_theme_color_override("font_color", Color(0.75, 0.78, 0.82))
+	status_label.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	root.add_child(status_label)
 
+	_update_quick_bar_labels()
 	_build_debug_interface()
 
 
 func _resize_illustration() -> void:
 	# Stable responsive region, independent of partial stroke/fill bounds.
 	if illustration != null:
-		illustration.custom_minimum_size.y = clampf(180.0 + (size.y - 720.0) * 0.45, 180.0, 360.0)
+		illustration.custom_minimum_size.y = clampf(size.y * 0.40, 200.0, 410.0)
 
 
 func _build_debug_interface() -> void:
@@ -113,7 +219,7 @@ func _build_debug_interface() -> void:
 	add_child(_debug_interface)
 
 	var panel := ColorRect.new()
-	panel.color = Color(0.03, 0.04, 0.07)
+	panel.color = UiTheme.BG_DEBUG
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_debug_interface.add_child(panel)
@@ -166,7 +272,7 @@ func _input(event: InputEvent) -> void:
 
 func _toggle_debug_mode() -> void:
 	debug_mode = not debug_mode
-	_normal_map_host.visible = not debug_mode
+	_normal_map_panel.visible = not debug_mode and map_panel_visible
 	if debug_mode:
 		illustration.complete_pending()
 		map_view.reparent(_debug_map_host, false)
@@ -174,7 +280,7 @@ func _toggle_debug_mode() -> void:
 		terminal.output.custom_minimum_size = Vector2(0, 180)
 		terminal.output.size_flags_stretch_ratio = 1.0
 		map_view.set_navigation_enabled(false)
-		map_view.custom_minimum_size.y = 320
+		map_view.custom_minimum_size = Vector2(320, 320)
 		map_view._canvas.custom_minimum_size.y = 180
 		_normal_interface.visible = false
 		_debug_interface.visible = true
@@ -182,27 +288,80 @@ func _toggle_debug_mode() -> void:
 		_debug_interface.visible = false
 		map_view.reparent(_normal_map_host, false)
 		terminal.reparent(_normal_terminal_host, false)
-		_normal_terminal_host.move_child(terminal, 0)
 		terminal.output.custom_minimum_size = _terminal_output_minimum
-		terminal.output.size_flags_stretch_ratio = 0.5
+		terminal.output.size_flags_stretch_ratio = 1.0
 		map_view.set_navigation_enabled(true)
-		map_view.custom_minimum_size.y = 240
+		map_view.custom_minimum_size = Vector2(260, 240)
 		map_view._canvas.custom_minimum_size.y = 120
 		_normal_interface.visible = true
+		_normal_map_panel.visible = map_panel_visible
 	terminal.focus_input_deferred()
+
+
+func toggle_map_panel() -> void:
+	map_panel_visible = not map_panel_visible
+	if not debug_mode:
+		_normal_map_panel.visible = map_panel_visible
+	_update_quick_bar_labels()
+	terminal.focus_input_deferred()
+
+
+func toggle_locale() -> void:
+	world.set_locale("en" if world.is_localized() else "es")
+	terminal.set_locale_ui(world.is_localized())
+	_update_quick_bar_labels()
+	_refresh_status()
+	terminal.focus_input_deferred()
+
+
+func _update_quick_bar_labels() -> void:
+	if _btn_map == null:
+		return
+	var is_es := world.is_localized()
+	_btn_map.text = ("Ocultar mapa" if map_panel_visible else "Mapa") if is_es else ("Hide map" if map_panel_visible else "Map")
+	_btn_look.text = "Mirar" if is_es else "Look"
+	_btn_inv.text = "Inv"
+	_btn_save.text = "Guardar" if is_es else "Save"
+	_btn_load.text = "Cargar" if is_es else "Load"
+	_btn_skip.text = "Omitir" if is_es else "Skip"
+	_btn_lang.text = "EN" if is_es else "ES"
+	_btn_lang.tooltip_text = "Switch language to English" if is_es else "Cambiar idioma a español"
+
+
+func _readable_room_name(location_id: String) -> String:
+	var short_desc := world.describe_short(location_id).strip_edges()
+	if short_desc.ends_with("."):
+		short_desc = short_desc.substr(0, short_desc.length() - 1).strip_edges()
+	if not short_desc.is_empty():
+		return short_desc
+	return location_id.replace("LOC_", "").replace("_", " ").capitalize()
+
+
+func _lamp_status_label() -> String:
+	var is_es := world.is_localized()
+	if interpreter.state.state_of("LAMP") == "LAMP_BRIGHT":
+		return "Encendida" if is_es else "Lit"
+	return "Apagada" if is_es else "Off"
 
 
 func _refresh_status() -> void:
 	var location_id := interpreter.state.current_location
-	var where := location_id.replace("LOC_", "")
-	title_label.text = "%s · %s" % [world.ui("title"), where]
-	subtitle_label.text = world.ui("subtitle")
-	status_label.text = "%s · %s · turno %d · %s" % [
-		world.chapter_title,
-		where,
-		interpreter.state.turn,
-		world.ui("turn_line").replace("{turn}", str(interpreter.state.turn)),
-	]
+	var room_name := _readable_room_name(location_id)
+	var score := interpreter._score("scoregame")
+	var is_es := world.is_localized()
+
+	title_label.text = world.ui("title")
+	subtitle_label.text = "%s  ·  %s" % [room_name, world.chapter_title]
+	_hud_label.text = (
+		"Puntos: %d/430  ·  Turno: %d  ·  Lámpara: %s" % [score, interpreter.state.turn, _lamp_status_label()]
+		if is_es
+		else "Score: %d/430  ·  Turn: %d  ·  Lamp: %s" % [score, interpreter.state.turn, _lamp_status_label()]
+	)
+	status_label.text = (
+		"%s  ·  %d/430 pts  ·  Turno %d  ·  Tab: Depuración" % [room_name, score, interpreter.state.turn]
+		if is_es
+		else "%s  ·  %d/430 pts  ·  Turn %d  ·  Tab: Debug" % [room_name, score, interpreter.state.turn]
+	)
 	var loc := world.location(location_id)
 	var is_dark := interpreter._is_dark_here() and not (loc != null and loc.is_forced())
 	var visual_state := illustration.resolve_visual_state(location_id, interpreter.state, is_dark)

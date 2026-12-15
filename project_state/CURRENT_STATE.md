@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-14):** local `main` updated through `CAR-DOC-005` (root and Godot READMEs reconciled through `CAR-L10N-005` and `CAR-ART-011`); remote not queried live.
+**Observed state (2026-12-15):** local `main` updated through `CAR-UI-001` (two-column Field Notebook UI/UX, command history, collapsible map, live HUD, quick actions); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

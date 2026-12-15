@@ -149,6 +149,8 @@ if ($LASTEXITCODE -ne 0) { Fail "the illustration sheet could not be rendered" }
 Write-Host "== 5/7 runtime illustration integration ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tests/test_runtime_illustration.gd
 if ($LASTEXITCODE -ne 0) { Fail "the runtime illustration integration tests failed" }
+& $Godot --headless --path $project --script res://tests/test_ui_ux.gd
+if ($LASTEXITCODE -ne 0) { Fail "the UI/UX regression tests failed" }
 
 Write-Host "== 6/7 CH_01 vector art ==" -ForegroundColor Cyan
 & $Python (Join-Path $here "build_ch01_vector_art.py") --check
