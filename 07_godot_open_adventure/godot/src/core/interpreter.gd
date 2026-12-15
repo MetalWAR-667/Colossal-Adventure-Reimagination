@@ -1352,6 +1352,23 @@ func _preprocess_command(command: Command) -> Array[String]:
 		command.noun_text = ""
 		return []
 
+	# "tirar hacha" / "tira el hacha" -> "throw axe" when an axe target is present.
+	if words.size() == 2 and stems[0] in ["TIRAR", "TIRA"] and _word_has_object(words[1], "AXE"):
+		var has_axe_target := (
+			_atdwrf(state.current_location) > 0
+			or (_is_here("DRAGON") and state.state_of("DRAGON") == "DRAGON_BARS")
+			or _is_here("TROLL")
+			or _is_here("OGRE")
+			or (_is_here("BEAR") and state.state_of("BEAR") == "UNTAMED_BEAR")
+		)
+		if has_axe_target:
+			command.kind = Command.Kind.ACTION
+			command.action = "THROW"
+			command.verb_stem = "THROW"
+			command.noun_stem = "AXE"
+			command.noun_text = String(tokens[1]).to_lower()
+			return []
+
 	# Contextual fallback for ENTRAR ("ENTRANCE") in rooms without an ENTRANCE
 	# rule (e.g. LOC_START -> INSIDE / HOUSE), preserving historical ENTRANCE
 	# where it exists (e.g. LOC_GRATE).

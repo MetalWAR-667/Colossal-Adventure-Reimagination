@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `285709c62f0d4c457e63850a1bfd48099be848f1`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch04.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch04.gd) (`103 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch04.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch04.gd) (`109 checks, 0 failures`, actualizado en `CAR-QA-004-FIX`)
 
 ---
 
@@ -52,7 +52,14 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-04-01` | **`P1`** | `TIRAR EL HACHA` ante un enano ejecuta `DROP AXE` (*«Soltado: Hacha del enano.»*) en lugar de `THROW AXE`, desarmando al jugador en combate. | En `_preprocess_command()`: si el stem es `TIRA`/`TIRAR` con objeto `AXE` y hay un enano activo en la sala (o cuando `AXE` se tira contra enemigo), reescribir a `THROW AXE`. |
+| `QA-04-01` | **`P1` (`RESOLVED CAR-QA-004-FIX`)** | `TIRAR EL HACHA` ante un enano ejecuta `DROP AXE` (*«Soltado: Hacha del enano.»*) en lugar de `THROW AXE`, desarmando al jugador en combate. | Resuelto en `_preprocess_command()`: si el stem es `TIRA`/`TIRAR` con objeto `AXE` y hay objetivo enemigo en la sala (enano activo, dragón, trol, ogro u oso), reescribe a `THROW AXE`; sin enemigos conserva `DROP AXE`. |
 | `QA-04-02` | **`P2`** | `NO` como abreviatura de `NOROESTE` devuelve `"De acuerdo."` por colisión con la negación `"no"` (`SE`, `NE`, `SO` o `NOROESTE` completo no colisionan). | Documentado como limitación natural del español (`no` = negación); `NOROESTE` completo funciona. |
 
-**Resumen numérico `CH_04`:** `0 P0` · `1 P1` · `1 P2`.
+**Resumen numérico `CH_04`:** `0 P0` · `0 P1` abiertos (`1 P1` resuelto en `CAR-QA-004-FIX`) · `1 P2`.
+
+---
+
+## 5. Resolución (`CAR-QA-004-FIX`)
+
+- `interpreter.gd`: en `_preprocess_command()`, `TIRAR`/`TIRA` + `AXE` se reescribe a `THROW AXE` cuando hay objetivo enemigo en la sala (enano activo, dragón, trol, ogro u oso sin domar), preservando `DROP AXE` fuera de combate.
+- `test_playtest_ch04.gd`: promovido `TIRAR EL HACHA` a aserciones de regresión tanto frente a enano (`THROW AXE`) como sin enemigos (`DROP AXE`) -> `109 checks, 0 failures`.

@@ -253,7 +253,24 @@ func _run() -> void:
 	pd.state.dwarves[1].loc = "LOC_ALIKE4"
 	pd.state.dwarves[1].seen = true
 	pd.state.dwarves[1].oldloc = "LOC_ALIKE4"
-	print("PROBE [tirar_hacha] 'TIRAR EL HACHA' -> %s | axe_carried=%s" % [" | ".join(pd.submit("TIRAR EL HACHA")).replace("\n", " "), str(pd.state.is_carried("AXE"))])
+	var tirar_combat := "\n".join(pd.submit("TIRAR EL HACHA"))
+	check(not pd.state.is_carried("AXE"), "TIRAR EL HACHA throws AXE when dwarf is present")
+	check(not tirar_combat.contains("Soltado:"), "TIRAR EL HACHA against dwarf does not drop axe passively")
+	check(tirar_combat.to_lower().contains("enano") or tirar_combat.to_lower().contains("hacha"), "TIRAR EL HACHA against dwarf emits combat message")
+
+	var pd_peace := Interpreter.new(world)
+	pd_peace.rng.set_seed(12345)
+	pd_peace.state.current_location = "LOC_ALIKE1"
+	pd_peace.state.pending_location = "LOC_ALIKE1"
+	pd_peace.state.object_place["LAMP"] = GameState.CARRIED
+	pd_peace.state.set_state("LAMP", "LAMP_BRIGHT")
+	pd_peace.state.object_place["AXE"] = GameState.CARRIED
+	pd_peace.state.dflag = 0
+	var tirar_drop := "\n".join(pd_peace.submit("TIRAR EL HACHA"))
+	check(not pd_peace.state.is_carried("AXE"), "TIRAR EL HACHA without enemies releases AXE")
+	check(pd_peace.state.object_place["AXE"] == "LOC_ALIKE1", "TIRAR EL HACHA without enemies leaves AXE in room")
+	check(tirar_drop.contains("Soltado:"), "TIRAR EL HACHA without enemies preserves DROP behavior")
+
 	pd.state.object_place["AXE"] = GameState.CARRIED
 	print("PROBE [atacar_enano] 'ATACAR AL ENANO' -> %s" % [" | ".join(pd.submit("ATACAR AL ENANO")).replace("\n", " ")])
 
