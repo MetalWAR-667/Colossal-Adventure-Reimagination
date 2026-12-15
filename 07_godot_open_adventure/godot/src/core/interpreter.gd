@@ -940,7 +940,8 @@ func _execute_move(rule: TravelRule) -> Dictionary:
 					passage.target = "LOC_ALCOVE" if state.current_location == "LOC_PLOVER" else "LOC_PLOVER"
 					candidate = passage
 				2:
-					if not world.objects.has("EMERALD") or not state.object_place.has("EMERALD"):
+					_ensure_structural_object("EMERALD")
+					if (not world.objects.has("EMERALD") and world.get_structural_object("EMERALD").is_empty()) or not state.object_place.has("EMERALD"):
 						_pending_dependency("special_2: global EMERALD state")
 						return result
 					if loc == null or not loc.travel.has(candidate):

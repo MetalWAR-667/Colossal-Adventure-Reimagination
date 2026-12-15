@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `f42375d9338ac2cd48523b84e5a6f34549313a53`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch06.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch06.gd) (`59 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch06.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch06.gd) (`65 checks, 0 failures`, actualizado en `CAR-QA-006-FIX`)
 
 ---
 
@@ -50,6 +50,13 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-06-01` | **`P0`** | **`Special 2` (`PLOVER` llevando `EMERALD`) congela la partida en `DEPENDENCY_PENDING` (`outcome=6`)** porque `interpreter.gd:943` exige `world.objects.has("EMERALD")` cuando `EMERALD` es un objeto estructural (igual que ocurría antes de `CAR-CORE-008`). | Usar `world.world_object("EMERALD") != null` y `_ensure_structural_object("EMERALD")` en `interpreter.gd:943` (y verificar `state.is_carried("EMERALD")` / `state.object_place.has("EMERALD")`), desbloqueando el teletransporte `LOC_PLOVER` → `LOC_FOOF6` → `LOC_Y2` dejando la esmeralda en `LOC_PLOVER`. |
+| `QA-06-01` | **`P0` (`RESOLVED CAR-QA-006-FIX`)** | **`Special 2` (`PLOVER` llevando `EMERALD`) congela la partida en `DEPENDENCY_PENDING` (`outcome=6`)** porque `interpreter.gd:943` exige `world.objects.has("EMERALD")` cuando `EMERALD` es un objeto estructural (igual que ocurría antes de `CAR-CORE-008`). | Resuelto en `interpreter.gd:943`: llama a `_ensure_structural_object("EMERALD")` y acepta `not world.get_structural_object("EMERALD").is_empty()` junto a `world.objects.has("EMERALD")`, desbloqueando `LOC_PLOVER` → `LOC_FOOF6` → `LOC_Y2` y viceversa dejando la esmeralda en el origen. |
 
-**Resumen numérico `CH_06`:** `1 P0` · `0 P1` · `0 P2`.
+**Resumen numérico `CH_06`:** `0 P0` abiertos (`1 P0` resuelto en `CAR-QA-006-FIX`) · `0 P1` · `0 P2`.
+
+---
+
+## 5. Resolución (`CAR-QA-006-FIX`)
+
+- `interpreter.gd` (líneas 942–946): `Special 2` invoca `_ensure_structural_object("EMERALD")` y valida `not world.objects.has("EMERALD") and world.get_structural_object("EMERALD").is_empty()`, manteniendo compatibilidad con fixtures sintéticos (`test_travel_cycle.gd`) y sesiones reales.
+- `test_playtest_ch06.gd`: promovido `Special 2` (`PLOVER` con `EMERALD` tanto desde `LOC_PLOVER` como desde `LOC_Y2`) a aserciones de regresión (`65 checks, 0 failures`).

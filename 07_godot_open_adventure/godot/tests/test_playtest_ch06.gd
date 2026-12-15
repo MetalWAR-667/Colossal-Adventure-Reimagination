@@ -102,27 +102,20 @@ func _run() -> void:
 	step("ESTE")
 	check(interp.state.current_location == "LOC_PLOVER", "carrying only EMERALD returns to LOC_PLOVER")
 
-	# Special 2 probe (PLOVER while carrying EMERALD): test on isolated instance so DEPENDENCY_PENDING doesn't freeze session
-	var ps2 := Interpreter.new(world)
-	ps2.rng.set_seed(12345)
-	ps2.state.current_location = "LOC_PLOVER"
-	ps2.state.pending_location = "LOC_PLOVER"
-	ps2.state.object_place["EMERALD"] = GameState.CARRIED
-	ps2.state.dflag = 0
-	var sp2_out := ps2.submit("PLOVER")
-	print("PROBE [special2_plover_emerald] 'PLOVER' (with EMERALD) -> loc=%s emerald=%s outcome=%d out=%s" % [
-		ps2.state.current_location,
-		String(ps2.state.object_place.get("EMERALD", "")),
-		ps2.state.travel_outcome,
-		" | ".join(sp2_out).replace("\n", " ")
-	])
+	# Special 2 regression checks (CAR-QA-006-FIX): PLOVER while carrying EMERALD
+	var sp2_out := step("PLOVER")
+	check(interp.state.current_location == "LOC_Y2", "Special 2: PLOVER while carrying EMERALD teleports to LOC_Y2")
+	check(String(interp.state.object_place.get("EMERALD", "")) == "LOC_PLOVER", "Special 2 drops EMERALD in LOC_PLOVER")
+	check(interp.state.travel_outcome == GameState.TravelOutcome.ARRIVED, "Special 2 completes with ARRIVED (no DEPENDENCY_PENDING)")
+	check(not sp2_out.is_empty(), "Special 2 emits Spanish transit output")
 
-	# Teleport from LOC_Y2 -> LOC_PLOVER via LOC_FOOF5 (without EMERALD carried)
-	interp.state.object_place["EMERALD"] = "LOC_PLOVER"
-	interp.state.current_location = "LOC_Y2"
-	interp.state.pending_location = "LOC_Y2"
+	# Reverse Special 2 from LOC_Y2 while carrying EMERALD
+	interp.state.object_place["EMERALD"] = GameState.CARRIED
 	step("PLOVER")
-	check(interp.state.current_location == "LOC_PLOVER", "PLOVER from LOC_Y2 transits LOC_FOOF5 to LOC_PLOVER")
+	check(interp.state.current_location == "LOC_PLOVER", "Special 2 reverse: PLOVER from LOC_Y2 with EMERALD teleports to LOC_PLOVER")
+	check(String(interp.state.object_place.get("EMERALD", "")) == "LOC_Y2", "Special 2 reverse drops EMERALD at LOC_Y2")
+	check(interp.state.travel_outcome == GameState.TravelOutcome.ARRIVED, "Special 2 reverse arrives cleanly")
+	interp.state.object_place["EMERALD"] = "LOC_PLOVER"
 
 	# Dark Room
 	interp.state.object_place["LAMP"] = GameState.CARRIED
