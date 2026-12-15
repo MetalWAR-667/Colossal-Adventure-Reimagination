@@ -159,6 +159,8 @@ if ($LASTEXITCODE -ne 0) { Fail "the CH_06 Spanish playtest tests failed" }
 if ($LASTEXITCODE -ne 0) { Fail "the CH_07 + CH_10 Spanish playtest tests failed" }
 & $Godot --headless --path $project --script res://tests/test_playtest_ch09.gd
 if ($LASTEXITCODE -ne 0) { Fail "the CH_09 Spanish playtest tests failed" }
+& $Godot --headless --path $project --script res://tests/test_playtest_ch08_11.gd
+if ($LASTEXITCODE -ne 0) { Fail "the CH_08 + CH_11 Spanish playtest tests failed" }
 
 Write-Host "== 4/7 illustration sheet ==" -ForegroundColor Cyan
 & $Godot --headless --path $project --script res://tools/capture_scenes.gd

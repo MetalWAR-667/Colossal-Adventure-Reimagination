@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-15):** local `main` updated through `CAR-QA-008-FIX` (CH_09 vending coins fix: `INSERTAR`/`INTRODUCIR`/`METER`/`ECHAR LAS MONEDAS`; 83/83 checks, 0 P0 / 0 P1 / 0 P2 open); remote not queried live.
+**Observed state (2026-12-15):** local `main` updated through `CAR-QA-009` (Spanish playtest QA for CH_08 Repository/Volcano & CH_11 Special, 81/81 checks, 1 P0 logged in unpaid multi-location `TROLL` block / 0 P1 / 1 P2); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
