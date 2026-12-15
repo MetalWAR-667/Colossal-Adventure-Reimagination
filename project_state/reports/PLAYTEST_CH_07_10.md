@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `949f0299ebb00c23563be9e7c5167097f451f4d6`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch07_10.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch07_10.gd) (`84 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch07_10.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch07_10.gd) (`87 checks, 0 failures`, actualizado en `CAR-QA-007-FIX`)
 
 ---
 
@@ -48,7 +48,14 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-07-01` | **`P1`** | `DECIR <zzword>` / `DI <zzword>` / `PRONUNCIAR <zzword>` devuelve `"De acuerdo, «I EFX»."` sin abrir las aguas del embalse por pérdida del apóstrofo al tokenizar (`<zzword>` suelto sí funciona). | Preservar el apóstrofo en `CommandParser.tokenize()` (o recomponer `X'XXX` en `_do_say()` cuando `command.noun_stem` / `tokens` coincidan con `zzword.replace("'", " ")`). |
+| `QA-07-01` | **`P1` (`RESOLVED CAR-QA-007-FIX`)** | `DECIR <zzword>` / `DI <zzword>` / `PRONUNCIAR <zzword>` devuelve `"De acuerdo, «I EFX»."` sin abrir las aguas del embalse por pérdida del apóstrofo al tokenizar (`<zzword>` suelto sí funciona). | Resuelto en `_do_say()` (`interpreter.gd`): recupera el argumento tras el primer espacio directamente de `command.raw` (soportando comillas `""` y `«»`) para cualquier verbo `SAY` en inglés o español. |
 | `QA-07-02` | **`P2`** | `COGER LA PATA DE CONEJO` supera el límite de 2 palabras por la preposición `"DE"` (`COGER LA PATA` / `COGER EL APENDICE` funcionan). | Pulido menor opcional para locuciones con `"DE"`. |
 
-**Resumen numérico `CH_07` + `CH_10`:** `0 P0` · `1 P1` · `1 P2`.
+**Resumen numérico `CH_07` + `CH_10`:** `0 P0` · `0 P1` abiertos (`1 P1` resuelto en `CAR-QA-007-FIX`) · `1 P2`.
+
+---
+
+## 5. Resolución (`CAR-QA-007-FIX`)
+
+- `interpreter.gd` (`_do_say()`): generalizada la extracción del argumento hablado tras el primer espacio en `command.raw` en lugar de comprobar solo el prefijo `"SAY"`, preservando apóstrofos en `DECIR`, `DI`, `PRONUNCIAR` y `HABLAR`.
+- `test_playtest_ch07_10.gd`: promovidos `DECIR <zzword>` (incluyendo muerte en `LOC_RESBOTTOM`), `DI <zzword>`, `PRONUNCIAR <zzword>` y `<zzword>` suelto a aserciones reales (`87 checks, 0 failures`).

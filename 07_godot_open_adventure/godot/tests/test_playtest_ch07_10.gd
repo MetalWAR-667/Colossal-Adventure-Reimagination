@@ -67,8 +67,8 @@ func _run() -> void:
 	check(interp.state.current_location == "LOC_RESERVOIR", "NORTE blocked at unparted reservoir")
 	check(not blocked_res.is_empty(), "unparted reservoir emits Spanish refusal")
 
-	var part_out := step(interp.zzword)
-	check(interp.state.state_of("RESER") == "WATERS_PARTED", "bare zzword parts reservoir waters")
+	var part_out := step("DECIR " + interp.zzword)
+	check(interp.state.state_of("RESER") == "WATERS_PARTED", "DECIR zzword parts reservoir waters")
 	check(illu.resolve_scene_id("LOC_RESERVOIR", illu.resolve_visual_state("LOC_RESERVOIR", interp.state)) == "LOC_RESERVOIR_PARTED", "WATERS_PARTED resolves LOC_RESERVOIR_PARTED")
 	check(not part_out.is_empty(), "parting waters emits Spanish description")
 
@@ -83,8 +83,8 @@ func _run() -> void:
 	pf_res.state.pending_location = "LOC_RESBOTTOM"
 	pf_res.state.object_place["LAMP"] = GameState.CARRIED
 	pf_res.state.set_state("LAMP", "LAMP_BRIGHT")
-	pf_res.submit(pf_res.zzword)
-	check(pf_res.state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING, "bare zzword in LOC_RESBOTTOM is fatal (DEATH_PENDING)")
+	pf_res.submit("DECIR " + pf_res.zzword)
+	check(pf_res.state.travel_outcome == GameState.TravelOutcome.DEATH_PENDING, "DECIR zzword in LOC_RESBOTTOM is fatal (DEATH_PENDING)")
 
 	# 2. CH_07 Cliff Ascent (RABBITFOOT), LOC_REACHDEAD & LOC_WINDOW2
 	step("NOROESTE")
@@ -222,13 +222,14 @@ func _run() -> void:
 
 	p.state.current_location = "LOC_RESERVOIR"
 	p.state.pending_location = "LOC_RESERVOIR"
-	print("PROBE [decir_zzword] 'DECIR %s' -> %s | reser=%s" % [p.zzword, " | ".join(p.submit("DECIR " + p.zzword)).replace("\n", " "), p.state.state_of("RESER")])
+	p.submit("DI " + p.zzword)
+	check(p.state.state_of("RESER") == "WATERS_PARTED", "DI zzword parts reservoir waters")
 	p.state.set_state("RESER", "WATERS_UNPARTED")
-	print("PROBE [di_zzword] 'DI %s' -> %s | reser=%s" % [p.zzword, " | ".join(p.submit("DI " + p.zzword)).replace("\n", " "), p.state.state_of("RESER")])
+	p.submit("PRONUNCIAR " + p.zzword)
+	check(p.state.state_of("RESER") == "WATERS_PARTED", "PRONUNCIAR zzword parts reservoir waters")
 	p.state.set_state("RESER", "WATERS_UNPARTED")
-	print("PROBE [pronunciar_zzword] 'PRONUNCIAR %s' -> %s | reser=%s" % [p.zzword, " | ".join(p.submit("PRONUNCIAR " + p.zzword)).replace("\n", " "), p.state.state_of("RESER")])
-	p.state.set_state("RESER", "WATERS_UNPARTED")
-	print("PROBE [bare_zzword] '%s' -> %s | reser=%s" % [p.zzword, " | ".join(p.submit(p.zzword)).replace("\n", " "), p.state.state_of("RESER")])
+	p.submit(p.zzword)
+	check(p.state.state_of("RESER") == "WATERS_PARTED", "bare zzword parts reservoir waters")
 
 	p.state.set_state("RESER", "WATERS_PARTED")
 	p.state.current_location = "LOC_RESERVOIR"

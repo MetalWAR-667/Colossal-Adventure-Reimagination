@@ -2678,9 +2678,10 @@ func _do_say(command: Command) -> Array[String]:
 	# original input line.
 	var raw := command.raw.strip_edges().to_upper()
 	var spoken := ""
-	if raw.begins_with("SAY"):
-		spoken = raw.substr(3).strip_edges()
-		if spoken.begins_with("\"") and spoken.ends_with("\""):
+	var space_idx := raw.find(" ")
+	if space_idx >= 0:
+		spoken = raw.substr(space_idx + 1).strip_edges()
+		if (spoken.begins_with("\"") and spoken.ends_with("\"")) or (spoken.begins_with("«") and spoken.ends_with("»")):
 			spoken = spoken.substr(1, spoken.length() - 2)
 	else:
 		spoken = command.noun_text.to_upper()
