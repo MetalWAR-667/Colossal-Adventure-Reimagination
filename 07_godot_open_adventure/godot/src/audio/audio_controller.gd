@@ -2,10 +2,10 @@
 class_name AudioController
 extends Node
 
-const AMBIENT_RATE := 11025
+const AMBIENT_RATE := 16000
 const SFX_RATE := 22050
-const AMBIENT_DB := -18.0
-const SFX_DB := -10.0
+const AMBIENT_DB := -13.0
+const SFX_DB := -8.0
 const MUTED_DB := -80.0
 const MAX_HISTORY := 64
 
@@ -222,59 +222,155 @@ func _get_stream(key: String) -> AudioStreamWAV:
 func _synthesize_stream(key: String) -> AudioStreamWAV:
 	match key:
 		"amb_surface":
-			return _build_ambient(110.0, 165.0, 0.08, 0.14, false)
-		"amb_water":
-			return _build_ambient(146.8, 220.0, 0.24, 0.10, false)
+			# Pastoral D-major harp theme (16 steps * 0.50 s = 8.0 s)
+			return _build_melody_loop(
+				0.50,
+				[62, 66, 69, 0, 74, 73, 71, 69, 67, 71, 74, 0, 76, 74, 69, 0],
+				[50, 0, 57, 0, 54, 0, 57, 0, 55, 0, 59, 0, 57, 0, 50, 0],
+				"harp",
+				0.25,
+				0.22,
+				0.012
+			)
 		"amb_cavern":
-			return _build_ambient(73.4, 110.0, 0.06, 0.18, true)
+			# Mysterious D-minor subterranean harp with cave echo (16 * 0.56 s = 8.96 s)
+			return _build_melody_loop(
+				0.56,
+				[62, 0, 69, 65, 64, 0, 62, 0, 65, 0, 72, 70, 69, 0, 64, 0],
+				[50, 0, 0, 0, 48, 0, 0, 0, 46, 0, 0, 0, 45, 0, 0, 0],
+				"harp",
+				0.34,
+				0.32,
+				0.0
+			)
+		"amb_water":
+			# Sparkling E-minor / G-major celesta-bell arpeggios (16 * 0.48 s = 7.68 s)
+			return _build_melody_loop(
+				0.48,
+				[64, 67, 71, 74, 71, 67, 76, 0, 72, 74, 78, 76, 74, 71, 69, 0],
+				[52, 0, 59, 0, 55, 0, 59, 0, 48, 0, 55, 0, 50, 0, 57, 0],
+				"bell",
+				0.28,
+				0.28,
+				0.025
+			)
 		"amb_volcano":
-			return _build_ambient(55.0, 82.4, 0.20, 0.22, false)
+			# Dramatic E-Phrygian adventure theme (16 * 0.50 s = 8.0 s)
+			return _build_melody_loop(
+				0.50,
+				[52, 53, 56, 57, 59, 0, 57, 56, 53, 52, 59, 60, 59, 57, 56, 0],
+				[40, 0, 40, 0, 41, 0, 41, 0, 43, 0, 43, 0, 40, 0, 45, 0],
+				"pulse",
+				0.25,
+				0.25,
+				0.018
+			)
 		"sfx_command":
-			return _build_tone_seq([[520.0, 0.045]], 0.14, 0.12)
+			return _build_tone_seq([[520.0, 0.045]], 0.14, 0.10, false)
 		"sfx_move":
-			return _build_tone_seq([[130.0, 0.06], [98.0, 0.06]], 0.20, 0.25)
+			return _build_tone_seq([[146.83, 0.06], [110.0, 0.07]], 0.22, 0.18, true)
 		"sfx_lamp_on":
-			return _build_tone_seq([[440.0, 0.07], [659.25, 0.13]], 0.24, 0.05)
+			return _build_tone_seq([[440.0, 0.07], [659.25, 0.14]], 0.26, 0.03, true)
 		"sfx_lamp_off":
-			return _build_tone_seq([[493.88, 0.06], [329.63, 0.08]], 0.20, 0.04)
+			return _build_tone_seq([[493.88, 0.06], [329.63, 0.09]], 0.22, 0.03, true)
 		"sfx_treasure":
-			return _build_tone_seq([[587.33, 0.09], [739.99, 0.09], [880.0, 0.20]], 0.28, 0.0)
+			return _build_tone_seq([[587.33, 0.09], [739.99, 0.09], [880.0, 0.22]], 0.30, 0.0, true)
 		"sfx_danger":
-			return _build_tone_seq([[146.83, 0.14], [138.59, 0.18]], 0.28, 0.12)
+			return _build_tone_seq([[146.83, 0.15], [138.59, 0.20]], 0.30, 0.08, true)
 		"sfx_combat":
-			return _build_tone_seq([[185.0, 0.09], [110.0, 0.13]], 0.30, 0.35)
+			return _build_tone_seq([[196.0, 0.09], [110.0, 0.14]], 0.32, 0.28, true)
 		"sfx_death":
-			return _build_tone_seq([[293.66, 0.14], [246.94, 0.14], [196.0, 0.20]], 0.28, 0.06)
+			return _build_tone_seq([[293.66, 0.15], [246.94, 0.15], [196.0, 0.24]], 0.30, 0.04, true)
 		"sfx_victory":
-			return _build_tone_seq([[523.25, 0.11], [659.25, 0.11], [783.99, 0.11], [1046.5, 0.22]], 0.30, 0.0)
+			return _build_tone_seq([[523.25, 0.11], [659.25, 0.11], [783.99, 0.11], [1046.5, 0.26]], 0.32, 0.0, true)
 		_:
-			return _build_tone_seq([[440.0, 0.05]], 0.10, 0.0)
+			return _build_tone_seq([[440.0, 0.05]], 0.10, 0.0, false)
 
 
-func _build_ambient(base_hz: float, overtone_hz: float, noise_amt: float, tone_amt: float, drip: bool) -> AudioStreamWAV:
-	var duration := 1.2
-	var total := int(AMBIENT_RATE * duration)
-	var samples := PackedFloat32Array()
-	samples.resize(total)
+func _midi_to_hz(midi: int) -> float:
+	return 440.0 * pow(2.0, float(midi - 69) / 12.0)
+
+
+func _mix_note(
+	buf: PackedFloat32Array,
+	rate: int,
+	start_sec: float,
+	dur_sec: float,
+	freq: float,
+	amp: float,
+	timbre: String
+) -> void:
+	var total := buf.size()
+	var start_idx := int(start_sec * float(rate))
+	var count := int(dur_sec * float(rate))
+	var attack := maxi(1, int(0.008 * float(rate)))
+	var decay_k := 4.2 if timbre == "bell" else (3.6 if timbre == "bass" else 4.8)
+	if timbre == "pulse":
+		decay_k = 5.5
+	for j in count:
+		var idx := (start_idx + j) % total
+		var t := float(j) / float(rate)
+		var env := minf(1.0, float(j) / float(attack)) * exp(-decay_k * (float(j) / float(count)))
+		var w := TAU * freq * t
+		var s := 0.0
+		if timbre == "bell":
+			s = sin(w) * 0.65 + sin(w * 2.0) * 0.25 * exp(-3.0 * float(j) / float(count)) + sin(w * 3.0) * 0.10 * exp(-5.0 * float(j) / float(count))
+		elif timbre == "bass":
+			s = sin(w) * 0.74 + sin(w * 2.0) * 0.26
+		elif timbre == "pulse":
+			s = sin(w) * 0.60 + sin(w * 2.0) * 0.28 + sin(w * 3.0) * 0.12
+		else:
+			s = sin(w) * 0.68 + sin(w * 2.0) * 0.24 + sin(w * 3.0) * 0.08 * exp(-4.0 * float(j) / float(count))
+		buf[idx] += s * env * amp
+
+
+func _build_melody_loop(
+	step_sec: float,
+	melody_midi: Array,
+	bass_midi: Array,
+	timbre: String,
+	echo_sec: float,
+	echo_mix: float,
+	air_mix: float
+) -> AudioStreamWAV:
+	var steps := melody_midi.size()
+	var total := int(float(AMBIENT_RATE) * step_sec * float(steps))
+	var dry := PackedFloat32Array()
+	dry.resize(total)
+
+	for i in steps:
+		var t0 := float(i) * step_sec
+		var mel := int(melody_midi[i])
+		if mel > 0:
+			_mix_note(dry, AMBIENT_RATE, t0, step_sec * 1.65, _midi_to_hz(mel), 0.36, timbre)
+		if i < bass_midi.size():
+			var bass := int(bass_midi[i])
+			if bass > 0:
+				_mix_note(dry, AMBIENT_RATE, t0, step_sec * 2.2, _midi_to_hz(bass), 0.26, "bass")
+
+	var wet := PackedFloat32Array()
+	wet.resize(total)
+	var delay_samples := maxi(1, int(echo_sec * float(AMBIENT_RATE)))
 	var lp := 0.0
+	var peak := 0.001
 	for i in total:
-		var t := float(i) / float(AMBIENT_RATE)
-		lp = lp * 0.92 + _next_noise() * 0.08
-		var tone := sin(TAU * base_hz * t) * 0.65 + sin(TAU * overtone_hz * t) * 0.35
-		var val := tone * tone_amt + lp * noise_amt
-		if drip and i > int(total * 0.6) and i < int(total * 0.72):
-			var dt := float(i - int(total * 0.6)) / float(AMBIENT_RATE)
-			val += sin(TAU * 880.0 * dt) * exp(-dt * 28.0) * 0.12
-		samples[i] = val
-	# Smooth loop boundary crossfade over first/last 256 samples
-	var fade := mini(256, total / 4)
-	for i in fade:
-		var w := float(i) / float(fade)
-		samples[i] = samples[i] * w + samples[total - fade + i] * (1.0 - w)
-	return _pack_wav(samples, AMBIENT_RATE, AudioStreamWAV.LOOP_FORWARD, total)
+		var delayed := dry[(i - delay_samples + total) % total]
+		var val := dry[i] + delayed * echo_mix
+		if air_mix > 0.0:
+			lp = lp * 0.90 + _next_noise() * 0.10
+			val += lp * air_mix
+		wet[i] = val
+		peak = maxf(peak, absf(val))
+
+	if peak > 0.72:
+		var scale := 0.72 / peak
+		for i in total:
+			wet[i] *= scale
+
+	return _pack_wav(wet, AMBIENT_RATE, AudioStreamWAV.LOOP_FORWARD, total)
 
 
-func _build_tone_seq(notes: Array, gain: float, noise_mix: float) -> AudioStreamWAV:
+func _build_tone_seq(notes: Array, gain: float, noise_mix: float, warm_harmonic: bool = false) -> AudioStreamWAV:
 	var total_dur := 0.0
 	for pair in notes:
 		total_dur += float(pair[1])
@@ -290,8 +386,12 @@ func _build_tone_seq(notes: Array, gain: float, noise_mix: float) -> AudioStream
 			if idx >= total:
 				break
 			var u := float(j) / float(count)
-			var env := minf(1.0, u / 0.08) * (1.0 - u)
-			var s := sin(TAU * freq * (float(j) / float(SFX_RATE))) * (1.0 - noise_mix) + _next_noise() * noise_mix
+			var env := minf(1.0, u / 0.06) * exp(-2.2 * u) * (1.0 - u)
+			var phase := TAU * freq * (float(j) / float(SFX_RATE))
+			var tone := sin(phase)
+			if warm_harmonic:
+				tone = tone * 0.75 + sin(phase * 2.0) * 0.25
+			var s := tone * (1.0 - noise_mix) + _next_noise() * noise_mix
 			samples[idx] = s * env * gain
 			idx += 1
 	return _pack_wav(samples, SFX_RATE, AudioStreamWAV.LOOP_DISABLED, 0)

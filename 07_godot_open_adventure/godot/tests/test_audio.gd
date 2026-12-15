@@ -38,6 +38,25 @@ func _run() -> void:
 	check(ctrl.sync_biome("LOC_DEBRIS", world) == "cavern", "LOC_DEBRIS classified as cavern")
 	check(ctrl.sync_biome("LOC_BREATHTAKING", world) == "volcano", "LOC_BREATHTAKING classified as volcano")
 
+	for biome_key in ["amb_surface", "amb_water", "amb_cavern", "amb_volcano"]:
+		var amb := ctrl._get_stream(biome_key)
+		check(amb != null and amb is AudioStreamWAV, biome_key + " is AudioStreamWAV")
+		check(amb.loop_mode == AudioStreamWAV.LOOP_FORWARD, biome_key + " loops forward")
+		check(amb.data.size() >= 16000 * 6 * 2, biome_key + " is multi-second melodic loop")
+		var min_win := 1e9
+		var max_win := 0.0
+		var win_samples := 4000
+		var total_samples := amb.data.size() / 2
+		for w_start in range(0, total_samples - win_samples, win_samples):
+			var energy := 0.0
+			for k in win_samples:
+				var s := amb.data.decode_s16((w_start + k) * 2)
+				energy += absf(float(s))
+			energy /= float(win_samples)
+			min_win = minf(min_win, energy)
+			max_win = maxf(max_win, energy)
+		check(max_win > 200.0 and max_win > min_win * 1.15, biome_key + " has dynamic melodic phrasing (not a flat drone)")
+
 	for sfx_name in ["command", "move", "lamp_on", "lamp_off", "treasure", "danger", "combat", "death", "victory"]:
 		ctrl.play_sfx(sfx_name)
 		check(ctrl.last_sfx == sfx_name, "play_sfx records " + sfx_name)
