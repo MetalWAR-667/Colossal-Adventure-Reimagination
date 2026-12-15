@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-15):** local `main` updated through `CAR-QA-003-FIX` (CH_03 Spanish parser fixes: `REGAR LA PLANTA`, `ENGRASAR LA PUERTA`, `LIBERAR AL PAJARO`, `SUBIR/ESCALAR LA PLANTA`; 69/69 checks, 0 P0 / 0 P1 open / 1 P2); remote not queried live.
+**Observed state (2026-12-15):** local `main` updated through `CAR-QA-004` (Spanish playtest QA for CH_04 Maze All-Alike, 103/103 checks, 0 P0 / 1 P1 / 1 P2 logged); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity
