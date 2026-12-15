@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-16):** local `main` updated through `CAR-QA-009-FIX` (full 9-cut Spanish QA `CAR-QA-001`–`CAR-QA-009` complete across all 11 chapters / 162 standing rooms; `85/85` checks in `CH_08+CH_11`; `0 P0` / `0 P1` open); remote not queried live.
+**Observed state (2026-12-16):** local `main` updated through `CAR-DOC-006` (READMEs reconciled through `CAR-UI-001`, `CAR-AUDIO-002`, `CAR-L10N-006`, `CAR-UX-002`, and `CAR-QA-001`–`CAR-QA-009-FIX` with `0 P0 / 0 P1` open); remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

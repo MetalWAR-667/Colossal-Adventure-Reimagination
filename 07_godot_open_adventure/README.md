@@ -1,10 +1,10 @@
 # 07 — Reconstrucción en Godot 4.7 (Open Adventure completo)
 
-**Estado:** MAPA COMPLETO HABILITADO (185 salas, CH_01–CH_11), LOCALIZACIÓN `ES`/`EN` 100 % (`CAR-L10N-001`–`005`) E ILUSTRACIÓN VECTORIAL COMPLETA (`CAR-ART-006`–`011`: 131 escenas, 162/162 salas estables y 13 variantes de estado) / VERIFICADO EN HEADLESS — audio, pulido visual y revisión humana integral pendientes.
+**Estado:** MAPA COMPLETO HABILITADO (185 salas, CH_01–CH_11), LOCALIZACIÓN `ES`/`EN` 100 % (`CAR-L10N-001`–`006`), ILUSTRACIÓN VECTORIAL COMPLETA (`CAR-ART-006`–`011`: 131 escenas, 162/162 salas estables y 13 variantes de estado), UI «CUADERNO DE EXPLORACIÓN» (`CAR-UI-001`), AUDIO PROCEDURAL (`CAR-AUDIO-001`–`002`), MODO *FRUSTRATION-RESPONSIVE* (`CAR-UX-002`) Y QA EN ESPAÑOL COMPLETO (`CAR-QA-001`–`009`: `0 P0 · 0 P1` abiertos) / VERIFICADO EN HEADLESS — *playtest* humano interactivo y empaquetado final pendientes.
 **Origen de los datos:** Open Adventure (Eric S. Raymond), BSD-2-Clause.
 **Mapa de referencia:** `06_reconstruccion_drawio/output/Open_Adventure_World_V3.drawio`, página `01 — Surface World` (`CH_SURFACE`) y proyección estructural completa (`structural_world.json`).
 
-Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure (capítulos CH_01–CH_11) con localización bilingüe completa `ES`/`EN` y presentación vectorial progresiva (Dirección C — *Línea solar*) para las 162 salas estables, tomando como única autoridad de datos el YAML de Open Adventure y como referencia estructural el diagrama `.io` publicado en el repositorio.
+Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure (capítulos CH_01–CH_11) con localización bilingüe completa `ES`/`EN`, presentación vectorial progresiva (Dirección C — *Línea solar*) para las 162 salas estables, interfaz de dos columnas y audio procedural por biomas, tomando como única autoridad de datos el YAML de Open Adventure y como referencia estructural el diagrama `.io` publicado en el repositorio.
 
 ## Qué contiene
 
@@ -27,17 +27,18 @@ Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure 
     │   ├── chapter_01_surface.json  GENERADO — no editar a mano
     │   ├── structural_world.json    GENERADO — proyección estructural completa
     │   ├── l10n_es.json             texto en español CH_01 (reinterpretación)
-    │   ├── l10n/es/                 catálogos modulares ES (salas, objetos, mensajes, pistas)
+    │   ├── l10n_es/                 catálogos modulares ES (salas, objetos, mensajes, pistas, parser)
     │   ├── vector_manifest.json     manifiesto de escenas, alias y state_bindings
     │   ├── vector_ch01/             ilustraciones progresivas CH_01
     │   ├── vector_batch1..4/        ilustraciones progresivas CH_02–CH_11
     │   ├── vector_variants/         variantes de estado ambientales del subsuelo
     │   └── art_ch01.json            ilustraciones vectoriales legacy (LINE + FILL)
-    ├── src/core/                motor tipado (datos, parser, intérprete)
+    ├── src/audio/               controlador de audio procedural por biomas y SFX
+    ├── src/core/                motor tipado (datos, parser, intérprete, frustration_responses)
     ├── src/render/              rasterizador de ilustraciones
-    ├── src/ui/                  terminal, mapa e ilustración
+    ├── src/ui/                  tema Cuaderno, terminal, mapa e ilustración
     ├── scenes/main.tscn
-    ├── tests/run_tests.gd       suite headless
+    ├── tests/                   suite headless (`run_tests.gd`, `test_ui_ux.gd`, `test_audio.gd`, `test_playtest_ch01..08_11.gd`, etc.)
     └── tools/                   capturas de pantalla
 ```
 
@@ -114,11 +115,14 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
 - El mapa completo (185 salas, capítulos CH_01–CH_11), la lógica de juego
   completa (69 objetos reales, puzzles secundarios de tesoros, sistema de
   pistas, `novice`, cierre de cueva `closecheck`, endgame `BLAST` y `score.c`),
-  la localización bilingüe `ES`/`EN` al 100 % y las 131 escenas vectoriales
-  progresivas (`CAR-ART-006`–`011`) están habilitados y verificados en headless
-  (incluyendo replay íntegro de `endgame428.log` con `428/430`). Siguen
-  pendientes el audio, el pulido visual/UI final y el *playtest* humano
-  integral.
+  la localización bilingüe `ES`/`EN` sincronizada en runtime (`CAR-L10N-006`),
+  las 131 escenas vectoriales progresivas (`CAR-ART-006`–`011`), la interfaz
+  «Cuaderno de Exploración» (`CAR-UI-001`), el audio procedural por biomas
+  (`CAR-AUDIO-001`–`002`), las respuestas ante frustración (`CAR-UX-002`) y los
+  9 playtests QA en español (`CAR-QA-001`–`009`: `0 P0 · 0 P1` abiertos) están
+  habilitados y verificados en headless (incluyendo replay íntegro de
+  `endgame428.log` con `428/430`). Siguen pendientes el *playtest* humano
+  interactivo y el empaquetado de distribución (Web/itch.io).
 - `LOC_LEDGE` solo es accesible mediante `FLY` con la alfombra elevada (`RUG_HOVER`),
   igual que en la fuente original; no tiene regla de entrada convencional en el YAML.
 - `LOC_SEWER` es un callejón sin salida en el YAML (su única regla es el
@@ -128,4 +132,4 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
   sesión se serializa completa (ubicación, inventario y estados de objetos,
   estado de enanos y pirata, turnos, muertes, puntuación, flags de cierre y
   pistas, y el estado del LCG) y persiste bajo `user://`, de modo que una sesión
-  restaurada reproduce la misma secuencia aleatoria. Todavía no hay sonido.
+  restaurada reproduce la misma secuencia aleatoria.
