@@ -4,7 +4,7 @@
 - **Fecha:** `2026-12-15`
 - **Baseline:** `524a61d6f9a6dd68dbe1fb5ffa0791a843e69f0c`
 - **Idioma / Runtime:** `es` (español) en Godot 4.7.2 headless (`Dummy` audio driver)
-- **Script de regresión:** [test_playtest_ch03.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch03.gd) (`54 checks, 0 failures`)
+- **Script de regresión:** [test_playtest_ch03.gd](../../07_godot_open_adventure/godot/tests/test_playtest_ch03.gd) (`69 checks, 0 failures`, actualizado en `CAR-QA-003-FIX`)
 
 ---
 
@@ -48,9 +48,17 @@
 
 | ID | Severidad | Descripción | Recomendación |
 | :--- | :---: | :--- | :--- |
-| `QA-03-01` | **`P1`** | `REGAR LA PLANTA` devuelve `"No puedes llenar eso."` en lugar de verter el agua de la botella sobre `PLANT`. | En `_do_pour()` / `_preprocess_command()`: si el verbo es `POUR` (o stem `REGAR`/`RIEGA`) y el objeto es `PLANT` con `WATER_BOTTLE`, delegar en `POUR WATER`. |
-| `QA-03-02` | **`P1`** | `LIBERAR AL PAJARO` devuelve `"No sé aplicar esa palabra aquí."` frente a la serpiente. | Añadir `LIBER` (`liberar`) como sinónimo de `DROP` en `l10n_es/parser_es.json`. |
-| `QA-03-03` | **`P1`** | `SUBIR PLANTA` sube al borde del pozo (`UP`) en lugar de escalar el tallo (`CLIMB`) hacia `LOC_NARROW`. | En `_preprocess_command()`: si el jugador escribe `SUBIR PLANTA` (`UP` + `PLANT`/`STALK`) y `PLANT` está en el pozo, resolver a `CLIMB`. |
+| `QA-03-01` | **`P1` (`RESOLVED CAR-QA-003-FIX`)** | `REGAR LA PLANTA` devuelve `"No puedes llenar eso."` en lugar de verter el agua de la botella sobre `PLANT`. | Resuelto en `_do_pour()`: si el objeto directo es `PLANT` o `DOOR` presente en la sala, resuelve al líquido de la botella transportada (`WATER`/`OIL` o `POUR` si está vacía). |
+| `QA-03-02` | **`P1` (`RESOLVED CAR-QA-003-FIX`)** | `LIBERAR AL PAJARO` devuelve `"No sé aplicar esa palabra aquí."` frente a la serpiente. | Añadido `"LIBER": "DROP"` (y `"ENGRA": "POUR"`) en `l10n_es/parser_es.json`. |
+| `QA-03-03` | **`P1` (`RESOLVED CAR-QA-003-FIX`)** | `SUBIR PLANTA` sube al borde del pozo (`UP`) en lugar de escalar el tallo (`CLIMB`) hacia `LOC_NARROW`. | Resuelto en `_preprocess_command()`: `SUBIR PLANTA` / `ESCALAR LA PLANTA` con `PLANT` presente y regla `MOT_56` mapea a `MOT_56` (`CLIMB`); `SUBIR` simple mantiene `UP`. |
 | `QA-03-04` | **`P2`** | Al vaciar `OIL_BOTTLE` (en la planta o en la puerta oxidada) el mensaje previo dice `"La botella de agua está vacía."`. | Comportamiento heredado del mensaje único de `EMPTY_BOTTLE`; pulido menor opcional. |
 
-**Resumen numérico `CH_03`:** `0 P0` · `3 P1` · `1 P2`.
+**Resumen numérico `CH_03`:** `0 P0` · `0 P1` abiertos (`3 P1` resueltos en `CAR-QA-003-FIX`) · `1 P2`.
+
+---
+
+## 5. Resolución (`CAR-QA-003-FIX`)
+
+- `parser_es.json`: añadidos `"LIBER": "DROP"` y `"ENGRA": "POUR"` (sin tocar `"ESCAL": "MOT_10"`).
+- `interpreter.gd`: `_do_pour()` resuelve `PLANT`/`DOOR` presentes al líquido de `BOTTLE`; `_preprocess_command()` mapea `SUBIR PLANTA` / `ESCALAR LA PLANTA` a `MOT_56` (`CLIMB`) cuando `PLANT` y `MOT_56` están presentes en la sala.
+- `test_playtest_ch03.gd`: promovidos los sondeos a aserciones reales (`REGAR LA PLANTA` con botella llena/vacía, `ECHAR AGUA`, `SUBIR PLANTA`, `ESCALAR LA PLANTA`, `SUBIR` simple, `ACEITAR LA PUERTA`, `ENGRASAR LA PUERTA` y `LIBERAR AL PAJARO`) -> `69 checks, 0 failures`.

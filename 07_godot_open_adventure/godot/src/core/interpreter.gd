@@ -1343,6 +1343,15 @@ func _preprocess_command(command: Command) -> Array[String]:
 			command.noun_text = "bird"
 		return []
 
+	# "subir planta" / "escalar planta" -> MOT_56 (CLIMB) when PLANT is here and room has a climb rule.
+	if words.size() == 2 and (_word_has_motion(words[0], "UP") or stems[0] == "ESCAL") and _word_has_object(words[1], ["PLANT", "PLANT2"]) and _is_object_here("PLANT") and _room_has_motion(state.current_location, "MOT_56"):
+		command.kind = Command.Kind.MOTION
+		command.motion = "MOT_56"
+		command.action = ""
+		command.noun_stem = ""
+		command.noun_text = ""
+		return []
+
 	# Contextual fallback for ENTRAR ("ENTRANCE") in rooms without an ENTRANCE
 	# rule (e.g. LOC_START -> INSIDE / HOUSE), preserving historical ENTRANCE
 	# where it exists (e.g. LOC_GRATE).
@@ -2497,6 +2506,15 @@ func _do_pour(command: Command) -> Array[String]:
 	if command.has_noun():
 		liquid = _resolve_object_id(command.noun_stem)
 		if liquid == "BOTTLE":
+			if state.state_of("BOTTLE") == "WATER_BOTTLE":
+				liquid = "WATER"
+			elif state.state_of("BOTTLE") == "OIL_BOTTLE":
+				liquid = "OIL"
+			else:
+				return [world.action_message("POUR")]
+		elif (liquid == "PLANT" and _is_here("PLANT")) or (liquid == "DOOR" and _is_here("DOOR")):
+			if not state.is_carried("BOTTLE"):
+				return [world.message("FILL_THAT")]
 			if state.state_of("BOTTLE") == "WATER_BOTTLE":
 				liquid = "WATER"
 			elif state.state_of("BOTTLE") == "OIL_BOTTLE":

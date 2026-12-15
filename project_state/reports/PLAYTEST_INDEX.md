@@ -6,7 +6,7 @@ Historial vivo de depuración y validación en español sobre el runtime real de
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`CAR-QA-001`** | `CH_01` (`CH_SURFACE`, 31 estables) | `DONE (+FIX)` | 0 | 0 | 1 | [PLAYTEST_CH_01.md](PLAYTEST_CH_01.md) | `test_playtest_ch01.gd` (`95 checks`) |
 | **`CAR-QA-002`** | `CH_02` (`CH_ENTRY`, 10 estables) | `DONE (+FIX)` | 0 | 0 | 1 | [PLAYTEST_CH_02.md](PLAYTEST_CH_02.md) | `test_playtest_ch02.gd` (`56 checks`) |
-| **`CAR-QA-003`** | `CH_03` (`CH_CENTRAL`, 14 estables) | `DONE` | 0 | 3 | 1 | [PLAYTEST_CH_03.md](PLAYTEST_CH_03.md) | `test_playtest_ch03.gd` (`54 checks`) |
+| **`CAR-QA-003`** | `CH_03` (`CH_CENTRAL`, 14 estables) | `DONE (+FIX)` | 0 | 0 | 1 | [PLAYTEST_CH_03.md](PLAYTEST_CH_03.md) | `test_playtest_ch03.gd` (`69 checks`) |
 | **`CAR-QA-004`** | `CH_04` (`CH_MAZE_ALIKE`, 31 estables) | `PENDING` | — | — | — | — | — |
 | **`CAR-QA-005`** | `CH_05` (`CH_BEDQUILT`, 17 estables) | `PENDING` | — | — | — | — | — |
 | **`CAR-QA-006`** | `CH_06` (`CH_ORIENTAL_PLOVER`, 11 estables) | `PENDING` | — | — | — | — | — |

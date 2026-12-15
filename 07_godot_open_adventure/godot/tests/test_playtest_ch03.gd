@@ -169,34 +169,67 @@ func _run() -> void:
 		check(illu.progressive_sources.has(sc), "CH_CENTRAL standing room covered: " + lid)
 	check(ch_central_standing == 14, "CH_CENTRAL has 14 standing rooms (got %d)" % ch_central_standing)
 
-	# 5. Observational Spanish phrasing probes
+	# 5. Spanish phrasing regression checks (CAR-QA-003-FIX)
 	var p1 := Interpreter.new(world)
 	p1.state.current_location = "LOC_WESTPIT"
+	p1.state.pending_location = "LOC_WESTPIT"
 	p1.state.object_place["BOTTLE"] = GameState.CARRIED
 	p1.state.set_state("BOTTLE", "WATER_BOTTLE")
 	p1.state.set_state("LAMP", "LAMP_BRIGHT")
 	p1.state.object_place["LAMP"] = GameState.CARRIED
-	print("PROBE [regar_planta] 'REGAR LA PLANTA' -> %s | plant=%s" % [" | ".join(p1.submit("REGAR LA PLANTA")).replace("\n", " "), p1.state.state_of("PLANT")])
+	p1.state.dflag = 0
+	var regar_out := "\n".join(p1.submit("REGAR LA PLANTA"))
+	check(p1.state.state_of("PLANT") == "PLANT_BELLOWING", "REGAR LA PLANTA grows plant to PLANT_BELLOWING")
+	check(p1.state.state_of("BOTTLE") == "EMPTY_BOTTLE", "REGAR LA PLANTA empties carried bottle")
+	check(not regar_out.contains("No puedes llenar"), "REGAR LA PLANTA does not return FILL_THAT")
+
+	var regar_empty := "\n".join(p1.submit("REGAR LA PLANTA"))
+	check(p1.state.state_of("PLANT") == "PLANT_BELLOWING", "REGAR LA PLANTA with empty bottle leaves plant unchanged")
+	check(not regar_empty.contains("No puedes llenar"), "REGAR LA PLANTA with empty bottle returns empty-bottle message instead of FILL_THAT")
+
 	p1.state.set_state("BOTTLE", "WATER_BOTTLE")
-	print("PROBE [echar_agua] 'ECHAR AGUA' -> %s | plant=%s" % [" | ".join(p1.submit("ECHAR AGUA")).replace("\n", " "), p1.state.state_of("PLANT")])
-	print("PROBE [subir_planta] 'SUBIR PLANTA' -> %s | loc=%s" % [" | ".join(p1.submit("SUBIR PLANTA")).replace("\n", " "), p1.state.current_location])
+	p1.submit("ECHAR AGUA")
+	check(p1.state.state_of("PLANT") == "PLANT_GROWN", "ECHAR AGUA grows plant to PLANT_GROWN")
+
+	p1.submit("SUBIR PLANTA")
+	check(p1.state.current_location == "LOC_NARROW", "SUBIR PLANTA climbs grown beanstalk to LOC_NARROW")
+	p1.submit("BAJAR")
+	check(p1.state.current_location == "LOC_WESTPIT", "BAJAR returns from LOC_NARROW to LOC_WESTPIT")
+	p1.submit("ESCALAR LA PLANTA")
+	check(p1.state.current_location == "LOC_NARROW", "ESCALAR LA PLANTA climbs grown beanstalk to LOC_NARROW")
+	p1.submit("BAJAR")
+	p1.submit("SUBIR")
+	check(p1.state.current_location == "LOC_WESTEND", "bare SUBIR still exits LOC_WESTPIT UP to LOC_WESTEND")
 
 	var p2 := Interpreter.new(world)
 	p2.state.current_location = "LOC_IMMENSE"
+	p2.state.pending_location = "LOC_IMMENSE"
 	p2.state.object_place["BOTTLE"] = GameState.CARRIED
 	p2.state.set_state("BOTTLE", "OIL_BOTTLE")
 	p2.state.set_state("LAMP", "LAMP_BRIGHT")
 	p2.state.object_place["LAMP"] = GameState.CARRIED
-	print("PROBE [aceitar_puerta] 'ACEITAR LA PUERTA' -> %s | door=%s" % [" | ".join(p2.submit("ACEITAR LA PUERTA")).replace("\n", " "), p2.state.state_of("DOOR")])
+	p2.state.dflag = 0
+	p2.submit("ACEITAR LA PUERTA")
+	check(p2.state.state_of("DOOR") == "DOOR_UNRUSTED", "ACEITAR LA PUERTA oils door to DOOR_UNRUSTED")
+
+	p2.state.set_state("DOOR", "DOOR_RUSTED")
+	p2.state.set_state("BOTTLE", "OIL_BOTTLE")
+	p2.submit("ENGRASAR LA PUERTA")
+	check(p2.state.state_of("DOOR") == "DOOR_UNRUSTED", "ENGRASAR LA PUERTA oils door to DOOR_UNRUSTED")
 
 	var p3 := Interpreter.new(world)
 	p3.state.current_location = "LOC_KINGHALL"
+	p3.state.pending_location = "LOC_KINGHALL"
 	p3.state.object_place["CAGE"] = GameState.CARRIED
 	p3.state.object_place["BIRD"] = GameState.CARRIED
 	p3.state.set_state("BIRD", "BIRD_CAGED")
 	p3.state.set_state("LAMP", "LAMP_BRIGHT")
 	p3.state.object_place["LAMP"] = GameState.CARRIED
-	print("PROBE [liberar_pajaro] 'LIBERAR AL PAJARO' -> %s | snake=%s" % [" | ".join(p3.submit("LIBERAR AL PAJARO")).replace("\n", " "), p3.state.state_of("SNAKE")])
+	p3.state.dflag = 0
+	p3.submit("LIBERAR AL PAJARO")
+	check(p3.state.state_of("SNAKE") == "SNAKE_CHASED", "LIBERAR AL PAJARO chases away snake")
+	check(p3.state.state_of("BIRD") == "BIRD_UNCAGED", "LIBERAR AL PAJARO uncages bird")
+	check(not p3.state.is_carried("BIRD"), "LIBERAR AL PAJARO drops bird in LOC_KINGHALL")
 
 	illu.free()
 	audio.free()
