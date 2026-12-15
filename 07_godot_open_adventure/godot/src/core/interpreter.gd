@@ -62,6 +62,7 @@ var visit_log: PackedStringArray = PackedStringArray()
 ## Action-name -> Callable handlers, replacing the hard-coded _handle_action
 ## switch.  Populated in _init from the YAML action vocabulary.
 var _action_handlers: Dictionary = {}
+var _frustration_count: int = 0
 
 ## Set of action names that the YAML vocabulary recognises, used to return a
 ## controlled fallback when a handler has not been implemented yet.
@@ -618,6 +619,10 @@ func submit(line: String) -> Array[String]:
 	if input_words.is_empty():
 		return output
 	if input_words.size() > 2:
+		var multi_quip := FrustrationResponses.match_response(line, world.is_localized(), _frustration_count)
+		if not multi_quip.is_empty():
+			_frustration_count += 1
+			return [multi_quip]
 		return [world.message("TWO_WORDS")]
 	# main.c:do_command snapshots darkness before reading each accepted input;
 	# closecheck/lampcheck then runs before the parsed command is executed.
@@ -663,7 +668,12 @@ func submit(line: String) -> Array[String]:
 		return output
 
 	if command.kind == Command.Kind.UNKNOWN:
-		output.append(world.message("CANT_APPLY"))
+		var quip := FrustrationResponses.match_response(line, world.is_localized(), _frustration_count)
+		if not quip.is_empty():
+			_frustration_count += 1
+			output.append(quip)
+		else:
+			output.append(world.message("CANT_APPLY"))
 		return output
 
 	if command.is_motion():
