@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-16):** local `main` updated through `CAR-LEGAL-001` (MIT license transition) and `CAR-UI-002` (Metal brass-lamp vector splash, Title/Welcome screen with New/Load/Language/Credits/Audio/Quit, Crowther & Woods tribute Credits, and reserved Title music hook in `AudioController`); prior milestone `CAR-DOC-006` reconciled `CAR-UI-001`, `CAR-AUDIO-002`, `CAR-L10N-006`, `CAR-UX-002`, and `CAR-QA-001`–`CAR-QA-009-FIX` with `0 P0 / 0 P1` open; remote not queried live.
+**Observed state (2026-12-16):** local `main` updated through `CAR-LEGAL-001` (MIT license transition), `CAR-UI-002` (Metal brass-lamp vector splash, Title/Welcome screen, Crowther & Woods tribute Credits, and reserved Title music hook), and `CAR-UI-003` (full-viewport responsive layout for Splash, Title, and Credits); prior milestone `CAR-DOC-006` reconciled `CAR-UI-001`, `CAR-AUDIO-002`, `CAR-L10N-006`, `CAR-UX-002`, and `CAR-QA-001`–`CAR-QA-009-FIX` with `0 P0 / 0 P1` open; remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

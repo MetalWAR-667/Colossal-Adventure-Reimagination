@@ -4,6 +4,7 @@ extends Control
 
 signal back_requested
 
+var card: PanelContainer
 var _header_label: Label
 var _body_label: RichTextLabel
 var _btn_back: Button
@@ -11,7 +12,7 @@ var _is_es: bool = true
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	set_locale(_is_es)
 
@@ -26,27 +27,25 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 24)
+		margin.add_theme_constant_override(side, 16)
 	add_child(margin)
 
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(center)
-
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(920, 560)
+	card = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override(
 		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 10, 1, 24, 20)
 	)
-	center.add_child(card)
+	margin.add_child(card)
 
 	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override("separation", 14)
 	card.add_child(vbox)
 
 	_header_label = Label.new()
-	_header_label.add_theme_font_size_override("font_size", 24)
+	_header_label.add_theme_font_size_override("font_size", 28)
 	_header_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	vbox.add_child(_header_label)
 
@@ -56,9 +55,8 @@ func _build_ui() -> void:
 	_body_label.selection_enabled = true
 	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_body_label.custom_minimum_size = Vector2(840, 420)
-	_body_label.add_theme_font_size_override("normal_font_size", 14)
-	_body_label.add_theme_font_size_override("bold_font_size", 15)
+	_body_label.add_theme_font_size_override("normal_font_size", 16)
+	_body_label.add_theme_font_size_override("bold_font_size", 17)
 	vbox.add_child(_body_label)
 
 	var btn_row := HBoxContainer.new()
@@ -66,7 +64,7 @@ func _build_ui() -> void:
 	vbox.add_child(btn_row)
 
 	_btn_back = Button.new()
-	_btn_back.custom_minimum_size = Vector2(180, 40)
+	_btn_back.custom_minimum_size = Vector2(200, 44)
 	_btn_back.pressed.connect(func() -> void: back_requested.emit())
 	btn_row.add_child(_btn_back)
 

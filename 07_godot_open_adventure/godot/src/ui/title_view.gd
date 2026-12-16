@@ -12,6 +12,7 @@ signal quit_requested
 const ProgressiveView = preload("res://experiments/vector_playback/playback_view.gd")
 const HERO_ART_PATH := "res://experiments/vector_playback/loc_start.json"
 
+var card: PanelContainer
 var btn_new_game: Button
 var btn_load_game: Button
 var btn_locale: Button
@@ -28,15 +29,15 @@ var _hero_art: Control
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 
 
 func _make_menu_button(on_press: Callable, primary: bool = false) -> Button:
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(0, 42)
+	btn.custom_minimum_size = Vector2(0, 48)
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.add_theme_font_size_override("font_size", 15 if primary else 14)
+	btn.add_theme_font_size_override("font_size", 16 if primary else 15)
 	if primary:
 		btn.add_theme_stylebox_override(
 			"normal", UiTheme.make_stylebox(Color("#323d35"), UiTheme.BORDER_ACCENT, 6, 1, 14, 8)
@@ -56,42 +57,43 @@ func _build_ui() -> void:
 	var outer_margin := MarginContainer.new()
 	outer_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		outer_margin.add_theme_constant_override(side, 24)
+		outer_margin.add_theme_constant_override(side, 16)
 	add_child(outer_margin)
 
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer_margin.add_child(center)
-
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(960, 520)
+	card = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override(
 		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 10, 1, 24, 22)
 	)
-	center.add_child(card)
+	outer_margin.add_child(card)
 
 	var root_box := VBoxContainer.new()
+	root_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_box.add_theme_constant_override("separation", 18)
 	card.add_child(root_box)
 
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 24)
+	columns.add_theme_constant_override("separation", 28)
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_box.add_child(columns)
 
 	# Left column: progressive vector showcase + welcome epigraph
 	var left_col := VBoxContainer.new()
 	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_col.size_flags_stretch_ratio = 1.15
+	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_stretch_ratio = 1.35
 	left_col.add_theme_constant_override("separation", 12)
 	columns.add_child(left_col)
 
 	var art_frame := PanelContainer.new()
-	art_frame.custom_minimum_size = Vector2(460, 260)
+	art_frame.custom_minimum_size = Vector2(420, 240)
+	art_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	art_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	art_frame.add_theme_stylebox_override(
-		"panel", UiTheme.make_stylebox(UiTheme.BG_WELL, UiTheme.BORDER_SUBTLE, 8, 1, 6, 6)
+		"panel", UiTheme.make_stylebox(UiTheme.BG_WELL, UiTheme.BORDER_SUBTLE, 8, 1, 8, 8)
 	)
 	left_col.add_child(art_frame)
 
@@ -104,28 +106,29 @@ func _build_ui() -> void:
 
 	_epigraph_label = Label.new()
 	_epigraph_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_epigraph_label.add_theme_font_size_override("font_size", 14)
+	_epigraph_label.add_theme_font_size_override("font_size", 16)
 	_epigraph_label.add_theme_color_override("font_color", UiTheme.TEXT_PRIMARY)
 	left_col.add_child(_epigraph_label)
 
 	# Right column: title + menu buttons
 	var right_col := VBoxContainer.new()
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_col.size_flags_stretch_ratio = 0.85
 	right_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	right_col.add_theme_constant_override("separation", 10)
+	right_col.add_theme_constant_override("separation", 12)
 	columns.add_child(right_col)
 
 	_title_label = Label.new()
 	_title_label.text = "Colossal Adventure: Reimagination"
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title_label.add_theme_font_size_override("font_size", 26)
+	_title_label.add_theme_font_size_override("font_size", 32)
 	_title_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
 	right_col.add_child(_title_label)
 
 	_subtitle_label = Label.new()
 	_subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_subtitle_label.add_theme_font_size_override("font_size", 13)
+	_subtitle_label.add_theme_font_size_override("font_size", 15)
 	_subtitle_label.add_theme_color_override("font_color", UiTheme.TEXT_MUTED)
 	right_col.add_child(_subtitle_label)
 
