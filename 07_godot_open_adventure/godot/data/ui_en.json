@@ -30,14 +30,14 @@
   "look_again": "You have already looked closely.",
   "quit_line": "The notebook closes. Come back anytime.",
   "map_hint": "Cave map (drawn from Open_Adventure_World_V3.drawio).",
-  "help_footer": "GPL-3.0-or-later. Full legal notices: LICENSES.",
+  "help_footer": "MIT License (original work) · Open Adventure BSD-2-Clause. Full legal notices: LICENSES.",
   "license_notice": [
     "Colossal Adventure: Reimagination — Open Adventure 2.5 reconstruction.",
-    "Copyright (C) 2026 MetalWAR — <metalwar_coder@proton.me>",
-    "License: GNU General Public License v3.0 or later (GPL-3.0-or-later).",
-    "Dungeon data and English texts come from Open Adventure (Eric S. Raymond), BSD-2-Clause.",
-    "Engine, Spanish texts, and illustrations are original to this project.",
-    "Source code: 07_godot_open_adventure/ in the project repository."
+    "Copyright (c) 2026 MetalWAR — <metalwar_coder@proton.me>",
+    "Original work license: MIT License (see LICENSE).",
+    "Dungeon data and English texts come from Open Adventure 2.5 (Eric S. Raymond, based on Colossal Cave Adventure by Will Crowther and Don Woods, 1976–1977), BSD-2-Clause, and retain their license.",
+    "Engine, Spanish texts, procedural audio, and illustrations are original to this project.",
+    "Source code and full legal notices: 07_godot_open_adventure/ and NOTICE.md in the project repository."
   ],
   "locale_set_es": "Idioma cambiado a español.",
   "locale_set_en": "Language switched to English (historical mode).",

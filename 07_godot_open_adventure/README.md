@@ -23,6 +23,7 @@ Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure 
 │   └── verify.ps1                verificación de un comando
 └── godot/                        proyecto Godot 4.7
     ├── project.godot
+    ├── assets/audio/            espacio reservado para tema musical de portada (`title_theme.ogg`)
     ├── data/
     │   ├── chapter_01_surface.json  GENERADO — no editar a mano
     │   ├── structural_world.json    GENERADO — proyección estructural completa
@@ -36,9 +37,10 @@ Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure 
     ├── src/audio/               controlador de audio procedural por biomas y SFX
     ├── src/core/                motor tipado (datos, parser, intérprete, frustration_responses)
     ├── src/render/              rasterizador de ilustraciones
-    ├── src/ui/                  tema Cuaderno, terminal, mapa e ilustración
+    ├── src/ui/                  tema Cuaderno, splash Metal, título, créditos, terminal, mapa e ilustración
+    ├── scenes/boot.tscn         escena raíz (Splash -> Título -> Créditos / Juego)
     ├── scenes/main.tscn
-    ├── tests/                   suite headless (`run_tests.gd`, `test_ui_ux.gd`, `test_audio.gd`, `test_playtest_ch01..08_11.gd`, etc.)
+    ├── tests/                   suite headless (`run_tests.gd`, `test_ui_ux.gd`, `test_boot_title_credits.gd`, `test_audio.gd`, `test_playtest_ch01..08_11.gd`, etc.)
     └── tools/                   capturas de pantalla
 ```
 
@@ -80,7 +82,7 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
 
 ## Licencias
 
-- El trabajo original de este proyecto: **GPL-3.0-or-later**, obra de
+- El trabajo original de este proyecto: **MIT License** (`MIT`), obra de
   **MetalWAR** (<metalwar_coder@proton.me>), con ayuda de Minimax, Gemini y
   OpenCode (ver [`AUTHORS.md`](../AUTHORS.md)). Texto íntegro en el
   [`LICENSE`](../LICENSE) de la raíz y aviso de excepciones en
@@ -88,7 +90,7 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
   orden `LICENSES`.
 - Datos del dungeon y textos en inglés: Open Adventure, **BSD-2-Clause**
   (Eric S. Raymond). No se relicencian: conservan su licencia y su aviso.
-- Textos en español e ilustraciones: originales de este proyecto, GPL.
+- Textos en español e ilustraciones: originales de este proyecto, MIT.
 - Detalle en [PROVENANCE.md](PROVENANCE.md).
 
 ## Cobertura del mapa

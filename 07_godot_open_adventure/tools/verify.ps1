@@ -173,6 +173,10 @@ if ($LASTEXITCODE -ne 0) { Fail "the runtime illustration integration tests fail
 if ($LASTEXITCODE -ne 0) { Fail "the UI/UX regression tests failed" }
 & $Godot --headless --path $project --script res://tests/test_audio.gd
 if ($LASTEXITCODE -ne 0) { Fail "the procedural audio tests failed" }
+& $Python (Join-Path $here "build_metal_splash.py") --check
+if ($LASTEXITCODE -ne 0) { Fail "the Metal splash artwork differs from its authored geometry" }
+& $Godot --headless --path $project --script res://tests/test_boot_title_credits.gd
+if ($LASTEXITCODE -ne 0) { Fail "the boot, title, and credits tests failed" }
 
 Write-Host "== 6/7 CH_01 vector art ==" -ForegroundColor Cyan
 & $Python (Join-Path $here "build_ch01_vector_art.py") --check

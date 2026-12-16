@@ -1,6 +1,6 @@
 # Subsuelo (`CH_02`–`CH_11`) — Contrato de producción vectorial
 
-`CAR-ART-006`, 2026-12-14. Extiende [CH01_VECTOR_ART_CONTRACT.md](CH01_VECTOR_ART_CONTRACT.md) sin modificar `LOC_START` ni las 11 piezas ya producidas de `CH_01` (`GPL-3.0-or-later`).
+`CAR-ART-006`, 2026-12-14. Extiende [CH01_VECTOR_ART_CONTRACT.md](CH01_VECTOR_ART_CONTRACT.md) sin modificar `LOC_START` ni las 11 piezas ya producidas de `CH_01` (licencia `MIT`).
 
 ---
 

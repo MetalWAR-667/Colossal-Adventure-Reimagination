@@ -30,16 +30,15 @@
   "look_again": "Ya lo has mirado bien.",
   "quit_line": "Se cierra el cuaderno. Vuelve cuando quieras.",
   "map_hint": "Mapa de la cueva (trazado desde Open_Adventure_World_V3.drawio).",
-  "help_footer": "GPL-3.0-or-later. Avisos legales completos: orden LICENSES / LICENCIAS.",
+  "help_footer": "Licencia MIT (obra original) · Open Adventure BSD-2-Clause. Avisos completos: LICENSES / LICENCIAS.",
   "license_notice": [
     "Colossal Adventure: Reimagination — Reconstrucción completa (Capítulos 01 a 11).",
-    "Copyright (C) 2026 MetalWAR — <metalwar_coder@proton.me>",
-    "Licencia: GNU General Public License v3.0 o posterior (GPL-3.0-or-later).",
-    "Los datos del dungeon y los textos en inglés proceden de Open Adventure (Eric S. Raymond), BSD-2-Clause, y conservan su licencia.",
-    "El motor, los textos en español y las ilustraciones son originales de este proyecto.",
+    "Copyright (c) 2026 MetalWAR — <metalwar_coder@proton.me>",
+    "Licencia del trabajo original: MIT License (véase LICENSE).",
+    "Los datos del dungeon y los textos en inglés proceden de Open Adventure 2.5 (Eric S. Raymond, sobre el juego original de Will Crowther y Don Woods, 1976–1977), bajo licencia BSD-2-Clause, y conservan su licencia.",
+    "El motor, los textos en español, el audio procedural y las ilustraciones son originales de este proyecto.",
     "Ayudado por herramientas: Minimax, Gemini y OpenCode. Autoría y decisiones: MetalWAR.",
-    "Código fuente: 07_godot_open_adventure/ del repositorio del proyecto; se ofrece el código fuente correspondiente a quien lo solicite a la dirección de arriba.",
-    "Si se distribuye como binario, debe acompañarse el texto íntegro de la licencia y el código fuente correspondiente."
+    "Código fuente y avisos completos: 07_godot_open_adventure/ y NOTICE.md en el repositorio del proyecto."
   ],
   "locale_set_es": "Idioma cambiado a español.",
   "locale_set_en": "Language switched to English (historical mode).",

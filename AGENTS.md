@@ -14,7 +14,7 @@ Antes de modificar el proyecto Godot:
 
 No inventes conexiones, condiciones, textos históricos ni autorizaciones de redistribución. El material privado de referencia y las herramientas locales están excluidos deliberadamente del repositorio público. Una ausencia no debe reconstruirse desde documentación histórica sin una fuente autorizada.
 
-El trabajo original se distribuye bajo GPL-3.0-or-later y los materiales de
+El trabajo original se distribuye bajo licencia MIT y los materiales de
 Open Adventure conservan BSD-2-Clause. Steamworks permanece `PENDING / NOT
 INTEGRATED`: no incorpores SDK, plugins, puentes, DRM ni dependencias de
 servicios externos sin un corte y una revisión jurídica expresamente

@@ -1,6 +1,8 @@
 # Main scene: builds the two-column Field Notebook layout and connects UI to the engine.
 extends Control
 
+signal return_to_menu_requested
+
 var world: WorldData
 var interpreter: Interpreter
 var terminal: Terminal
@@ -10,6 +12,10 @@ var audio: AudioController
 var status_label: Label
 var title_label: Label
 var subtitle_label: Label
+
+var initial_locale: String = "es"
+var initial_muted: bool = false
+var auto_resume_on_start: bool = false
 
 var debug_mode: bool = false
 var map_panel_visible: bool = true
@@ -36,16 +42,26 @@ var _btn_load: Button
 var _btn_skip: Button
 var _btn_audio: Button
 var _btn_lang: Button
+var _btn_menu: Button
 
 
 func _ready() -> void:
 	world = WorldData.load_default()
+	if initial_locale != "es":
+		world.set_locale(initial_locale)
 	interpreter = Interpreter.new(world)
 	audio = AudioController.new()
+	audio.muted = initial_muted
 	add_child(audio)
 	theme = UiTheme.build_theme()
 	_build_layout()
-	_show_intro()
+	if initial_locale != "es":
+		terminal.set_locale_ui(false)
+		map_view.refresh_locale()
+	if auto_resume_on_start:
+		_start_resumed_game()
+	else:
+		_show_intro()
 	terminal.focus_input_deferred()
 
 
@@ -128,7 +144,8 @@ func _build_layout() -> void:
 	)
 	_btn_audio = _make_quick_button(toggle_mute)
 	_btn_lang = _make_quick_button(toggle_locale)
-	for btn in [_btn_map, _btn_look, _btn_inv, _btn_save, _btn_load, _btn_skip, _btn_audio, _btn_lang]:
+	_btn_menu = _make_quick_button(func() -> void: return_to_menu_requested.emit())
+	for btn in [_btn_map, _btn_look, _btn_inv, _btn_save, _btn_load, _btn_skip, _btn_audio, _btn_lang, _btn_menu]:
 		_quick_bar.add_child(btn)
 
 	# Main two-column split: left map sidebar (~31%) + right illustration & terminal
@@ -249,6 +266,20 @@ func _show_intro() -> void:
 	var description := world.describe(interpreter.state.current_location)
 	if not description.is_empty():
 		terminal.append_lines([description])
+	audio.sync_biome(interpreter.state.current_location, world)
+	_refresh_status()
+
+
+func _start_resumed_game() -> void:
+	var resume_cmd := "CARGAR" if world.is_localized() else "RESUME"
+	var lines := interpreter.submit(resume_cmd)
+	var bad_save := world.message("BAD_SAVE")
+	if lines.is_empty() or (lines.size() == 1 and lines[0] == bad_save):
+		_show_intro()
+		return
+	var loaded_note := "Partida cargada." if world.is_localized() else "Saved game loaded."
+	terminal.append_note(loaded_note)
+	terminal.append_lines(lines)
 	audio.sync_biome(interpreter.state.current_location, world)
 	_refresh_status()
 
@@ -393,6 +424,9 @@ func _update_quick_bar_labels() -> void:
 		_btn_audio.tooltip_text = ("Activar sonido" if audio.muted else "Silenciar sonido") if is_es else ("Unmute audio" if audio.muted else "Mute audio")
 	_btn_lang.text = "EN" if is_es else "ES"
 	_btn_lang.tooltip_text = "Switch language to English" if is_es else "Cambiar idioma a español"
+	if _btn_menu != null:
+		_btn_menu.text = "Menú" if is_es else "Menu"
+		_btn_menu.tooltip_text = "Volver al menú principal" if is_es else "Return to main menu"
 
 
 func _readable_room_name(location_id: String) -> String:

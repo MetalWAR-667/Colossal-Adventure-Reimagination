@@ -2,7 +2,7 @@
 
 Este documento fija el glosario único y las convenciones editoriales para la
 localización completa al español de **Colossal Adventure: Reimagination**
-(`CH_01`–`CH_11`). Es una reinterpretación original bajo **GPL-3.0-or-later**
+(`CH_01`–`CH_11`). Es una reinterpretación original bajo **licencia MIT**
 conforme a [CREATIVE_BIBLE.md](CREATIVE_BIBLE.md) y no copia ediciones
 comerciales existentes.
 

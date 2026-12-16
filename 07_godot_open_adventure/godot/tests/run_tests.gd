@@ -317,11 +317,12 @@ func _test_score(world: WorldData) -> void:
 
 	# The interface shows the project and third-party legal notices.
 	output = _play(interpreter, ["LICENSES"])
-	_contains(output, "General Public License", "the licence notice is available")
+	_contains(output, "MIT License", "the licence notice is available")
+	_contains(output, "BSD-2-Clause", "the notice preserves third-party BSD-2-Clause")
 	_contains(output, "Open Adventure", "the notice credits the source")
 	_contains(output, "MetalWAR", "the notice names the author")
 	output = _play(interpreter, ["HELP"])
-	_contains(output, "GPL", "the help carries the licence line")
+	_contains(output, "MIT", "the help carries the licence line")
 	_contains(output, "LICENSES", "the help advertises the implemented licence command")
 	_check("\n".join(output).contains("AYUDA"), "the help advertises the Spanish AYUDA command")
 

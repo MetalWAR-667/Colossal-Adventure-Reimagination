@@ -45,6 +45,6 @@ Las fuentes de datos de Open Adventure conservan su autoría y licencia BSD-2-Cl
 
 ```text
 MetalWAR (2026). Colossal Adventure: Reimagination — RPG Archaeology.
-Licencia GPL-3.0-or-later. Datos del dungeon: Open Adventure
+Licencia MIT. Datos del dungeon: Open Adventure
 (Eric S. Raymond), BSD-2-Clause.
 ```

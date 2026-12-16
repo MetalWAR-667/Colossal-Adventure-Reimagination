@@ -79,13 +79,13 @@ hay ni un solo asset binario de terceros en el proyecto.
 ## 6. Licencia del código del juego
 
 El motor, la interfaz y las herramientas son trabajo original de este
-repositorio, bajo **GPL-3.0-or-later** (ver `../LICENSE` y `../NOTICE.md`).
+repositorio, bajo **MIT License** (ver `../LICENSE` y `../NOTICE.md`).
 No se ha copiado código del C de Open Adventure: se ha reimplementado su
 semántica documentada (`playermove()` en `main.c`, `lock()` en `actions.c`,
 `score()` en `score.c`), citando siempre el archivo de origen.
 
 Los datos del dungeon y los textos en inglés de Open Adventure siguen bajo
-BSD-2-Clause: su inclusión no los convierte en trabajo GPL y **el material de
+BSD-2-Clause: su inclusión no los convierte en trabajo MIT y **el material de
 terceros no se relicencia**. El juego muestra la licencia y los avisos de
 terceros mediante la orden `LICENSES`.
 

@@ -2,13 +2,13 @@
 
 ## Licencia del proyecto
 
-El trabajo original de este repositorio se publica bajo la **GNU General Public License v3.0 o posterior** (GPL-3.0-or-later).
+El trabajo original de este repositorio se publica bajo la **MIT License** (`MIT`).
 
-- Texto íntegro y canónico: [LICENSE](LICENSE), copia de <https://www.gnu.org/licenses/gpl-3.0.txt>.
-- Copyright: `Copyright (C) 2026 MetalWAR — <metalwar_coder@proton.me>`.
+- Texto íntegro y canónico: [LICENSE](LICENSE).
+- Copyright: `Copyright (c) 2026 MetalWAR — <metalwar_coder@proton.me>`.
 - Autoría humana y herramientas de asistencia: [AUTHORS.md](AUTHORS.md).
 
-La GPL cubre únicamente el trabajo original de este proyecto. No cambia ni sustituye las licencias del material de terceros. Las versiones derivadas cubiertas que se distribuyan deben conservar las libertades y cumplir las condiciones de la GPL.
+La licencia MIT cubre únicamente el trabajo original de este proyecto. No cambia ni sustituye las licencias del material de terceros. Las copias o versiones derivadas que se distribuyan deben conservar los avisos de copyright y permisos aplicables tanto del trabajo MIT como del material de terceros.
 
 ## Open Adventure
 
@@ -16,7 +16,7 @@ La GPL cubre únicamente el trabajo original de este proyecto. No cambia ni sust
 | --- | --- | --- | --- |
 | `codigo_fuente_open_adventure/` salvo las nueve excepciones enumeradas debajo | Código, datos, pruebas y otros archivos de Open Adventure 2.5 que se declaran BSD-2-Clause | BSD-2-Clause; véase `codigo_fuente_open_adventure/COPYING` y los encabezados SPDX de cada archivo | Se conserva como fuente histórica y no se relicencia |
 | `06_reconstruccion_drawio/Open_Adventure.yaml` | Datos de Open Adventure | BSD-2-Clause | Copia de trabajo utilizada como autoridad por el exportador |
-| `06_reconstruccion_drawio/output/**` | Diagramas y vistas derivados del YAML | BSD-2-Clause como material derivado de esos datos | Se mantienen separados del trabajo original GPL |
+| `06_reconstruccion_drawio/output/**` | Diagramas y vistas derivados del YAML | BSD-2-Clause como material derivado de esos datos | Se mantienen separados del trabajo original MIT |
 | `07_godot_open_adventure/godot/data/chapter_01_surface.json` | Transformación determinista del YAML | BSD-2-Clause | Archivo generado; no editar manualmente |
 
 ### Documentación CC-BY-4.0
@@ -55,7 +55,7 @@ Texto identificable de MIT No Attribution (`MIT-0`):
 Las nueve excepciones anteriores no se describen como BSD-2-Clause ni quedan
 relicenciadas por su inclusión en este repositorio.
 
-El motor GDScript reimplementa comportamiento documentado de Open Adventure, pero no copia el código C. Los textos españoles, ilustraciones y código original del proyecto se publican bajo GPL-3.0-or-later. La procedencia detallada se registra en [07_godot_open_adventure/PROVENANCE.md](07_godot_open_adventure/PROVENANCE.md).
+El motor GDScript reimplementa comportamiento documentado de Open Adventure, pero no copia el código C. Los textos españoles, ilustraciones, audio procedural y código original del proyecto se publican bajo licencia MIT. La procedencia detallada se registra en [07_godot_open_adventure/PROVENANCE.md](07_godot_open_adventure/PROVENANCE.md).
 
 ## GUT 9.7.1
 
@@ -71,7 +71,7 @@ Lobster Two. GUT las distribuye bajo SIL Open Font License 1.1 y conserva el
 texto correspondiente en
 `07_godot_open_adventure/godot/addons/gut/fonts/OFL.txt`, incluido su aviso y
 Reserved Font Name para Anonymous Pro. Las fuentes no se presentan como trabajo
-propio ni quedan relicenciadas por la GPL del proyecto.
+propio ni quedan relicenciadas por la licencia MIT del proyecto.
 
 GUT está activado en `project.godot` como plugin del editor y disponible para
 pruebas futuras, pero no sustituye ni ejecuta la suite existente de 400
@@ -98,9 +98,9 @@ La ausencia de estos materiales es deliberada. No deben recuperarse desde otros 
 La aplicación muestra avisos mediante:
 
 - `AYUDA` / `HELP`, en la última línea.
-- `LICENSES`, que presenta el aviso, la ubicación del código fuente y la distinción entre el trabajo GPL-3.0-or-later y los datos BSD-2-Clause consumidos por el juego.
+- `LICENSES`, que presenta el aviso, la ubicación del código fuente y la distinción entre el trabajo MIT y los datos BSD-2-Clause consumidos por el juego.
 
-Una distribución debe cumplir la GPL, facilitar el código fuente correspondiente cuando resulte exigible y conservar los avisos y condiciones BSD-2-Clause, CC-BY-4.0 y MIT-0 aplicables.
+Una distribución debe conservar los avisos MIT del trabajo original y respetar los avisos y condiciones BSD-2-Clause, CC-BY-4.0 y MIT-0 aplicables.
 
 ## Steamworks
 
@@ -109,7 +109,7 @@ Steamworks, plugins, puentes, logros, DRM ni dependencias de servicios
 externos. El juego debe poder ejecutarse sin Steam. Una posible integración
 futura requerirá un corte separado y una revisión jurídica: que un puente sea
 software abierto no garantiza por sí solo la compatibilidad de la combinación
-o de su distribución con GPL-3.0-or-later y con las condiciones de Steamworks.
+o de su distribución con la licencia MIT del proyecto y con las condiciones de Steamworks.
 
 ## Regla práctica
 

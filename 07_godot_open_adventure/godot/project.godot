@@ -10,9 +10,9 @@ config_version=5
 
 [application]
 
-config/name="La Aventura Original — Capítulo 01: El Mundo de la Superficie"
-config/description="Reconstrucción del capítulo 01 de Open Adventure sobre el mapa 01_CH_SURFACE."
-run/main_scene="res://scenes/main.tscn"
+config/name="Colossal Adventure: Reimagination"
+config/description="Reconstrucción completa en Godot 4.7 sobre Open Adventure 2.5 (BSD-2-Clause). Capítulos 01 a 11."
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

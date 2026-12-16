@@ -76,7 +76,7 @@ func _run() -> void:
 	s = step("PUNTOS")
 	check(s.contains("Puntuación"), "PUNTOS prints Spanish score line")
 	s = step("LICENCIAS")
-	check(s.contains("GPL-3.0"), "LICENCIAS prints license notice")
+	check(s.contains("MIT") and s.contains("BSD-2-Clause"), "LICENCIAS prints license notice")
 
 	# 2. Enter building, take objects with Spanish synonyms, interact with bottle & lamp
 	s = step("DENTRO")

@@ -188,7 +188,7 @@ func _initialize() -> void:
 	var map_out := play.submit("MAPA")
 	check(_output_contains(map_out, "Mapa"), "MAPA command responds in Spanish")
 	var lic_out := play.submit("LICENCIAS")
-	check(_output_contains(lic_out, "GPL-3.0"), "LICENCIAS command responds")
+	check(_output_contains(lic_out, "MIT") and _output_contains(lic_out, "BSD-2-Clause"), "LICENCIAS command responds")
 
 	play.submit("ABANDONAR")
 	check(play.state.quit_pending, "ABANDONAR enters quit confirmation")

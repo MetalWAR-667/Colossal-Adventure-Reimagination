@@ -5,9 +5,16 @@ extends Node
 const AMBIENT_RATE := 16000
 const SFX_RATE := 22050
 const AMBIENT_DB := -13.0
+const TITLE_MUSIC_DB := -10.0
 const SFX_DB := -8.0
 const MUTED_DB := -80.0
 const MAX_HISTORY := 64
+
+const TITLE_MUSIC_CANDIDATES := [
+	"res://assets/audio/title_theme.ogg",
+	"res://assets/audio/title_theme.wav",
+	"res://assets/audio/title_theme.mp3",
+]
 
 const WATER_LOCATIONS := [
 	"LOC_VALLEY", "LOC_SLIT", "LOC_SEWER", "LOC_WATERFALL",
@@ -21,6 +28,7 @@ const VOLCANO_LOCATIONS := [
 
 var muted: bool = false
 var current_biome: String = ""
+var title_music_path: String = ""
 var last_sfx: String = ""
 var sfx_history: Array[String] = []
 var suppressed_when_muted_count: int = 0
@@ -29,6 +37,7 @@ var _ambient_player: AudioStreamPlayer
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_cursor: int = 0
 var _streams: Dictionary = {}
+var _title_music_stream: AudioStream = null
 var _noise_state: int = 0x5A17C0DE
 
 
@@ -77,12 +86,64 @@ func set_muted(is_muted: bool) -> void:
 			p.stop()
 			p.volume_db = MUTED_DB
 	else:
-		_ambient_player.volume_db = AMBIENT_DB
+		_ambient_player.volume_db = TITLE_MUSIC_DB if current_biome == "title" else AMBIENT_DB
 		for p in _sfx_players:
 			p.volume_db = SFX_DB
-		if not current_biome.is_empty():
+		if current_biome == "title":
+			if _title_music_stream != null:
+				_ambient_player.stream = _title_music_stream
+				_ambient_player.play()
+		elif not current_biome.is_empty():
 			_ambient_player.stream = _get_stream("amb_" + current_biome)
 			_ambient_player.play()
+
+
+func find_title_music_path() -> String:
+	for candidate in TITLE_MUSIC_CANDIDATES:
+		if ResourceLoader.exists(candidate):
+			return candidate
+	return ""
+
+
+func has_custom_title_music() -> bool:
+	return not find_title_music_path().is_empty()
+
+
+func play_title_music() -> bool:
+	current_biome = "title"
+	title_music_path = find_title_music_path()
+	if title_music_path.is_empty():
+		_title_music_stream = null
+		if _ambient_player != null:
+			_ambient_player.stop()
+			_ambient_player.stream = null
+		return false
+	var loaded := ResourceLoader.load(title_music_path)
+	if not (loaded is AudioStream):
+		_title_music_stream = null
+		return false
+	_title_music_stream = loaded as AudioStream
+	if _title_music_stream is AudioStreamOggVorbis:
+		(_title_music_stream as AudioStreamOggVorbis).loop = true
+	elif _title_music_stream is AudioStreamMP3:
+		(_title_music_stream as AudioStreamMP3).loop = true
+	elif _title_music_stream is AudioStreamWAV:
+		var wav := _title_music_stream as AudioStreamWAV
+		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	if _ambient_player != null:
+		_ambient_player.stream = _title_music_stream
+		if not muted:
+			_ambient_player.volume_db = TITLE_MUSIC_DB
+			_ambient_player.play()
+	return true
+
+
+func stop_title_music() -> void:
+	if current_biome == "title":
+		current_biome = ""
+		if _ambient_player != null:
+			_ambient_player.stop()
 
 
 func toggle_mute() -> bool:

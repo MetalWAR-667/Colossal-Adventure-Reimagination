@@ -25,7 +25,7 @@ Este repositorio mantiene trazabilidad por cortes cerrados; el juego completo es
 - En `LOC_GRATE` y en las 12 ubicaciones subterráneas con estado ambiental (`FISSURE`, `DOOR`, `PLANT`, `RESER`, `MIRROR`, `CHASM`, `VEND`), la variante visual se selecciona mediante `vector_manifest.json` leyendo `GameState` (con respaldo a `initial_state` estructural y anulación común `PITCH_DARK` cuando el jugador está sin luz); no añade reglas de viaje ni un estado paralelo.
 - Localización modular en español (`CAR-L10N-001`–`CAR-L10N-006`): catálogos JSON separados en `07_godot_open_adventure/godot/data/l10n_es/`, parser bilingüe `ES`/`EN` y sincronización completa de idioma en runtime (`IDIOMA` / `LANG` y menú).
 - Cobertura vectorial progresiva del subsuelo (`CAR-ART-006`–`CAR-ART-011`): contrato en [UNDERGROUND_VECTOR_ART_CONTRACT.md](03_reinterpretation/UNDERGROUND_VECTOR_ART_CONTRACT.md), manifiesto [vector_manifest.json](07_godot_open_adventure/godot/data/vector_manifest.json) con 131 escenas compiladas que cubren las 162 salas estables de los 11 capítulos (`LOC_DIFFERENT1..11` con 11 composiciones únicas), `PITCH_DARK` y 13 variantes de estado.
-- Interfaz «Cuaderno de Exploración» y audio procedural (`CAR-UI-001`, `CAR-AUDIO-001`–`002`, `CAR-UX-002`): distribución de dos columnas (mapa en el lateral izquierdo; ilustración, terminal narrativo, HUD e historial de comandos en el derecho), 4 bandas melódicas por bioma (`surface`, `cavern`, `water`, `volcano`), 9 SFX armónicos con toggle `Mute`/`Sonido` y respuestas humorísticas bilingües ante frustración del jugador. `Tab` abre el modo de depuración con el grafo y sin ilustración; el terminal continúa disponible.
+- Interfaz «Cuaderno de Exploración», portada y audio procedural (`CAR-UI-001`–`002`, `CAR-AUDIO-001`–`002`, `CAR-UX-002`): secuencia de entrada vectorial con lámpara de latón de **Metal**, pantalla de título/bienvenida bilingüe (`Nueva partida`, `Cargar partida`, `Idioma`, `Créditos y homenaje`, `Sonido`, `Salir`), créditos con homenaje a Will Crowther y Don Woods y espacio reservado para música de portada (`godot/assets/audio/title_theme.*`), distribución de dos columnas (mapa en el lateral izquierdo; ilustración, terminal narrativo, HUD e historial de comandos en el derecho), 4 bandas melódicas por bioma (`surface`, `cavern`, `water`, `volcano`), 9 SFX armónicos con toggle `Mute`/`Sonido` y respuestas humorísticas bilingües ante frustración del jugador. `Tab` abre el modo de depuración con el grafo y sin ilustración; el terminal continúa disponible.
 - Validación QA focal en español (`CAR-QA-001`–`CAR-QA-009` + 8 cortes de corrección): cobertura sistemática capítulo a capítulo (`CH_01`–`CH_11`) con `0 P0 · 0 P1` abiertos (incluidos 2 bloqueos `P0` resueltos en `Special 2` `PLOVER`+`EMERALD` y `TROLL` multi-localidad). La aceptación técnica automatizada no sustituye al *playtest* humano interactivo previo al lanzamiento.
 
 ### Arte, interfaz y limitaciones actuales
@@ -112,6 +112,7 @@ pruebas independientes y algunas aserciones se repiten entre modos y suites:
 | Suites especializadas y oráculos upstream (motor/arte) | 38 suites adicionales registradas en `verify.ps1` |
 | Localización `ES`/`EN` (`test_l10n_infrastructure.gd`, `CAR-L10N-001`–`005` + `CAR-QA-*`) | 2.445 comprobaciones |
 | UI/UX y sincronización de idioma (`test_ui_ux.gd`, `CAR-UI-001` / `CAR-L10N-006`) | 40 comprobaciones |
+| Splash Metal, Título, Créditos y slot musical (`test_boot_title_credits.gd`, `CAR-UI-002`) | 41 comprobaciones |
 | Audio procedural y biomas (`test_audio.gd`, `CAR-AUDIO-001`–`002`) | 62 comprobaciones |
 | Modo *frustration-responsive* (`test_frustration_responses.gd`, `CAR-UX-002`) | 13 comprobaciones |
 | Campaña QA en español CH_01–CH_11 (`test_playtest_ch01.gd`–`ch08_11.gd`, `CAR-QA-001`–`009`) | 736 comprobaciones (9 suites) |
@@ -133,7 +134,7 @@ sigue pendiente; las comprobaciones automatizadas no la sustituyen.
 ## Autoría, licencias y procedencia
 
 - [Autoría humana y asistencia](AUTHORS.md)
-- [Licencia del trabajo original](LICENSE): GPL-3.0-or-later
+- [Licencia del trabajo original](LICENSE): MIT License (`MIT`)
 - [Avisos y excepciones](NOTICE.md)
 - [Procedencia del proyecto Godot](07_godot_open_adventure/PROVENANCE.md)
 - `codigo_fuente_open_adventure/COPYING`: BSD-2-Clause para los archivos que así lo declaran; las excepciones CC-BY-4.0 y MIT-0 se enumeran en `NOTICE.md`
