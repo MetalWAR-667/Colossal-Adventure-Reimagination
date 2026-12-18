@@ -40,6 +40,7 @@ build/
 .godot/
 *.translation
 *.import
+/07_godot_open_adventure/godot/export/
 
 # Python reports and packaging
 .coverage
