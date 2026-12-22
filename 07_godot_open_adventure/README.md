@@ -1,6 +1,6 @@
-# 07 — Reconstrucción en Godot 4.7 (Open Adventure completo)
+# 07 — Reconstrucción en Godot 4.7 (*La Cueva de la Lámpara de Latón* / *The Brass Lantern Cave*)
 
-**Estado:** MAPA COMPLETO HABILITADO (185 salas, CH_01–CH_11), LOCALIZACIÓN `ES`/`EN` 100 % (`CAR-L10N-001`–`006`), ILUSTRACIÓN VECTORIAL COMPLETA (`CAR-ART-006`–`011`: 131 escenas, 162/162 salas estables y 13 variantes de estado), UI «CUADERNO DE EXPLORACIÓN» (`CAR-UI-001`), AUDIO PROCEDURAL (`CAR-AUDIO-001`–`002`), MODO *FRUSTRATION-RESPONSIVE* (`CAR-UX-002`) Y QA EN ESPAÑOL COMPLETO (`CAR-QA-001`–`009`: `0 P0 · 0 P1` abiertos) / VERIFICADO EN HEADLESS — *playtest* humano interactivo y empaquetado final pendientes.
+**Estado:** MAPA COMPLETO HABILITADO (185 salas, CH_01–CH_11), LOCALIZACIÓN `ES`/`EN` 100 % (`CAR-L10N-001`–`006`), ILUSTRACIÓN VECTORIAL COMPLETA (`CAR-ART-006`–`011`: 131 escenas, 162/162 salas estables y 13 variantes de estado), PORTADA A PANTALLA COMPLETA CON ATMÓSFERA REACTIVA A LA MÚSICA (`CAR-UI-002`–`004`), MÚSICA DE GRAZIA PIZZUTO `CC BY-NC-SA 4.0` Y PULIDO UX (`CAR-PROD-002`), EXPORTACIÓN WEB VERIFICADA EN ITCH.IO (`CAR-BUILD-001`), AUDIO PROCEDURAL (`CAR-AUDIO-001`–`002`), MODO *FRUSTRATION-RESPONSIVE* (`CAR-UX-002`) Y QA EN ESPAÑOL COMPLETO (`CAR-QA-001`–`009`: `0 P0 · 0 P1` abiertos) / VERIFICADO EN HEADLESS.
 **Origen de los datos:** Open Adventure (Eric S. Raymond), BSD-2-Clause.
 **Mapa de referencia:** `06_reconstruccion_drawio/output/Open_Adventure_World_V3.drawio`, página `01 — Surface World` (`CH_SURFACE`) y proyección estructural completa (`structural_world.json`).
 
@@ -20,24 +20,27 @@ Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure 
 │   ├── build_grate_variants.py   generador de variantes GRATE
 │   ├── build_art_batch1.py..4.py generadores vectoriales del subsuelo (Lotes 1–4)
 │   ├── build_art_variants.py     generador de variantes de estado subterráneas
+│   ├── build_metal_splash.py     generador vectorial del splash Metal (lámpara)
 │   └── verify.ps1                verificación de un comando
 └── godot/                        proyecto Godot 4.7
     ├── project.godot
-    ├── assets/audio/            espacio reservado para tema musical de portada (`title_theme.ogg`)
+    ├── export_presets.cfg        presets Windows Desktop y Web (single-threaded)
+    ├── assets/audio/            música de Grazia Pizzuto (`Ruler of the Storm` y `Melody`, CC BY-NC-SA 4.0)
     ├── data/
     │   ├── chapter_01_surface.json  GENERADO — no editar a mano
     │   ├── structural_world.json    GENERADO — proyección estructural completa
     │   ├── l10n_es.json             texto en español CH_01 (reinterpretación)
     │   ├── l10n_es/                 catálogos modulares ES (salas, objetos, mensajes, pistas, parser)
     │   ├── vector_manifest.json     manifiesto de escenas, alias y state_bindings
+    │   ├── vector_ui/               ilustraciones vectoriales del splash (`metal_lamp_off/lit`)
     │   ├── vector_ch01/             ilustraciones progresivas CH_01
     │   ├── vector_batch1..4/        ilustraciones progresivas CH_02–CH_11
     │   ├── vector_variants/         variantes de estado ambientales del subsuelo
     │   └── art_ch01.json            ilustraciones vectoriales legacy (LINE + FILL)
-    ├── src/audio/               controlador de audio procedural por biomas y SFX
+    ├── src/audio/               controlador de audio (música de menú/créditos + biomas + espectro)
     ├── src/core/                motor tipado (datos, parser, intérprete, frustration_responses)
     ├── src/render/              rasterizador de ilustraciones
-    ├── src/ui/                  tema Cuaderno, splash Metal, título, créditos, terminal, mapa e ilustración
+    ├── src/ui/                  tema Cuaderno, splash Metal, título, atmósfera reactiva, créditos, terminal, mapa e ilustración
     ├── scenes/boot.tscn         escena raíz (Splash -> Título -> Créditos / Juego)
     ├── scenes/main.tscn
     ├── tests/                   suite headless (`run_tests.gd`, `test_ui_ux.gd`, `test_boot_title_credits.gd`, `test_audio.gd`, `test_playtest_ch01..08_11.gd`, etc.)
@@ -52,6 +55,9 @@ Este corte reconstruye en Godot 4.7 el motor lógico completo de Open Adventure 
 
 # Verificar todo (exportación, import, tests, ilustraciones)
 powershell -ExecutionPolicy Bypass -File 07_godot_open_adventure\tools\verify.ps1
+
+# Exportar build Web single-threaded (itch.io / navegador)
+& "C:\ruta\Godot_v4.7.2-stable_win64_console.exe" --headless --path 07_godot_open_adventure\godot --export-release "Web" "export/index.html"
 ```
 
 El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
@@ -90,6 +96,11 @@ El binario usado en esta máquina es **Godot 4.7.2-stable**; el proyecto declara
   orden `LICENSES`.
 - Datos del dungeon y textos en inglés: Open Adventure, **BSD-2-Clause**
   (Eric S. Raymond). No se relicencian: conservan su licencia y su aviso.
+- Música de portada y créditos (*Ruler of the Storm* y *Melody*): **Grazia
+  Pizzuto** (<https://www.youtube.com/@GraziaPizzuto>), bajo licencia
+  **CC BY-NC-SA 4.0** (<https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en>);
+  conserva íntegros sus términos y no queda relicenciada bajo MIT. Véase
+  [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 - Textos en español e ilustraciones: originales de este proyecto, MIT.
 - Detalle en [PROVENANCE.md](PROVENANCE.md).
 
@@ -119,12 +130,13 @@ la superficie (el YAML no da ninguna regla de entrada: ver el informe).
   pistas, `novice`, cierre de cueva `closecheck`, endgame `BLAST` y `score.c`),
   la localización bilingüe `ES`/`EN` sincronizada en runtime (`CAR-L10N-006`),
   las 131 escenas vectoriales progresivas (`CAR-ART-006`–`011`), la interfaz
-  «Cuaderno de Exploración» (`CAR-UI-001`), el audio procedural por biomas
-  (`CAR-AUDIO-001`–`002`), las respuestas ante frustración (`CAR-UX-002`) y los
-  9 playtests QA en español (`CAR-QA-001`–`009`: `0 P0 · 0 P1` abiertos) están
-  habilitados y verificados en headless (incluyendo replay íntegro de
-  `endgame428.log` con `428/430`). Siguen pendientes el *playtest* humano
-  interactivo y el empaquetado de distribución (Web/itch.io).
+  «Cuaderno de Exploración» (`CAR-UI-001`–`004`), el pulido UX y música de
+  Grazia Pizzuto (`CAR-PROD-002`), la exportación Web probada en itch.io
+  (`CAR-BUILD-001`), el audio procedural por biomas (`CAR-AUDIO-001`–`002`),
+  las respuestas ante frustración (`CAR-UX-002`) y los 9 playtests QA en
+  español (`CAR-QA-001`–`009`: `0 P0 · 0 P1` abiertos) están habilitados y
+  verificados en headless (incluyendo replay íntegro de `endgame428.log` con
+  `428/430`). Sigue pendiente el *playtest* humano integral de cierre.
 - `LOC_LEDGE` solo es accesible mediante `FLY` con la alfombra elevada (`RUG_HOVER`),
   igual que en la fuente original; no tiene regla de entrada convencional en el YAML.
 - `LOC_SEWER` es un callejón sin salida en el YAML (su única regla es el

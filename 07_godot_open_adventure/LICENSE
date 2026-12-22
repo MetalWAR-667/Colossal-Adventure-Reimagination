@@ -24,11 +24,13 @@ del repositorio.
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-Material de terceros usado como datos (el YAML de Open Adventure, las
-descripciones en inglés y la documentación histórica) conserva su licencia
-BSD-2-Clause (y CC-BY-4.0 / MIT-0 según corresponda) y su aviso; no queda
-relicenciado. El detalle completo está en `../NOTICE.md`.
+Material de terceros usado como datos o audio (el YAML de Open Adventure, las
+descripciones en inglés y la documentación histórica bajo BSD-2-Clause /
+CC-BY-4.0 / MIT-0, así como las pistas musicales de portada y créditos de Grazia
+Pizzuto bajo CC BY-NC-SA 4.0) conserva su licencia y aviso originales; no queda
+relicenciado. El detalle completo está en `../NOTICE.md` y
+`../THIRD_PARTY_NOTICES.md`.
 
 Si distribuyes este proyecto, conserva el aviso de copyright y licencia MIT
-del trabajo original junto con los avisos BSD-2-Clause aplicables de Open
-Adventure.
+del trabajo original junto con los avisos BSD-2-Clause de Open Adventure y
+CC BY-NC-SA 4.0 de la música de Grazia Pizzuto aplicables.

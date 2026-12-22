@@ -2,7 +2,7 @@
 
 **Document status:** `CURRENT / REVIEW`
 **Documentation task:** `CAR-DOC-001` — closed and updated at `CAR-CORE-009-POST`
-**Observed state (2026-12-22):** local `main` updated through `CAR-PROD-002` (Grazia Pizzuto CC BY-NC-SA 4.0 title & credits music, definitive bilingual title *La Cueva de la Lámpara de Latón* / *The Brass Lantern Cave*, `ABANDONAR` return-to-menu flow, map hidden by default, 2× vector playback optimization, and `THIRD_PARTY_NOTICES.md`) and `CAR-UI-004` (text-free music-reactive day/night & 4-season weather overlay on Title artwork); prior milestones `CAR-LEGAL-001`, `CAR-UI-002`, `CAR-UI-003`, `CAR-BUILD-001`, and `CAR-DOC-006` reconciled `CAR-UI-001`, `CAR-AUDIO-002`, `CAR-L10N-006`, `CAR-UX-002`, and `CAR-QA-001`–`CAR-QA-009-FIX` with `0 P0 / 0 P1` open; remote not queried live.
+**Observed state (2026-12-22):** local `main` updated through `CAR-PROD-002` (Grazia Pizzuto CC BY-NC-SA 4.0 title & credits music, definitive bilingual title *La Cueva de la Lámpara de Latón* / *The Brass Lantern Cave*, `ABANDONAR` return-to-menu flow, map hidden by default, 2× vector playback optimization, and `THIRD_PARTY_NOTICES.md`), `CAR-UI-004` (text-free music-reactive day/night & 4-season weather overlay on Title artwork), and `CAR-DOC-007` (final documentation, `AUTHORS.md`, `PROVENANCE.md`, and `LICENSE` reconciliation); prior milestones `CAR-LEGAL-001`, `CAR-UI-002`, `CAR-UI-003`, `CAR-BUILD-001`, and `CAR-DOC-006` reconciled `CAR-UI-001`, `CAR-AUDIO-002`, `CAR-L10N-006`, `CAR-UX-002`, and `CAR-QA-001`–`CAR-QA-009-FIX` with `0 P0 / 0 P1` open; remote not queried live.
 **Historical baseline:** `f59c413550dd3566e63af0c98a8df17a96359768`
 
 ## Project Identity

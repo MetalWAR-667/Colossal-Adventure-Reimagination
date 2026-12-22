@@ -73,8 +73,10 @@ dataset generado y se usa como respaldo cuando falta traducción.
 | Uso | Panel ilustrado de la sala actual |
 
 El renderer (`godot/src/render/room_illustration.gd`) consume esos datos:
-rasteriza las líneas y luego rellena las zonas con relleno por inundación. No
-hay ni un solo asset binario de terceros en el proyecto.
+rasteriza las líneas y luego rellena las zonas con relleno por inundación. Las
+ilustraciones no contienen assets binarios de terceros; los archivos de música
+de portada y créditos se documentan aparte en la sección 6 y en
+`../THIRD_PARTY_NOTICES.md`.
 
 ## 6. Licencia del código del juego
 
@@ -87,7 +89,13 @@ semántica documentada (`playermove()` en `main.c`, `lock()` en `actions.c`,
 Los datos del dungeon y los textos en inglés de Open Adventure siguen bajo
 BSD-2-Clause: su inclusión no los convierte en trabajo MIT y **el material de
 terceros no se relicencia**. El juego muestra la licencia y los avisos de
-terceros mediante la orden `LICENSES`.
+terceros mediante la orden `LICENSES` y en la pantalla de créditos.
+
+La música de portada (*Ruler of the Storm*) y créditos (*Melody*) es obra de
+**Grazia Pizzuto** (<https://www.youtube.com/@GraziaPizzuto>) y se distribuye
+bajo **CC BY-NC-SA 4.0** (<https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en>);
+conserva su licencia original y no queda relicenciada bajo MIT (véase
+`../THIRD_PARTY_NOTICES.md` y `../NOTICE.md`).
 
 ## 7. Verificaciones de procedencia ejecutadas
 

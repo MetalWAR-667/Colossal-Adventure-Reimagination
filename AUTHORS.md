@@ -39,12 +39,20 @@ La tabla identifica responsabilidades documentadas; no atribuye a estas herramie
 | **Gemini** | Herramienta de apoyo; no consta una contribución concreta al corte `IF-GODOT-CH01` |
 | **OpenAI** | Asistencia histórica registrada; no consta una contribución concreta al corte `IF-GODOT-CH01` |
 
+## Colaboración musical
+
+**Grazia Pizzuto** — <https://www.youtube.com/@GraziaPizzuto>
+
+- *Ruler of the Storm* (<https://youtu.be/ZSpS2bdvkn8>, pantalla de inicio y menú principal) y *Melody* (pantalla de créditos), bajo licencia **CC BY-NC-SA 4.0** (véase [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
 Las fuentes de datos de Open Adventure conservan su autoría y licencia BSD-2-Clause; véase [NOTICE.md](NOTICE.md).
 
 ## Cómo citar este proyecto
 
 ```text
-MetalWAR (2026). Colossal Adventure: Reimagination — RPG Archaeology.
-Licencia MIT. Datos del dungeon: Open Adventure
-(Eric S. Raymond), BSD-2-Clause.
+MetalWAR (2026). La Cueva de la Lámpara de Latón / The Brass Lantern Cave
+(Colossal Adventure: Reimagination — RPG Archaeology).
+Licencia MIT (obra original). Datos del dungeon: Open Adventure
+(Eric S. Raymond), BSD-2-Clause. Música de portada y créditos:
+Grazia Pizzuto, CC BY-NC-SA 4.0.
 ```
