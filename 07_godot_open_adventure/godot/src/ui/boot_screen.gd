@@ -43,6 +43,7 @@ func _ready() -> void:
 	title_view.mute_toggle_requested.connect(toggle_mute)
 	title_view.quit_requested.connect(_on_quit_requested)
 	add_child(title_view)
+	title_view.set_audio_controller(audio)
 
 	credits_view = CreditsView.new()
 	credits_view.visible = false

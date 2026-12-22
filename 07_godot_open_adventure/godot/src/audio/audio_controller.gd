@@ -49,6 +49,7 @@ var _streams: Dictionary = {}
 var _title_music_stream: AudioStream = null
 var _credits_music_stream: AudioStream = null
 var _fade_tween: Tween = null
+var _spectrum_effect_idx: int = -1
 var _noise_state: int = 0x5A17C0DE
 
 
@@ -61,6 +62,34 @@ func _ready() -> void:
 		player.volume_db = MUTED_DB if muted else SFX_DB
 		add_child(player)
 		_sfx_players.append(player)
+	_ensure_spectrum_analyzer()
+
+
+func _ensure_spectrum_analyzer() -> void:
+	for i in AudioServer.get_bus_effect_count(0):
+		if AudioServer.get_bus_effect(0, i) is AudioEffectSpectrumAnalyzer:
+			_spectrum_effect_idx = i
+			return
+	var fx := AudioEffectSpectrumAnalyzer.new()
+	fx.buffer_length = 0.2
+	fx.fft_size = AudioEffectSpectrumAnalyzer.FFT_SIZE_1024
+	AudioServer.add_bus_effect(0, fx)
+	_spectrum_effect_idx = AudioServer.get_bus_effect_count(0) - 1
+
+
+func sample_music_bands() -> Vector2:
+	if muted or _ambient_player == null or not _ambient_player.playing or _spectrum_effect_idx < 0:
+		return Vector2.ZERO
+	var inst := AudioServer.get_bus_effect_instance(0, _spectrum_effect_idx) as AudioEffectSpectrumAnalyzerInstance
+	if inst == null:
+		return Vector2.ZERO
+	var low_mag := inst.get_magnitude_for_frequency_range(40.0, 240.0).length()
+	var high_mag := inst.get_magnitude_for_frequency_range(1200.0, 6000.0).length()
+	var low_db := linear_to_db(maxf(low_mag, 0.00001))
+	var high_db := linear_to_db(maxf(high_mag, 0.00001))
+	var low := clampf((low_db + 56.0) / 42.0, 0.0, 1.0)
+	var high := clampf((high_db + 56.0) / 42.0, 0.0, 1.0)
+	return Vector2(low, high)
 
 
 func _next_noise() -> float:

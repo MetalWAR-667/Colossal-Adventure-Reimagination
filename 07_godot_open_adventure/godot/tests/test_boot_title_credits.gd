@@ -99,6 +99,26 @@ func _run() -> void:
 	check(boot.title_view.btn_load_game.disabled, "Load Game is disabled when no save exists")
 	check(boot.title_view.btn_new_game.text == "Nueva partida", "Title defaults to Spanish")
 
+	# Atmosphere overlay: early sunset transition, 4-season rotation, and music reactivity
+	var atmo: TitleAtmosphereOverlay = boot.title_view.atmosphere
+	check(atmo != null and atmo.get_season_name() == "spring", "TitleAtmosphereOverlay starts in spring")
+	atmo.advance_for_test(4.5)
+	check(atmo.get_time_of_day() == "sunset", "TitleAtmosphereOverlay reaches sunset within first ~4.5s")
+	atmo.advance_for_test(5.0)
+	check(atmo.get_time_of_day() == "night", "TitleAtmosphereOverlay transitions into night")
+	atmo.advance_for_test(16.0)
+	check(atmo.get_season_name() == "summer", "Completing day/night cycle advances to summer")
+	atmo.advance_for_test(TitleAtmosphereOverlay.DAY_CYCLE_SECONDS)
+	check(atmo.get_season_name() == "autumn", "Next cycle advances to autumn")
+	atmo.advance_for_test(TitleAtmosphereOverlay.DAY_CYCLE_SECONDS)
+	check(atmo.get_season_name() == "winter", "Next cycle advances to winter")
+	atmo.set_music_energy_for_test(0.85, 0.70)
+	atmo.advance_for_test(0.25)
+	check(atmo.music_low > 0.4 and atmo.music_high > 0.3, "Atmosphere envelope responds smoothly to music energy")
+	atmo.clear_music_energy_override()
+	var bands: Vector2 = boot.audio.sample_music_bands()
+	check(bands.x >= 0.0 and bands.y >= 0.0, "sample_music_bands returns valid Vector2 in headless")
+
 	# Toggle language ES -> EN -> ES and check Credits tribute in both languages
 	boot.title_view.btn_locale.pressed.emit()
 	await settle()

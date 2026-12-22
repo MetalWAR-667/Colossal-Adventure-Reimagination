@@ -13,6 +13,7 @@ const ProgressiveView = preload("res://experiments/vector_playback/playback_view
 const HERO_ART_PATH := "res://experiments/vector_playback/loc_start.json"
 
 var card: PanelContainer
+var atmosphere: TitleAtmosphereOverlay
 var btn_new_game: Button
 var btn_load_game: Button
 var btn_locale: Button
@@ -92,6 +93,7 @@ func _build_ui() -> void:
 	art_frame.custom_minimum_size = Vector2(420, 240)
 	art_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	art_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art_frame.clip_contents = true
 	art_frame.add_theme_stylebox_override(
 		"panel", UiTheme.make_stylebox(UiTheme.BG_WELL, UiTheme.BORDER_SUBTLE, 8, 1, 8, 8)
 	)
@@ -103,6 +105,11 @@ func _build_ui() -> void:
 	_hero_art.autoplay_on_ready = true
 	_hero_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art_frame.add_child(_hero_art)
+
+	atmosphere = TitleAtmosphereOverlay.new()
+	atmosphere.hero_art = _hero_art
+	atmosphere.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art_frame.add_child(atmosphere)
 
 	_epigraph_label = Label.new()
 	_epigraph_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -217,6 +224,11 @@ func refresh_state(is_es: bool, is_muted: bool, has_save: bool, has_title_music:
 			else "♪ Title music: slot reserved"
 		)
 	btn_load_game.disabled = not has_save
+
+
+func set_audio_controller(ctrl: AudioController) -> void:
+	if atmosphere != null:
+		atmosphere.audio = ctrl
 
 
 func focus_primary_button() -> void:
