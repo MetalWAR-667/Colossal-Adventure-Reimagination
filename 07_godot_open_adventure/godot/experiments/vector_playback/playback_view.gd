@@ -5,6 +5,8 @@ const Playback = preload("res://experiments/vector_playback/playback.gd")
 var source_path := "res://experiments/vector_playback/loc_start.json"
 var illustration_id := "LOC_START"
 var autoplay_on_ready := true
+var prepare_budget: int = Playback.PREPARE_BUDGET
+var playback_speed: float = 1.0
 var _finish_requested := false
 var model := Playback.new()
 var texture: ImageTexture
@@ -27,6 +29,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source_path))
 	model.configure(data)
+	model.speed = playback_speed
 	texture = ImageTexture.create_from_image(model.image)
 	prepare_started = Time.get_ticks_usec()
 	if autoplay_on_ready:
@@ -78,7 +81,7 @@ func _process(_delta: float) -> void:
 		return
 	if not model.prepared:
 		var before := Time.get_ticks_usec()
-		model.prepare_step()
+		model.prepare_step(prepare_budget)
 		max_prepare_us = maxi(max_prepare_us, Time.get_ticks_usec() - before)
 		if model.prepared:
 			prepare_seconds = (Time.get_ticks_usec() - prepare_started) / 1000000.0

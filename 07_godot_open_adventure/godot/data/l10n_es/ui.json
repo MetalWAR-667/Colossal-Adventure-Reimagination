@@ -1,5 +1,5 @@
 {
-  "title": "Colossal Adventure: Reimagination",
+  "title": "La Cueva de la Lámpara de Latón",
   "subtitle": "Reconstrucción completa sobre Open Adventure 2.5 (BSD-2-Clause). Capítulos 01 a 11.",
   "prompt": "> ",
   "welcome": "Estás al borde de algo que todavía no entiendes. Escribe N, S, E, O, DENTRO, COGER, AYUDA o IDIOMA.",
@@ -37,6 +37,7 @@
     "Licencia del trabajo original: MIT License (véase LICENSE).",
     "Los datos del dungeon y los textos en inglés proceden de Open Adventure 2.5 (Eric S. Raymond, sobre el juego original de Will Crowther y Don Woods, 1976–1977), bajo licencia BSD-2-Clause, y conservan su licencia.",
     "El motor, los textos en español, el audio procedural y las ilustraciones son originales de este proyecto.",
+    "Música de portada («Ruler of the Storm») y créditos («Melody»): Grazia Pizzuto (CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en).",
     "Ayudado por herramientas: Minimax, Gemini y OpenCode. Autoría y decisiones: MetalWAR.",
     "Código fuente y avisos completos: 07_godot_open_adventure/ y NOTICE.md en el repositorio del proyecto."
   ],

@@ -13,6 +13,7 @@ const STATE_GAME := "game"
 var state: String = STATE_SPLASH
 var locale_code: String = "es"
 var muted: bool = false
+var current_window_title: String = ""
 
 var audio: AudioController
 var splash_view: SplashView
@@ -82,6 +83,7 @@ func open_credits() -> void:
 		credits_view.set_locale(locale_code == "es")
 		credits_view.visible = true
 		credits_view.focus_back_button()
+	audio.play_credits_music()
 
 
 func toggle_locale() -> void:
@@ -139,8 +141,15 @@ func return_to_title() -> void:
 	title_view.focus_primary_button()
 
 
+func _sync_window_title() -> void:
+	current_window_title = "La Cueva de la Lámpara de Latón" if locale_code == "es" else "The Brass Lantern Cave"
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_title(current_window_title)
+
+
 func _refresh_views() -> void:
 	var is_es := locale_code == "es"
+	_sync_window_title()
 	if title_view != null:
 		title_view.refresh_state(is_es, muted, has_saved_game(), audio.has_custom_title_music())
 	if credits_view != null:

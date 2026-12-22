@@ -80,6 +80,8 @@ func _run() -> void:
 	root.add_child(viewport)
 	main = load("res://scenes/main.tscn").instantiate()
 	viewport.add_child(main)
+	check(not main.map_panel_visible, "map starts hidden by default in runtime illustration test")
+	main.toggle_map_panel()
 	# Preserve the CAR-ART-003 pilot/fallback fixture after the authorized batch
 	# migration. Current production selection is covered by test_ch01_vector_art.
 	main.illustration.progressive_sources = {"LOC_START": IllustrationView.PROGRESSIVE_SOURCES["LOC_START"]}
@@ -120,7 +122,7 @@ func _run() -> void:
 	check(view.model.complete, "wall-clock playback completes")
 	metrics.prepare_seconds = view.prepare_seconds
 	metrics.playback_seconds = view.last_wall_seconds
-	check(view.last_wall_seconds >= 3.5 and view.last_wall_seconds < 4.0, "playback near 3.5 seconds")
+	check(view.last_wall_seconds >= 1.5 and view.last_wall_seconds < 2.3, "optimized playback near 1.75 seconds")
 	var final_fill: PackedByteArray = view.model.image.get_data()
 	await capture("02_complete_text_graph_1920")
 	if not output.is_empty():

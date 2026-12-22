@@ -18,7 +18,8 @@ var initial_muted: bool = false
 var auto_resume_on_start: bool = false
 
 var debug_mode: bool = false
-var map_panel_visible: bool = true
+var map_panel_visible: bool = false
+var current_window_title: String = ""
 
 var _normal_interface: MarginContainer
 var _debug_interface: MarginContainer
@@ -162,6 +163,7 @@ func _build_layout() -> void:
 	_normal_map_panel.add_theme_stylebox_override(
 		"panel", UiTheme.make_stylebox(UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE, 8, 1, 10, 10)
 	)
+	_normal_map_panel.visible = map_panel_visible
 	_workspace_split.add_child(_normal_map_panel)
 
 	_normal_map_host = VBoxContainer.new()
@@ -288,6 +290,8 @@ func _on_command(command: String) -> void:
 	terminal.append_echo(command)
 	var locale_before := world.get_locale()
 	var audio_before := audio.capture_snapshot(interpreter.state, world)
+	var quit_was_pending := interpreter.state.quit_pending
+	var was_finished := interpreter.state.finished
 	audio.play_sfx("command")
 	var location_before := interpreter.state.current_location
 	var lines := interpreter.submit(command)
@@ -302,6 +306,10 @@ func _on_command(command: String) -> void:
 		_update_quick_bar_labels()
 	_refresh_status()
 	audio.observe_turn(audio_before, interpreter.state, world)
+	if quit_was_pending and not was_finished and interpreter.state.finished:
+		audio.stop_ambient()
+		return_to_menu_requested.emit()
+		return
 	terminal.focus_input_deferred()
 
 
@@ -445,6 +453,15 @@ func _lamp_status_label() -> String:
 	return "Apagada" if is_es else "Off"
 
 
+func _sync_window_title() -> void:
+	var wt := world.ui("title")
+	if wt.is_empty():
+		wt = "La Cueva de la Lámpara de Latón" if world.is_localized() else "The Brass Lantern Cave"
+	current_window_title = wt
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_title(wt)
+
+
 func _refresh_status() -> void:
 	var location_id := interpreter.state.current_location
 	var room_name := _readable_room_name(location_id)
@@ -452,6 +469,7 @@ func _refresh_status() -> void:
 	var is_es := world.is_localized()
 
 	title_label.text = world.ui("title")
+	_sync_window_title()
 	var chapter_label := world.chapter_title if is_es else "Open Adventure (Chapters 01–11)"
 	subtitle_label.text = "%s  ·  %s" % [room_name, chapter_label]
 	_hud_label.text = (

@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Colossal Adventure: Reimagination"
+config/name="La Cueva de la Lámpara de Latón"
 config/description="Reconstrucción completa en Godot 4.7 sobre Open Adventure 2.5 (BSD-2-Clause). Capítulos 01 a 11."
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

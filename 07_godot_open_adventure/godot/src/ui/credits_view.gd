@@ -53,6 +53,7 @@ func _build_ui() -> void:
 	_body_label.bbcode_enabled = true
 	_body_label.scroll_active = true
 	_body_label.selection_enabled = true
+	_body_label.meta_clicked.connect(func(meta: Variant) -> void: OS.shell_open(String(meta)))
 	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body_label.add_theme_font_size_override("normal_font_size", 16)
@@ -116,10 +117,12 @@ func _build_credits_bbcode_es() -> String:
 		"",
 		"[color=#e5c16c][b]REIMAGINACIÓN Y DIRECCIÓN[/b][/color]",
 		"[b]Metal (MetalWAR)[/b] — metalwar_coder@proton.me",
+		"Colaboración musical: [b]Grazia Pizzuto[/b] — [url=https://www.youtube.com/@GraziaPizzuto]https://www.youtube.com/@GraziaPizzuto[/url]",
 		"Dirección del proyecto, arquitectura en Godot 4.7, reimaginación literaria en español, dirección artística vectorial («Línea solar»), audio procedural y curación final.",
 		"",
 		"[color=#e5c16c][b]MÚSICA Y DISEÑO SONORO[/b][/color]",
-		"• Tema principal de portada: [i][Espacio reservado — colaboración musical pendiente][/i]",
+		"• Pantalla de inicio y menú principal: [i]Ruler of the Storm[/i] — [b]Grazia Pizzuto[/b] ([url=https://youtu.be/ZSpS2bdvkn8]https://youtu.be/ZSpS2bdvkn8[/url]) · Licencia [b]CC BY-NC-SA 4.0[/b] ([url=https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en]https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en[/url]).",
+		"• Pantalla de créditos: [i]Melody[/i] — [b]Grazia Pizzuto[/b] · Licencia [b]CC BY-NC-SA 4.0[/b] ([url=https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en]https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en[/url]).",
 		"• Banda sonora procedural in-game por biomas y efectos armónicos: síntesis GDScript autocontenida.",
 		"",
 		"[color=#e5c16c][b]HERRAMIENTAS DE ASISTENCIA[/b][/color]",
@@ -127,6 +130,7 @@ func _build_credits_bbcode_es() -> String:
 		"",
 		"[color=#e5c16c][b]LICENCIAS Y AVISOS LEGALES[/b][/color]",
 		"• [b]Trabajo original[/b] (motor GDScript, interfaz, textos en español, arte vectorial y audio procedural): [b]MIT License[/b] — Copyright (c) 2026 MetalWAR.",
+		"• [b]Música de portada y créditos[/b] ([i]Ruler of the Storm[/i] y [i]Melody[/i], de Grazia Pizzuto): [b]CC BY-NC-SA 4.0[/b] — conservada bajo sus términos originales, sin relicenciar bajo MIT.",
 		"• [b]Open Adventure 2.5[/b] (YAML, reglas y textos en inglés): [b]BSD-2-Clause[/b] — conservado íntegro sin relicenciar.",
 		"• Documentación histórica AsciiDoc de Eric S. Raymond: [b]CC-BY-4.0[/b]; utilidades tapdiffer/tapview: [b]MIT-0[/b]; GUT 9.7.1: [b]MIT[/b] (fuentes bajo [b]SIL OFL 1.1[/b]).",
 	])
@@ -143,10 +147,12 @@ func _build_credits_bbcode_en() -> String:
 		"",
 		"[color=#e5c16c][b]REIMAGINATION & DIRECTION[/b][/color]",
 		"[b]Metal (MetalWAR)[/b] — metalwar_coder@proton.me",
+		"Musical collaboration: [b]Grazia Pizzuto[/b] — [url=https://www.youtube.com/@GraziaPizzuto]https://www.youtube.com/@GraziaPizzuto[/url]",
 		"Project direction, Godot 4.7 engine architecture, original Spanish literary reinterpretation, Solar Line vector art direction, procedural audio, and final curation.",
 		"",
 		"[color=#e5c16c][b]MUSIC & SOUND DESIGN[/b][/color]",
-		"• Main Title Theme: [i][Reserved slot — musical collaboration pending][/i]",
+		"• Title Screen & Main Menu: [i]Ruler of the Storm[/i] — [b]Grazia Pizzuto[/b] ([url=https://youtu.be/ZSpS2bdvkn8]https://youtu.be/ZSpS2bdvkn8[/url]) · License [b]CC BY-NC-SA 4.0[/b] ([url=https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en]https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en[/url]).",
+		"• Credits Screen: [i]Melody[/i] — [b]Grazia Pizzuto[/b] · License [b]CC BY-NC-SA 4.0[/b] ([url=https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en]https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en[/url]).",
 		"• In-game biome soundtracks & harmonic SFX: self-contained procedural synthesis in GDScript.",
 		"",
 		"[color=#e5c16c][b]ASSISTANCE TOOLS[/b][/color]",
@@ -154,6 +160,7 @@ func _build_credits_bbcode_en() -> String:
 		"",
 		"[color=#e5c16c][b]LICENSES & LEGAL NOTICES[/b][/color]",
 		"• [b]Original work[/b] (GDScript engine, UI, Spanish prose, vector art, procedural audio): [b]MIT License[/b] — Copyright (c) 2026 MetalWAR.",
+		"• [b]Title & credits music[/b] ([i]Ruler of the Storm[/i] and [i]Melody[/i] by Grazia Pizzuto): [b]CC BY-NC-SA 4.0[/b] — retained under its original license, never relicensed under MIT.",
 		"• [b]Open Adventure 2.5[/b] (YAML, rules, and English prose): [b]BSD-2-Clause[/b] — preserved intact, never relicensed.",
 		"• Eric S. Raymond's AsciiDoc docs: [b]CC-BY-4.0[/b]; tapdiffer/tapview: [b]MIT-0[/b]; GUT 9.7.1: [b]MIT[/b] (bundled fonts under [b]SIL OFL 1.1[/b]).",
 	])

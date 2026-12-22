@@ -77,6 +77,20 @@ GUT está activado en `project.godot` como plugin del editor y disponible para
 pruebas futuras, pero no sustituye ni ejecuta la suite existente de 400
 comprobaciones.
 
+## Música de Grazia Pizzuto (CC BY-NC-SA 4.0)
+
+Las piezas musicales de portada y créditos son obra de **Grazia Pizzuto**
+(<https://www.youtube.com/@GraziaPizzuto>) y se distribuyen bajo la licencia
+**Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International**
+(**CC BY-NC-SA 4.0**, <https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en>):
+
+- `07_godot_open_adventure/godot/assets/audio/Grazia Pizzuto - Ruler of the Storm.ogg` (*Ruler of the Storm*, <https://youtu.be/ZSpS2bdvkn8>) — pantalla de inicio y menú principal.
+- `07_godot_open_adventure/godot/assets/audio/Grazia Pizzuto - Melody.ogg` (*Melody*) — pantalla de créditos.
+
+Conservan íntegra su licencia **CC BY-NC-SA 4.0** (incluidas sus condiciones de
+atribución, uso no comercial y compartir igual) y no quedan relicenciadas bajo
+MIT; véase [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Material excluido de la publicación
 
 La copia pública se ha construido mediante lista positiva. No contiene:
@@ -100,7 +114,7 @@ La aplicación muestra avisos mediante:
 - `AYUDA` / `HELP`, en la última línea.
 - `LICENSES`, que presenta el aviso, la ubicación del código fuente y la distinción entre el trabajo MIT y los datos BSD-2-Clause consumidos por el juego.
 
-Una distribución debe conservar los avisos MIT del trabajo original y respetar los avisos y condiciones BSD-2-Clause, CC-BY-4.0 y MIT-0 aplicables.
+Una distribución debe conservar los avisos MIT del trabajo original y respetar los avisos y condiciones BSD-2-Clause, CC BY-NC-SA 4.0, CC-BY-4.0 y MIT-0 aplicables.
 
 ## Steamworks
 

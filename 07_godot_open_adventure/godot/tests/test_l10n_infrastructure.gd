@@ -67,7 +67,7 @@ func _initialize() -> void:
 	check(world.describe("LOC_START").contains("casita de ladrillo"), "LOC_START in Spanish when locale=es")
 	check(world.message("GRATE_NOWAY").contains("reja"), "GRATE_NOWAY in Spanish when locale=es")
 	check(world.object_inventory_label(world.world_object("KEYS")) == "Un manojo de llaves", "KEYS label in Spanish")
-	check(world.ui("title").contains("Reimagination"), "ui title in Spanish")
+	check(world.ui("title") == "La Cueva de la Lámpara de Latón", "ui title in Spanish")
 	check(world.ui("subtitle").contains("Capítulos 01 a 11"), "ui subtitle covers full game")
 	check(world.class_message(45).contains("principiante"), "CLASS_45 in Spanish")
 
@@ -77,7 +77,7 @@ func _initialize() -> void:
 	check(world.describe("LOC_START").contains("small brick building"), "LOC_START in English when locale=en")
 	check(world.message("GRATE_NOWAY").contains("locked"), "GRATE_NOWAY in English when locale=en")
 	check(world.object_inventory_label(world.world_object("KEYS")) == "Set of keys", "KEYS label in English")
-	check(world.ui("title").contains("Colossal Cave"), "ui title in English")
+	check(world.ui("title") == "The Brass Lantern Cave", "ui title in English")
 	check(world.class_message(45).contains("amateur"), "CLASS_45 in English")
 
 	var res_status := interpreter.submit("IDIOMA")

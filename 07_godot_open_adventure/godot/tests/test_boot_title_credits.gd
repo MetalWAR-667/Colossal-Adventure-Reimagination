@@ -76,7 +76,8 @@ func _run() -> void:
 
 	check(boot.state == BootScreen.STATE_SPLASH and boot.splash_view.visible, "boot starts in splash state")
 	check(boot.audio != null and boot.audio.get_child_count() == 3, "boot audio keeps 3-player pool")
-	check(not boot.audio.has_custom_title_music(), "title music slot is cleanly reserved when absent")
+	check(boot.audio.has_custom_title_music(), "Grazia Pizzuto Ruler of the Storm title track is present")
+	check(boot.audio.has_custom_credits_music(), "Grazia Pizzuto Melody credits track is present")
 	var splash_rect: Rect2 = boot.splash_view._lamp_stage.get_global_rect()
 	check(splash_rect.size.x >= viewport.size.x - 120 and splash_rect.size.y >= viewport.size.y * 0.55, "splash lamp stage expands to fill viewport at 1280x720")
 
@@ -92,6 +93,9 @@ func _run() -> void:
 	viewport.size = Vector2i(1280, 720)
 	await settle()
 	check(boot.audio.current_biome == "title", "title screen sets audio biome to title")
+	check(boot.current_window_title == "La Cueva de la Lámpara de Latón", "ES window title set to La Cueva de la Lámpara de Latón")
+	check(boot.title_view._title_label.text == "La Cueva de la Lámpara de Latón", "ES TitleView shows definitive title")
+	check(boot.title_view._music_note_label.text.contains("Tema de portada: Ruler of the Storm — Grazia Pizzuto"), "ES TitleView displays Grazia Pizzuto title theme")
 	check(boot.title_view.btn_load_game.disabled, "Load Game is disabled when no save exists")
 	check(boot.title_view.btn_new_game.text == "Nueva partida", "Title defaults to Spanish")
 
@@ -99,10 +103,14 @@ func _run() -> void:
 	boot.title_view.btn_locale.pressed.emit()
 	await settle()
 	check(boot.locale_code == "en" and boot.title_view.btn_new_game.text == "New Game", "Title translates to English")
+	check(boot.current_window_title == "The Brass Lantern Cave", "EN window title set to The Brass Lantern Cave")
+	check(boot.title_view._title_label.text == "The Brass Lantern Cave", "EN TitleView shows definitive title")
+	check(boot.title_view._music_note_label.text.contains("Title theme: Ruler of the Storm — Grazia Pizzuto"), "EN TitleView displays Grazia Pizzuto title theme")
 
 	boot.title_view.btn_credits.pressed.emit()
 	await settle()
 	check(boot.state == BootScreen.STATE_CREDITS and boot.credits_view.visible, "Credits button opens CreditsView")
+	check(boot.audio.current_biome == "credits", "CreditsView switches audio to Melody credits track")
 	var credits_rect_720: Rect2 = boot.credits_view.card.get_global_rect()
 	check(credits_rect_720.size.x >= viewport.size.x - 48 and credits_rect_720.size.y >= viewport.size.y - 48, "credits card fills 1280x720 viewport")
 	viewport.size = Vector2i(1920, 1080)
@@ -115,11 +123,13 @@ func _run() -> void:
 	check(en_credits.contains("Will Crowther") and en_credits.contains("Don Woods"), "EN credits pay tribute to Will Crowther and Don Woods")
 	check(en_credits.contains("Eric S. Raymond") and en_credits.contains("BSD-2-Clause"), "EN credits attribute Open Adventure BSD-2-Clause")
 	check(en_credits.contains("MIT License") and en_credits.contains("Metal"), "EN credits state MIT License and Metal")
-	check(en_credits.contains("Reserved slot"), "EN credits document reserved title music slot")
+	check(en_credits.contains("Grazia Pizzuto") and en_credits.contains("Ruler of the Storm") and en_credits.contains("Melody"), "EN credits credit Grazia Pizzuto and both tracks")
+	check(en_credits.contains("CC BY-NC-SA 4.0") and en_credits.contains("https://www.youtube.com/@GraziaPizzuto"), "EN credits state CC BY-NC-SA 4.0 and YouTube channel")
 
 	boot.credits_view.back_requested.emit()
 	await settle()
 	check(boot.state == BootScreen.STATE_TITLE and boot.title_view.visible, "Credits back returns to Title")
+	check(boot.audio.current_biome == "title", "Returning from Credits restores title music")
 
 	boot.title_view.btn_locale.pressed.emit()
 	await settle()
@@ -128,7 +138,7 @@ func _run() -> void:
 	await settle()
 	var es_credits: String = boot.credits_view.get_credits_text()
 	check(es_credits.contains("Will Crowther") and es_credits.contains("Don Woods"), "ES credits pay tribute to Will Crowther and Don Woods")
-	check(es_credits.contains("Espacio reservado"), "ES credits document reserved title music slot")
+	check(es_credits.contains("Grazia Pizzuto") and es_credits.contains("CC BY-NC-SA 4.0") and es_credits.contains("https://www.youtube.com/@GraziaPizzuto"), "ES credits credit Grazia Pizzuto with CC BY-NC-SA 4.0 and YouTube channel")
 	boot.enter_title()
 	await settle()
 
@@ -166,6 +176,13 @@ func _run() -> void:
 	check(boot.game_instance.interpreter.state.current_location == "LOC_BUILDING", "Load Game resumes at LOC_BUILDING")
 	check(not boot.game_instance.world.is_localized(), "Load Game respects EN locale")
 	check(not boot.game_instance.audio.muted, "Load Game respects unmuted state")
+
+	# Confirming QUIT / ABANDONAR returns cleanly to Main Menu and restores title music
+	boot.game_instance._on_command("QUIT")
+	boot.game_instance._on_command("YES")
+	await settle()
+	check(boot.state == BootScreen.STATE_TITLE and boot.game_instance == null, "Confirming QUIT/ABANDONAR returns to Main Menu")
+	check(boot.audio.current_biome == "title", "ABANDONAR/QUIT reactivates title music")
 
 	boot.free()
 	viewport.free()

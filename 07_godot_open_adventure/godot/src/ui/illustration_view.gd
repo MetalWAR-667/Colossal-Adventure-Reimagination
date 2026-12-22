@@ -4,6 +4,8 @@ extends Control
 
 const ProgressiveView = preload("res://experiments/vector_playback/playback_view.gd")
 const MANIFEST_PATH := "res://data/vector_manifest.json"
+const DEFAULT_PLAYBACK_SPEED := 2.0
+const DEFAULT_PREPARE_BUDGET := 16384
 const PROGRESSIVE_SOURCES := {
 	"LOC_START": "res://experiments/vector_playback/loc_start.json",
 	"LOC_FOREST": "res://data/vector_ch01/loc_forest.json",
@@ -21,6 +23,8 @@ const PROGRESSIVE_SOURCES := {
 
 var world: WorldData
 var playback: Control
+var playback_speed: float = DEFAULT_PLAYBACK_SPEED
+var prepare_budget: int = DEFAULT_PREPARE_BUDGET
 var progressive_sources: Dictionary = PROGRESSIVE_SOURCES.duplicate()
 var dark_scene_id: String = ""
 var scene_aliases: Dictionary = {}
@@ -143,6 +147,8 @@ func show_room(location_id: String, visual_state: String = "") -> void:
 			playback.source_path = progressive_sources[scene_id]
 			playback.illustration_id = scene_id
 			playback.autoplay_on_ready = false
+			playback.playback_speed = playback_speed
+			playback.prepare_budget = prepare_budget
 			playback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			add_child(playback)
 			_playbacks[scene_id] = playback

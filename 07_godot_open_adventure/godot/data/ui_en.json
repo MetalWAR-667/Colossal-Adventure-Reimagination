@@ -1,5 +1,5 @@
 {
-  "title": "Colossal Cave Adventure — Open Adventure 2.5",
+  "title": "The Brass Lantern Cave",
   "subtitle": "Godot 4.7 reconstruction on Open Adventure (BSD-2-Clause). Historical mode.",
   "prompt": "> ",
   "welcome": "You are at the edge of an old cave. Type N, S, E, W, ENTER, TAKE, or HELP.",
@@ -37,6 +37,7 @@
     "Original work license: MIT License (see LICENSE).",
     "Dungeon data and English texts come from Open Adventure 2.5 (Eric S. Raymond, based on Colossal Cave Adventure by Will Crowther and Don Woods, 1976–1977), BSD-2-Clause, and retain their license.",
     "Engine, Spanish texts, procedural audio, and illustrations are original to this project.",
+    "Title theme (\"Ruler of the Storm\") and credits music (\"Melody\"): Grazia Pizzuto (CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en).",
     "Source code and full legal notices: 07_godot_open_adventure/ and NOTICE.md in the project repository."
   ],
   "locale_set_es": "Idioma cambiado a español.",

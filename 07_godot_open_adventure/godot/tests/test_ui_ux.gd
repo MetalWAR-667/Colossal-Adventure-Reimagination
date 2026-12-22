@@ -47,7 +47,11 @@ func _run() -> void:
 	viewport.add_child(main)
 	await settle()
 
-	# 1. Two-column geometry at 1920x1080 and 1280x720 + clean HUD text
+	# 1. Map starts hidden by default; toggling shows two-column geometry at 1920x1080 and 1280x720 + clean HUD text
+	check(not main.map_panel_visible and not main.map_view.is_visible_in_tree(), "map panel starts hidden by default")
+	check(main._btn_map.text == "Mapa", "map button offers to show map initially")
+	main.toggle_map_panel()
+	await settle()
 	_verify_two_column_geometry("1920x1080")
 	check(not main.subtitle_label.text.contains("LOC_"), "subtitle omits LOC_ prefix")
 	check(not main.status_label.text.contains("LOC_"), "status omits LOC_ prefix")

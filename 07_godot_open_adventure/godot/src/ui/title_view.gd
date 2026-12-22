@@ -120,7 +120,7 @@ func _build_ui() -> void:
 	columns.add_child(right_col)
 
 	_title_label = Label.new()
-	_title_label.text = "Colossal Adventure: Reimagination"
+	_title_label.text = "La Cueva de la Lámpara de Latón"
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title_label.add_theme_font_size_override("font_size", 32)
 	_title_label.add_theme_color_override("font_color", UiTheme.TEXT_GOLD)
@@ -169,6 +169,7 @@ func refresh_state(is_es: bool, is_muted: bool, has_save: bool, has_title_music:
 	if btn_new_game == null:
 		return
 	if is_es:
+		_title_label.text = "La Cueva de la Lámpara de Latón"
 		_subtitle_label.text = "Reconstrucción completa en Godot 4.7 · Capítulos 01–11"
 		_epigraph_label.text = (
 			"Al final de una carretera, ante un pequeño edificio de ladrillo, "
@@ -187,11 +188,12 @@ func refresh_state(is_es: bool, is_muted: bool, has_save: bool, has_title_music:
 		btn_quit.text = "Salir"
 		_footer_label.text = "Metal · Licencia MIT (obra original) · Open Adventure 2.5 (BSD-2-Clause)"
 		_music_note_label.text = (
-			"♪ Tema de portada activo"
+			"♪ Tema de portada: Ruler of the Storm — Grazia Pizzuto"
 			if has_title_music
 			else "♪ Tema de portada: espacio reservado"
 		)
 	else:
+		_title_label.text = "The Brass Lantern Cave"
 		_subtitle_label.text = "Complete Godot 4.7 Reconstruction · Chapters 01–11"
 		_epigraph_label.text = (
 			"At the end of a road, before a small brick building, "
@@ -210,7 +212,7 @@ func refresh_state(is_es: bool, is_muted: bool, has_save: bool, has_title_music:
 		btn_quit.text = "Quit"
 		_footer_label.text = "Metal · MIT License (original work) · Open Adventure 2.5 (BSD-2-Clause)"
 		_music_note_label.text = (
-			"♪ Title theme loaded"
+			"♪ Title theme: Ruler of the Storm — Grazia Pizzuto"
 			if has_title_music
 			else "♪ Title music: slot reserved"
 		)
